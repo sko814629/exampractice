@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Test Result &amp; Answer Key - RRB Practice Set | RRB NTPC Mock Test</title>
+  <meta name="description" content="Check your RRB NTPC CBT-1 mock test score with -1/3 negative marking, accuracy percentage, time taken, and full answer key with simple Hindi + English explanations.">
+  <meta name="keywords" content="RRB NTPC practice set, RRB NTPC mock test free, RRB CBT-1 practice questions, railway exam practice set Hindi">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://rrbpracticeset.netlify.app/result.html">
+
+  <!-- Open Graph Tags -->
+  <meta property="og:title" content="RRB NTPC Mock Test Result &amp; Full Answer Key">
+  <meta property="og:description" content="Instant RRB CBT-1 scorecard with negative marking (-1/3), section-wise analysis, and detailed explanations.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://rrbpracticeset.netlify.app/result.html">
+  <meta property="og:site_name" content="RRB Practice Set - Free RRB NTPC Mock Test">
+
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-title">RRB Practice Set</span>
+        <span class="brand-sub">Free RRB NTPC Mock Test (Hindi + English)</span>
+      </a>
+      <button id="navToggle" class="nav-toggle" type="button" aria-expanded="false" aria-controls="siteNav">
+        Menu ☰
+      </button>
+      <nav id="siteNav" class="site-nav" aria-label="Main Navigation">
+        <a href="index.html">Home</a>
+        <a href="test.html?set=1">Practice Test</a>
+        <a href="about-exam.html">About Exam</a>
+        <a href="contact.html">About &amp; Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Top Banner AdSense Space -->
+    <div class="ad-slot ad-banner" role="complementary" aria-label="Advertisement Space">
+      <span class="ad-label">Advertisement</span>
+      <span>Top Banner Ad Space (728×90 / Responsive)</span>
+      <!-- Paste Google AdSense top banner code here -->
+    </div>
+
+    <!-- Empty State (if no test completed yet) -->
+    <section id="resultEmpty" class="card" style="display:none;text-align:center;padding:32px 20px;">
+      <h1>No Test Result Found (अभी कोई टेस्ट सबमिट नहीं हुआ है)</h1>
+      <p>अपना स्कोर और उत्तर कुंजी (Answer Key) देखने के लिए पहले एक प्रैक्टिस सेट हल करें।</p>
+      <a href="test.html?set=1" class="btn btn-primary">Start Practice Set 1 →</a>
+    </section>
+
+    <!-- Result Content -->
+    <div id="resultRoot" class="page-layout">
+      <div>
+        <section class="score-banner">
+          <h1 id="resSetTitle" style="color:#ffffff;margin-bottom:6px;">Practice Set Result</h1>
+          <div id="resScoreBig" class="score-big">0 / 15</div>
+          <p id="resNegNote" style="margin:0 0 16px;color:#e2e8f0;font-size:0.95rem;"></p>
+          <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
+            <a id="retakeBtn" href="test.html?set=1" class="btn btn-outline" style="background:rgba(255,255,255,0.14);color:#fff;border-color:rgba(255,255,255,0.5);">↻ Retake This Set</a>
+            <a id="nextSetBtn" href="test.html?set=2" class="btn btn-primary">Try Practice Set 2 →</a>
+          </div>
+        </section>
+
+        <!-- Key Stats -->
+        <section class="stats-grid" aria-label="Performance Summary">
+          <div class="stat-card">
+            <span id="statCorrect" class="stat-val" style="color:var(--green-mid);">0</span>
+            <span class="stat-lbl">Correct (सही)</span>
+          </div>
+          <div class="stat-card">
+            <span id="statWrong" class="stat-val" style="color:var(--red);">0</span>
+            <span class="stat-lbl">Wrong (गलत)</span>
+          </div>
+          <div class="stat-card">
+            <span id="statSkipped" class="stat-val" style="color:var(--orange);">0</span>
+            <span class="stat-lbl">Skipped (छोड़े)</span>
+          </div>
+          <div class="stat-card">
+            <span id="statAccuracy" class="stat-val" style="color:var(--green-dark);">0%</span>
+            <span class="stat-lbl">Accuracy (सटीकता)</span>
+          </div>
+          <div class="stat-card">
+            <span id="statTime" class="stat-val" style="color:var(--text);">0m 00s</span>
+            <span class="stat-lbl">Time Taken (समय)</span>
+          </div>
+        </section>
+
+        <!-- Section-Wise Breakdown -->
+        <section class="card">
+          <h2>Section-Wise Performance (विषयवार प्रदर्शन)</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Subject</th>
+                  <th>Total</th>
+                  <th>Correct</th>
+                  <th>Wrong</th>
+                  <th>Skipped</th>
+                  <th>Score</th>
+                </tr>
+              </thead>
+              <tbody id="sectionTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- In-Content AdSense Space -->
+        <div class="ad-slot ad-incontent" role="complementary" aria-label="Advertisement Space">
+          <span class="ad-label">Advertisement</span>
+          <span>In-Content Ad Space (Responsive)</span>
+          <!-- Paste Google AdSense in-content ad code here -->
+        </div>
+
+        <!-- Full Answer Key -->
+        <section aria-labelledby="answerKeyHeading">
+          <h2 id="answerKeyHeading">Full Answer Key &amp; Explanations (पूर्ण उत्तर कुंजी और व्याख्या)</h2>
+          <div class="filter-bar" role="group" aria-label="Filter Answer Key">
+            <button type="button" class="filter-btn active" data-filter="all">All Questions</button>
+            <button type="button" class="filter-btn" data-filter="wrong">Wrong Only</button>
+            <button type="button" class="filter-btn" data-filter="correct">Correct Only</button>
+            <button type="button" class="filter-btn" data-filter="skipped">Skipped Only</button>
+          </div>
+          <div id="answerKeyList"></div>
+        </section>
+      </div>
+
+      <!-- Sidebar -->
+      <aside>
+        <div class="ad-slot ad-sidebar" role="complementary" aria-label="Advertisement Space">
+          <span class="ad-label">Advertisement</span>
+          <span>Sidebar Ad Space (300×250)</span>
+          <!-- Paste Google AdSense sidebar ad code here -->
+        </div>
+
+        <div class="card">
+          <h3>Next Steps (आगे की तैयारी)</h3>
+          <ul style="padding-left:18px;margin:8px 0;line-height:1.9;">
+            <li>गलत हुए प्रश्नों की व्याख्या ध्यान से पढ़ें।</li>
+            <li><a href="test.html?set=1">Practice Set 1</a> | <a href="test.html?set=2">Set 2</a> | <a href="test.html?set=3">Set 3</a></li>
+            <li><a href="about-exam.html">Daily 90-Minute Study Plan देखें</a></li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="test.html?set=1">Practice Test</a>
+        <a href="about-exam.html">About Exam</a>
+        <a href="contact.html">About &amp; Contact</a>
+      </div>
+      <p style="margin:0;">
+        <strong>Disclaimer:</strong> This is a free practice website, not an official RRB / Indian Railways website.
+      </p>
+    </div>
+  </footer>
+
+  <script src="js/questions.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/result.js"></script>
+</body>
+</html>
