@@ -1,11 +1,12 @@
 import React, { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { Award, Bookmark, CheckCircle2, Clock, RotateCcw, XCircle, Zap } from "lucide-react";
+import { Award, Bookmark, CheckCircle2, Clock, FileDown, RotateCcw, XCircle, Zap } from "lucide-react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { SeoHead } from "../components/SeoHead";
 import { EmptyState } from "../components/StatusViews";
 import { useApp } from "../store/AppContext";
 import { getFastLogicForQuestion } from "../utils/fastLogic";
+import { buildResultPdfPayload } from "../utils/pdfExport";
 import { LETTERS } from "../utils/quizEngine";
 
 function fmtDuration(sec) {
@@ -15,7 +16,7 @@ function fmtDuration(sec) {
 }
 
 export function ResultsPage() {
-  const { attempts, toggleBookmark, isBookmarked } = useApp();
+  const { attempts, toggleBookmark, isBookmarked, exportAsPdf } = useApp();
   const [params, setParams] = useSearchParams();
   const [filter, setFilter] = useState("all");
 
@@ -76,18 +77,25 @@ export function ResultsPage() {
           </div>
         </div>
 
-        <div className="mt-5 flex flex-wrap gap-3">
+        <div className="mt-5 flex flex-col sm:flex-row sm:flex-wrap gap-3">
           {currentResult.setNumber && (
-            <Link to={`/test?set=${currentResult.setNumber}`} className="btn-primary !bg-emerald-500 hover:!bg-emerald-600">
+            <Link to={`/test?set=${currentResult.setNumber}`} className="btn-primary !bg-emerald-500 hover:!bg-emerald-600 w-full sm:w-auto">
               <RotateCcw className="h-4 w-4" /> Retake Set {currentResult.setNumber}
             </Link>
           )}
+          <button
+            type="button"
+            onClick={() => exportAsPdf(buildResultPdfPayload(currentResult))}
+            className="btn-secondary !bg-white !text-slate-900 hover:!bg-slate-100 w-full sm:w-auto"
+          >
+            <FileDown className="h-4 w-4" /> Download Result PDF
+          </button>
           {currentResult.wrong > 0 && (
-            <Link to="/test?mode=wrong&count=15&minutes=15" className="btn-secondary !bg-white/15 !text-white !border-white/30">
+            <Link to="/test?mode=wrong&count=15&minutes=15" className="btn-secondary !bg-white/15 !text-white !border-white/30 w-full sm:w-auto">
               Retry Incorrect Questions
             </Link>
           )}
-          <Link to="/dashboard" className="btn-secondary !bg-transparent !text-white !border-white/30">
+          <Link to="/dashboard" className="btn-secondary !bg-transparent !text-white !border-white/30 w-full sm:w-auto">
             Student Dashboard
           </Link>
         </div>

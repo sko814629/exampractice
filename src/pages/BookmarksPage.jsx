@@ -1,9 +1,10 @@
 import React, { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { Bookmark, CheckCircle2, HelpCircle, Play, RotateCcw, Trash2, XCircle } from "lucide-react";
+import { Bookmark, CheckCircle2, FileDown, HelpCircle, Play, RotateCcw, Trash2, XCircle } from "lucide-react";
 import { SeoHead } from "../components/SeoHead";
 import { EmptyState } from "../components/StatusViews";
 import { useApp } from "../store/AppContext";
+import { buildQuestionSetPdfPayload } from "../utils/pdfExport";
 import { LETTERS } from "../utils/quizEngine";
 
 export function BookmarksPage() {
@@ -13,7 +14,8 @@ export function BookmarksPage() {
     wrongQuestionIds,
     revisions,
     toggleBookmark,
-    markRevised
+    markRevised,
+    exportAsPdf
   } = useApp();
 
   const [tab, setTab] = useState("bookmark");
@@ -54,6 +56,24 @@ export function BookmarksPage() {
         </div>
 
         <div className="flex flex-wrap gap-2">
+          {displayedItems.length > 0 && (
+            <button
+              type="button"
+              onClick={() =>
+                exportAsPdf(
+                  buildQuestionSetPdfPayload({
+                    title: tab === "wrong" ? "Wrong Answer Revision Notebook" : "Saved Questions Revision Sheet",
+                    subtitle: `${displayedItems.length} Questions with Answer Key & Explanations`,
+                    questions: displayedItems.map((d) => d.question),
+                    includeAnswers: true
+                  })
+                )
+              }
+              className="btn-secondary !py-2 !text-xs"
+            >
+              <FileDown className="h-3.5 w-3.5" /> Download PDF
+            </button>
+          )}
           {wrongQuestionIds.length > 0 && (
             <Link to="/test?mode=wrong&count=15&minutes=15" className="btn-primary !py-2 !text-xs">
               <RotateCcw className="h-3.5 w-3.5" /> Retry {wrongQuestionIds.length} Wrong Qs

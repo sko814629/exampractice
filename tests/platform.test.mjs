@@ -16,6 +16,8 @@ import {
   updateLocalAccountProfile
 } from "../src/utils/localAuth.js";
 import { extractYouTubeId, getFastLogicForQuestion } from "../src/utils/fastLogic.js";
+import { buildQuestionSetPdfPayload, buildResultPdfPayload, buildShortcutsPdfPayload } from "../src/utils/pdfExport.js";
+import { EXAM_SHORTCUT_GROUPS } from "../src/data/studyShortcuts.js";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const seedJson = JSON.parse(fs.readFileSync(path.join(ROOT, "src", "data", "legacyQuestions.json"), "utf8"));
@@ -221,6 +223,32 @@ test("9. Fast Logic shortcut engine and YouTube ID parser work safely", () => {
   assert.strictEqual(extractYouTubeId("https://www.youtube.com/watch?v=dQw4w9WgXcQ"), "dQw4w9WgXcQ");
   assert.strictEqual(extractYouTubeId("https://youtu.be/dQw4w9WgXcQ"), "dQw4w9WgXcQ");
   assert.strictEqual(extractYouTubeId("javascript:alert(1)"), null);
+});
+
+test("10. PDF payload builders preserve Hindi UTF-8 text for sets, results, and shortcuts", () => {
+  const setPdf = buildQuestionSetPdfPayload({
+    title: "Practice Set 1",
+    questions: seedJson.questions.slice(0, 15),
+    includeAnswers: true
+  });
+  assert.strictEqual(setPdf.kind, "questions");
+  assert.strictEqual(setPdf.items.length, 15);
+  assert.ok(setPdf.items[0].question.includes("यदि किसी संख्या"));
+
+  const shortcutsPdf = buildShortcutsPdfPayload(EXAM_SHORTCUT_GROUPS);
+  assert.strictEqual(shortcutsPdf.kind, "shortcuts");
+  assert.strictEqual(shortcutsPdf.groups.length, 3);
+
+  const graded = verifyAndGradeAttempt({
+    attemptId: "pdf-res-1",
+    title: "Practice Set 1",
+    mode: "set",
+    assignedQuestions: seedJson.questions.slice(0, 2),
+    answerMap: { [seedJson.questions[0].id]: seedJson.questions[0].answer }
+  });
+  const resPdf = buildResultPdfPayload(graded.result);
+  assert.strictEqual(resPdf.kind, "result");
+  assert.strictEqual(resPdf.items.length, 2);
 });
 
 console.log(`\nAll ${passed} platform tests passed.`);

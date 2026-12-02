@@ -1,12 +1,13 @@
 import React, { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { ArrowRight, ExternalLink, PlayCircle, Sparkles, Video, Zap } from "lucide-react";
+import { ArrowRight, ExternalLink, FileDown, PlayCircle, Sparkles, Video, Zap } from "lucide-react";
 import { SeoHead } from "../components/SeoHead";
 import { EXAM_SHORTCUT_GROUPS, VIDEO_PREP_SECTIONS } from "../data/studyShortcuts";
 import { useApp } from "../store/AppContext";
+import { buildShortcutsPdfPayload } from "../utils/pdfExport";
 
 export function ShortcutsVideosPage() {
-  const { videos } = useApp();
+  const { videos, exportAsPdf } = useApp();
   const [params] = useSearchParams();
   const initialSubject = params.get("subject") || "all";
   const initialTab = params.get("view") === "videos" ? "videos" : "all";
@@ -64,6 +65,13 @@ export function ShortcutsVideosPage() {
               {t.label}
             </button>
           ))}
+          <button
+            type="button"
+            onClick={() => exportAsPdf(buildShortcutsPdfPayload(visibleShortcutGroups))}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-600 transition"
+          >
+            <FileDown className="h-3.5 w-3.5" /> Download Shortcuts PDF
+          </button>
         </div>
       </section>
 

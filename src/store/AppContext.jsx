@@ -119,6 +119,7 @@ export function AppProvider({ children }) {
     readStorage(userScopedKey(KEYS.DRAFTS, initialLocalUser?.id), {})
   );
   const [toast, setToast] = useState(null);
+  const [printSheet, setPrintSheet] = useState(null);
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", darkMode);
@@ -715,6 +716,24 @@ export function AppProvider({ children }) {
     return true;
   }
 
+  function exportAsPdf(sheetPayload) {
+    if (!sheetPayload) return;
+    const prevTitle = document.title;
+    setPrintSheet(sheetPayload);
+    if (sheetPayload.filename) {
+      document.title = sheetPayload.filename;
+    }
+    const restore = () => {
+      document.title = prevTitle;
+      window.removeEventListener("afterprint", restore);
+    };
+    window.addEventListener("afterprint", restore);
+    setTimeout(() => {
+      window.print();
+      setTimeout(restore, 1500);
+    }, 80);
+  }
+
   const value = {
     darkMode,
     setDarkMode,
@@ -743,6 +762,8 @@ export function AppProvider({ children }) {
     dashboardStats,
     toast,
     notify,
+    printSheet,
+    exportAsPdf,
     saveDraft,
     clearDraft,
     submitAttempt,

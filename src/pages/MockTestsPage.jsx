@@ -1,11 +1,12 @@
 import React, { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { ArrowRight, Clock, Shuffle, Sparkles, Timer } from "lucide-react";
+import { ArrowRight, Clock, FileDown, Shuffle, Sparkles, Timer } from "lucide-react";
 import { SeoHead } from "../components/SeoHead";
 import { useApp } from "../store/AppContext";
+import { buildQuestionSetPdfPayload } from "../utils/pdfExport";
 
 export function MockTestsPage() {
-  const { exams, subjects, topics, sets, publishedQuestions, drafts } = useApp();
+  const { exams, subjects, topics, sets, publishedQuestions, drafts, exportAsPdf } = useApp();
   const [params] = useSearchParams();
   const navigate = useNavigate();
 
@@ -84,12 +85,33 @@ export function MockTestsPage() {
                   {s.questionIds.length} Questions &bull; +{s.positiveMarks ?? 1} / -{Number(s.negativeMarks ?? 0.33).toFixed(2)}
                 </div>
               </div>
-              <Link
-                to={s.legacySetNumber ? `/test?set=${s.legacySetNumber}` : `/test?setSlug=${s.slug}`}
-                className="btn-primary mt-5 w-full"
-              >
-                <Timer className="h-4 w-4" /> Start Mock Test
-              </Link>
+              <div className="mt-5 flex flex-col sm:flex-row gap-2">
+                <Link
+                  to={s.legacySetNumber ? `/test?set=${s.legacySetNumber}` : `/test?setSlug=${s.slug}`}
+                  className="btn-primary flex-1"
+                >
+                  <Timer className="h-4 w-4" /> Start Mock Test
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const qMap = new Map(publishedQuestions.map((q) => [q.id, q]));
+                    const qs = s.questionIds.map((id) => qMap.get(id)).filter(Boolean);
+                    exportAsPdf(
+                      buildQuestionSetPdfPayload({
+                        title: s.title,
+                        subtitle: s.subtitle,
+                        questions: qs,
+                        includeAnswers: true
+                      })
+                    );
+                  }}
+                  className="btn-secondary !px-3.5"
+                  title="Download Set PDF"
+                >
+                  <FileDown className="h-4 w-4" /> PDF
+                </button>
+              </div>
             </article>
           ))}
         </div>

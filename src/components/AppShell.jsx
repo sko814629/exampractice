@@ -26,6 +26,7 @@ import {
   Zap
 } from "lucide-react";
 import { BrandLogo } from "./BrandLogo";
+import { PrintablePdfSheet } from "./PrintablePdfSheet";
 import { useApp } from "../store/AppContext";
 
 const NAV_GROUPS = [
@@ -72,7 +73,8 @@ export function AppShell({ children }) {
     signOut,
     announcements,
     drafts,
-    toast
+    toast,
+    printSheet
   } = useApp();
 
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -92,7 +94,8 @@ export function AppShell({ children }) {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+    <>
+    <div className="print:hidden min-h-screen flex flex-col bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
       {/* Top Header */}
       <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 backdrop-blur dark:border-slate-800 dark:bg-slate-900/95">
         <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-2 sm:gap-3 px-3 sm:px-6">
@@ -395,5 +398,7 @@ export function AppShell({ children }) {
         </div>
       )}
     </div>
+    <PrintablePdfSheet sheet={printSheet} />
+    </>
   );
 }

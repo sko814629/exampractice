@@ -1,16 +1,17 @@
 import React, { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { Bookmark, Calendar, CheckCircle2, Eye, FileText, Play, ShieldCheck, Timer, XCircle } from "lucide-react";
+import { Bookmark, Calendar, CheckCircle2, Eye, FileDown, FileText, Play, ShieldCheck, Timer, XCircle } from "lucide-react";
 import { SeoHead } from "../components/SeoHead";
 import { EmptyState } from "../components/StatusViews";
 import { useApp } from "../store/AppContext";
+import { buildQuestionSetPdfPayload } from "../utils/pdfExport";
 import { LETTERS } from "../utils/quizEngine";
 
 const CURRENT_YEAR = new Date().getFullYear();
 const LAST_15_YEARS = Array.from({ length: 15 }, (_, i) => CURRENT_YEAR - i);
 
 export function PyqPapersPage() {
-  const { exams, subjects, pyqPapers, publishedQuestions, toggleBookmark, isBookmarked } = useApp();
+  const { exams, subjects, pyqPapers, publishedQuestions, toggleBookmark, isBookmarked, exportAsPdf } = useApp();
   const [examFilter, setExamFilter] = useState("all");
   const [yearFilter, setYearFilter] = useState("all");
   const [subjectFilter, setSubjectFilter] = useState("all");
@@ -159,6 +160,22 @@ export function PyqPapersPage() {
                 {filteredQuestions.length} Verified PYQ Question(s) Ready
               </div>
               <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() =>
+                    exportAsPdf(
+                      buildQuestionSetPdfPayload({
+                        title: `Verified PYQ Paper${yearFilter !== "all" ? ` (${yearFilter})` : ""}`,
+                        subtitle: `${filteredQuestions.length} Verified Previous-Year Questions`,
+                        questions: filteredQuestions,
+                        includeAnswers: true
+                      })
+                    )
+                  }
+                  className="btn-secondary !py-2 !text-xs"
+                >
+                  <FileDown className="h-3.5 w-3.5" /> Download PDF
+                </button>
                 <Link to={`/practice/session?${practiceQuery}`} className="btn-primary !py-2 !text-xs">
                   <Play className="h-3.5 w-3.5" /> Interactive Practice Mode
                 </Link>
