@@ -36,6 +36,11 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://rrbpracticeset.netlify.app/shortcuts</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://rrbpracticeset.netlify.app/about-exam.html</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>

@@ -22,7 +22,8 @@ import {
   Sun,
   Timer,
   User,
-  X
+  X,
+  Zap
 } from "lucide-react";
 import { BrandLogo } from "./BrandLogo";
 import { useApp } from "../store/AppContext";
@@ -36,7 +37,8 @@ const NAV_GROUPS = [
       { to: "/exams", label: "All Exams", icon: GraduationCap },
       { to: "/practice/subjects", label: "Subject-wise Practice", icon: BookOpen },
       { to: "/practice/topics", label: "Topic-wise Practice", icon: Layers },
-      { to: "/daily-quiz", label: "Daily Quiz", icon: Flame }
+      { to: "/daily-quiz", label: "Daily Quiz", icon: Flame },
+      { to: "/shortcuts", label: "Fast Tricks & Videos", icon: Zap }
     ]
   },
   {

@@ -363,6 +363,58 @@ export function HomePage() {
         })}
       </section>
 
+      {/* Fast Shortcuts & Top Subject Video Prep Section */}
+      <section className="saas-card p-6 space-y-4" aria-labelledby="fast-prep-heading">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 id="fast-prep-heading" className="text-xl font-extrabold">
+              Fast Exam Shortcuts &amp; Top Subject YouTube Prep
+            </h2>
+            <p className="text-sm text-slate-600 dark:text-slate-400">
+              10-second MCQ tricks and separate top video preparation sections for Maths, Reasoning &amp; General Awareness.
+            </p>
+          </div>
+          <Link to="/shortcuts" className="btn-accent !py-2 !text-xs">
+            Open All Shortcuts &amp; Videos <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+
+        <div className="grid gap-4 md:grid-cols-3">
+          {[
+            {
+              id: "mathematics",
+              title: "Mathematics Shortcuts & Videos",
+              desc: "LCM Work method, 5/18 train trick, fraction % scaling, CI-SI 2-year formula."
+            },
+            {
+              id: "reasoning",
+              title: "Reasoning Shortcuts & Videos",
+              desc: "EJOTY letter ranks, series differences, syllogism rules, L+R-1 ranking."
+            },
+            {
+              id: "general-awareness",
+              title: "GK & Science Shortcuts & Videos",
+              desc: "WBC vitamins, alloy formulas, Polity articles, Railway zones & timelines."
+            }
+          ].map((card) => (
+            <div key={card.id} className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 flex flex-col justify-between gap-3 dark:border-slate-800 dark:bg-slate-800/50">
+              <div>
+                <h3 className="font-bold text-sm sm:text-base">{card.title}</h3>
+                <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">{card.desc}</p>
+              </div>
+              <div className="flex gap-2">
+                <Link to={`/shortcuts?subject=${card.id}`} className="btn-secondary !py-1.5 !px-3 !text-xs flex-1">
+                  Fast Tricks
+                </Link>
+                <Link to={`/shortcuts?subject=${card.id}&view=videos`} className="btn-primary !py-1.5 !px-3 !text-xs flex-1">
+                  Top Videos
+                </Link>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
       {/* RRB Exam Pattern Summary */}
       <section className="saas-card p-6">
         <div className="flex flex-wrap items-center justify-between gap-4 mb-4">

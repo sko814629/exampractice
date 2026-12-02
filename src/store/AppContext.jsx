@@ -22,6 +22,7 @@ const KEYS = {
   TOPICS: "railprep_topics_v1",
   SETS: "railprep_sets_v1",
   PYQ_PAPERS: "railprep_pyq_papers_v1",
+  VIDEOS: "railprep_videos_v1",
   ANNOUNCEMENTS: "railprep_announcements_v1",
   REPORTS: "railprep_reports_v1",
   ATTEMPTS: "railprep_attempts_v2",
@@ -77,6 +78,7 @@ export function AppProvider({ children }) {
     return legacyData.questions;
   });
   const [pyqPapers, setPyqPapers] = useState(() => readStorage(KEYS.PYQ_PAPERS, []));
+  const [videos, setVideos] = useState(() => readStorage(KEYS.VIDEOS, []));
   const [announcements, setAnnouncements] = useState(() => readStorage(KEYS.ANNOUNCEMENTS, []));
   const [reports, setReports] = useState(() => readStorage(KEYS.REPORTS, []));
 
@@ -133,6 +135,7 @@ export function AppProvider({ children }) {
   useEffect(() => { writeStorage(KEYS.SETS, sets); }, [sets]);
   useEffect(() => { writeStorage(KEYS.QUESTIONS, questions); }, [questions]);
   useEffect(() => { writeStorage(KEYS.PYQ_PAPERS, pyqPapers); }, [pyqPapers]);
+  useEffect(() => { writeStorage(KEYS.VIDEOS, videos); }, [videos]);
   useEffect(() => { writeStorage(KEYS.ANNOUNCEMENTS, announcements); }, [announcements]);
   useEffect(() => { writeStorage(KEYS.REPORTS, reports); }, [reports]);
   useEffect(() => { writeStorage(userScopedKey(KEYS.ATTEMPTS, activeUid), rawAttempts); }, [rawAttempts, activeUid]);
@@ -684,6 +687,20 @@ export function AppProvider({ children }) {
     return true;
   }
 
+  function addVideoLesson(video) {
+    if (!canUseAdmin()) return false;
+    setVideos((prev) => [{ ...video, id: video.id || makeUuid(), createdAt: new Date().toISOString() }, ...prev]);
+    notify("YouTube video lesson published.", "success");
+    return true;
+  }
+
+  function deleteVideoLesson(videoId) {
+    if (!canUseAdmin()) return false;
+    setVideos((prev) => prev.filter((v) => v.id !== videoId));
+    notify("Video lesson removed.", "info");
+    return true;
+  }
+
   function addAnnouncement(item) {
     if (!canUseAdmin()) return false;
     setAnnouncements((prev) => [{ ...item, id: makeUuid(), createdAt: new Date().toISOString() }, ...prev]);
@@ -710,6 +727,7 @@ export function AppProvider({ children }) {
     questions,
     publishedQuestions,
     pyqPapers,
+    videos,
     announcements,
     reports,
     user,
@@ -745,6 +763,8 @@ export function AppProvider({ children }) {
     upsertTopic,
     upsertSet,
     addPyqPaper,
+    addVideoLesson,
+    deleteVideoLesson,
     addAnnouncement,
     resolveReport
   };

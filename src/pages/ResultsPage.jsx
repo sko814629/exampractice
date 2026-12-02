@@ -1,10 +1,11 @@
 import React, { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { Award, Bookmark, CheckCircle2, Clock, RotateCcw, XCircle } from "lucide-react";
+import { Award, Bookmark, CheckCircle2, Clock, RotateCcw, XCircle, Zap } from "lucide-react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { SeoHead } from "../components/SeoHead";
 import { EmptyState } from "../components/StatusViews";
 import { useApp } from "../store/AppContext";
+import { getFastLogicForQuestion } from "../utils/fastLogic";
 import { LETTERS } from "../utils/quizEngine";
 
 function fmtDuration(sec) {
@@ -246,8 +247,17 @@ export function ResultsPage() {
                   </div>
                 </div>
 
-                <div className="rounded-xl bg-slate-50 p-3 text-xs text-slate-700 dark:bg-slate-800 dark:text-slate-300">
-                  <strong>Explanation:</strong> {q.explanation}
+                <div className="rounded-xl bg-slate-50 p-3 text-xs text-slate-700 space-y-1.5 dark:bg-slate-800 dark:text-slate-300">
+                  <div><strong>Explanation:</strong> {q.explanation}</div>
+                  {(() => {
+                    const fl = getFastLogicForQuestion(q);
+                    return fl ? (
+                      <div className="text-blue-800 dark:text-blue-300">
+                        <Zap className="inline h-3.5 w-3.5 mr-1 text-amber-500" />
+                        <strong>Fast Shortcut ({fl.title}):</strong> {fl.rule}
+                      </div>
+                    ) : null;
+                  })()}
                 </div>
               </article>
             );

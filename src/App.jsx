@@ -17,6 +17,7 @@ import { PracticeSessionPage } from "./pages/PracticeSessionPage";
 import { ProfilePage } from "./pages/ProfilePage";
 import { PyqPapersPage } from "./pages/PyqPapersPage";
 import { ResultsPage } from "./pages/ResultsPage";
+import { ShortcutsVideosPage } from "./pages/ShortcutsVideosPage";
 import { SubjectPracticePage } from "./pages/SubjectPracticePage";
 import { TopicPracticePage } from "./pages/TopicPracticePage";
 import { AppProvider } from "./store/AppContext";
@@ -40,6 +41,8 @@ export function App() {
             <Route path="/test" element={<MockTestRunnerPage />} />
             <Route path="/test.html" element={<MockTestRunnerPage />} />
             <Route path="/pyq" element={<PyqPapersPage />} />
+            <Route path="/shortcuts" element={<ShortcutsVideosPage />} />
+            <Route path="/videos" element={<ShortcutsVideosPage />} />
             <Route path="/bookmarks" element={<BookmarksPage />} />
             <Route path="/results" element={<ResultsPage />} />
             <Route path="/result.html" element={<ResultsPage />} />

@@ -10,11 +10,14 @@ import {
   RotateCcw,
   SkipForward,
   Sparkles,
-  XCircle
+  Video,
+  XCircle,
+  Zap
 } from "lucide-react";
 import { SeoHead } from "../components/SeoHead";
 import { EmptyState } from "../components/StatusViews";
 import { useApp } from "../store/AppContext";
+import { getFastLogicForQuestion } from "../utils/fastLogic";
 import { LETTERS } from "../utils/quizEngine";
 
 export function PracticeSessionPage() {
@@ -189,6 +192,7 @@ export function PracticeSessionPage() {
 
   const subjectLabel = subjects.find((s) => s.slug === currentQ?.subjectSlug)?.nameEn || currentQ?.legacySubject;
   const topicLabel = topics.find((t) => t.slug === currentQ?.topicSlug)?.nameEn || currentQ?.topicSlug;
+  const fastLogic = getFastLogicForQuestion(currentQ);
 
   return (
     <div className="space-y-6">
@@ -431,6 +435,24 @@ export function PracticeSessionPage() {
               <p className="text-sm text-slate-700 dark:text-slate-300">
                 <strong>Explanation:</strong> {currentQ.explanation}
               </p>
+              {fastLogic && (
+                <div className="rounded-xl border border-blue-200 bg-blue-50/70 p-3 text-xs text-blue-950 space-y-1 dark:border-blue-900 dark:bg-blue-950/40 dark:text-blue-200">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1 font-bold">
+                      <Zap className="h-3.5 w-3.5 text-amber-500" /> Fast Logic: {fastLogic.title}
+                    </span>
+                    <a
+                      href={`https://www.youtube.com/results?search_query=${encodeURIComponent(fastLogic.youtubeQuery)}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1 font-bold text-red-600 hover:underline dark:text-red-400"
+                    >
+                      <Video className="h-3.5 w-3.5" /> Watch Topic Video
+                    </a>
+                  </div>
+                  <p>{fastLogic.rule}</p>
+                </div>
+              )}
               {showAiHint && (
                 <div className="rounded-xl border border-purple-200 bg-purple-50/70 p-3 text-xs text-purple-950 space-y-1 dark:border-purple-900 dark:bg-purple-950/40 dark:text-purple-200">
                   <div><strong>Concept Tag:</strong> {subjectLabel} &rarr; {topicLabel} ({currentQ.difficulty})</div>

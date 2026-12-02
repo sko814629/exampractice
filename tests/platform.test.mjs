@@ -15,6 +15,7 @@ import {
   registerLocalAccount,
   updateLocalAccountProfile
 } from "../src/utils/localAuth.js";
+import { extractYouTubeId, getFastLogicForQuestion } from "../src/utils/fastLogic.js";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const seedJson = JSON.parse(fs.readFileSync(path.join(ROOT, "src", "data", "legacyQuestions.json"), "utf8"));
@@ -213,5 +214,13 @@ await (async () => {
     process.exitCode = 1;
   }
 })();
+
+test("9. Fast Logic shortcut engine and YouTube ID parser work safely", () => {
+  const logic = getFastLogicForQuestion(seedJson.questions[0]);
+  assert.ok(logic && logic.title && logic.rule && logic.youtubeQuery);
+  assert.strictEqual(extractYouTubeId("https://www.youtube.com/watch?v=dQw4w9WgXcQ"), "dQw4w9WgXcQ");
+  assert.strictEqual(extractYouTubeId("https://youtu.be/dQw4w9WgXcQ"), "dQw4w9WgXcQ");
+  assert.strictEqual(extractYouTubeId("javascript:alert(1)"), null);
+});
 
 console.log(`\nAll ${passed} platform tests passed.`);

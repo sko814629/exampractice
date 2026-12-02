@@ -18,6 +18,7 @@ import {
 import { SeoHead } from "../components/SeoHead";
 import { ErrorBanner } from "../components/StatusViews";
 import { useApp } from "../store/AppContext";
+import { extractYouTubeId } from "../utils/fastLogic";
 import { LETTERS, parseCsvQuestions, validateQuestionRecord } from "../utils/quizEngine";
 
 const PAGE_SIZE = 10;
@@ -33,6 +34,7 @@ export function AdminPage() {
     sets,
     questions,
     pyqPapers,
+    videos,
     announcements,
     reports,
     attempts,
@@ -45,6 +47,8 @@ export function AdminPage() {
     upsertTopic,
     upsertSet,
     addPyqPaper,
+    addVideoLesson,
+    deleteVideoLesson,
     addAnnouncement,
     resolveReport,
     notify
@@ -85,6 +89,7 @@ export function AdminPage() {
     pdfUrl: ""
   });
   const [newAnnouncement, setNewAnnouncement] = useState({ title: "", body: "" });
+  const [newVideo, setNewVideo] = useState({ title: "", subjectGroup: "mathematics", url: "", teacher: "" });
 
   const filteredQuestions = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -527,6 +532,67 @@ export function AdminPage() {
             <input type="url" placeholder="Paper PDF URL (or Supabase Storage URL)" value={newPyq.pdfUrl} onChange={(e) => setNewPyq({ ...newPyq, pdfUrl: e.target.value })} className="input-field" />
             <button type="submit" className="btn-primary w-full !py-2">Publish Verified PYQ Paper</button>
           </form>
+
+          {/* Top Subject YouTube Videos Manager */}
+          <div className="saas-card p-5 space-y-4 lg:col-span-2">
+            <h2 className="font-bold">Publish YouTube Preparation Videos (Maths / Reasoning / General Awareness)</h2>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                const ytId = extractYouTubeId(newVideo.url);
+                if (!ytId) {
+                  notify("Please enter a valid YouTube video URL (youtube.com/watch?v=... or youtu.be/...).", "error");
+                  return;
+                }
+                addVideoLesson({ ...newVideo, youtubeId: ytId });
+                setNewVideo({ title: "", subjectGroup: "mathematics", url: "", teacher: "" });
+              }}
+              className="grid gap-3 sm:grid-cols-4"
+            >
+              <input
+                type="text"
+                placeholder="Video Title (e.g. Percentage Fast Trick)"
+                value={newVideo.title}
+                onChange={(e) => setNewVideo({ ...newVideo, title: e.target.value })}
+                className="input-field"
+                required
+              />
+              <select
+                value={newVideo.subjectGroup}
+                onChange={(e) => setNewVideo({ ...newVideo, subjectGroup: e.target.value })}
+                className="input-field"
+              >
+                <option value="mathematics">Mathematics</option>
+                <option value="reasoning">Reasoning</option>
+                <option value="general-awareness">General Awareness &amp; Science</option>
+              </select>
+              <input
+                type="url"
+                placeholder="YouTube URL (https://youtu.be/...)"
+                value={newVideo.url}
+                onChange={(e) => setNewVideo({ ...newVideo, url: e.target.value })}
+                className="input-field"
+                required
+              />
+              <button type="submit" className="btn-primary !py-2">Add Video Lesson</button>
+            </form>
+
+            {videos.length > 0 && (
+              <div className="grid gap-2 sm:grid-cols-2">
+                {videos.map((v) => (
+                  <div key={v.id} className="flex items-center justify-between rounded-xl border border-slate-200 p-3 text-xs dark:border-slate-800">
+                    <div>
+                      <div className="font-bold">{v.title}</div>
+                      <div className="text-slate-500 capitalize">{v.subjectGroup} &bull; ID: {v.youtubeId}</div>
+                    </div>
+                    <button type="button" onClick={() => deleteVideoLesson(v.id)} className="text-red-600 font-semibold hover:underline">
+                      Delete
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
       )}
 
@@ -703,6 +769,17 @@ export function AdminPage() {
               <div>
                 <label className="block text-xs font-semibold mb-1">Detailed Explanation</label>
                 <textarea rows={2} value={editingQ.explanation} onChange={(e) => setEditingQ({ ...editingQ, explanation: e.target.value })} className="input-field" required />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold mb-1">Fast Logic / 10-Second Shortcut (Optional)</label>
+                <input
+                  type="text"
+                  placeholder="e.g. 20% = 1/5 so 60% = 3 × value directly"
+                  value={editingQ.fastLogic || ""}
+                  onChange={(e) => setEditingQ({ ...editingQ, fastLogic: e.target.value })}
+                  className="input-field"
+                />
               </div>
 
               <label className="inline-flex items-center gap-2 text-xs font-semibold">
