@@ -1,151 +1,15 @@
 import fs from "node:fs";
 import path from "node:path";
-import vm from "node:vm";
+import { validateQuestionCollection } from "../src/utils/quizEngine.js";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
+const data = JSON.parse(fs.readFileSync(path.join(ROOT, "src", "data", "legacyQuestions.json"), "utf8"));
 
-const valCtx = {};
-vm.runInNewContext(fs.readFileSync(path.join(ROOT, "js", "validator.js"), "utf8"), valCtx);
-const validator = valCtx.RRBValidator;
-
-const code = fs.readFileSync(path.join(ROOT, "js", "questions.js"), "utf8");
-const ctx = { window: {} };
-vm.runInNewContext(code, ctx);
-const sets = ctx.window.RRB_PRACTICE_SETS;
-
-const check = validator.validateQuestionBank(sets);
+const check = validateQuestionCollection(data.questions);
 if (!check.valid) {
   console.error("Validation failed:", check.errors);
   process.exit(1);
 }
-
-const TOPIC_MAP = {
-  s1q1: ["mathematics", "percentage", "easy"],
-  s1q2: ["mathematics", "time-speed-distance", "easy"],
-  s1q3: ["mathematics", "time-and-work", "easy"],
-  s1q4: ["mathematics", "profit-and-loss", "easy"],
-  s1q5: ["mathematics", "ratio-and-proportion", "easy"],
-  s1q6: ["reasoning", "number-series", "easy"],
-  s1q7: ["reasoning", "coding-and-decoding", "easy"],
-  s1q8: ["reasoning", "analogy", "easy"],
-  s1q9: ["reasoning", "direction-sense", "easy"],
-  s1q10: ["reasoning", "blood-relations", "easy"],
-  s1q11: ["general-awareness", "indian-history", "easy"],
-  s1q12: ["general-awareness", "indian-polity", "easy"],
-  s1q13: ["general-science", "general-science", "easy"],
-  s1q14: ["general-awareness", "geography", "easy"],
-  s1q15: ["general-awareness", "indian-history", "easy"],
-
-  s2q1: ["mathematics", "number-system", "medium"],
-  s2q2: ["mathematics", "number-system", "medium"],
-  s2q3: ["mathematics", "average", "medium"],
-  s2q4: ["mathematics", "simple-compound-interest", "medium"],
-  s2q5: ["mathematics", "simple-compound-interest", "medium"],
-  s2q6: ["mathematics", "mensuration", "medium"],
-  s2q7: ["mathematics", "ratio-and-proportion", "medium"],
-  s2q8: ["mathematics", "time-and-work", "medium"],
-  s2q9: ["mathematics", "ratio-and-proportion", "medium"],
-  s2q10: ["mathematics", "mensuration", "medium"],
-  s2q11: ["reasoning", "number-series", "medium"],
-  s2q12: ["reasoning", "analogy", "medium"],
-  s2q13: ["reasoning", "coding-and-decoding", "medium"],
-  s2q14: ["reasoning", "syllogism", "medium"],
-  s2q15: ["reasoning", "ranking-order", "medium"],
-  s2q16: ["reasoning", "calendar-clock", "medium"],
-  s2q17: ["reasoning", "analogy", "medium"],
-  s2q18: ["reasoning", "number-series", "medium"],
-  s2q19: ["reasoning", "coding-and-decoding", "medium"],
-  s2q20: ["reasoning", "venn-diagram", "medium"],
-  s2q21: ["general-science", "general-science", "medium"],
-  s2q22: ["general-science", "general-science", "medium"],
-  s2q23: ["general-science", "general-science", "medium"],
-  s2q24: ["general-awareness", "indian-history", "medium"],
-  s2q25: ["general-awareness", "geography", "medium"],
-  s2q26: ["general-awareness", "indian-polity", "medium"],
-  s2q27: ["general-awareness", "indian-polity", "medium"],
-  s2q28: ["computer-knowledge", "computer-basics", "medium"],
-  s2q29: ["general-awareness", "indian-history", "medium"],
-  s2q30: ["general-awareness", "geography", "medium"],
-
-  s3q1: ["mathematics", "number-system", "medium"],
-  s3q2: ["mathematics", "profit-and-loss", "medium"],
-  s3q3: ["mathematics", "ratio-and-proportion", "hard"],
-  s3q4: ["mathematics", "time-speed-distance", "medium"],
-  s3q5: ["mathematics", "time-and-work", "medium"],
-  s3q6: ["mathematics", "average", "easy"],
-  s3q7: ["mathematics", "mensuration", "medium"],
-  s3q8: ["mathematics", "number-system", "hard"],
-  s3q9: ["mathematics", "percentage", "medium"],
-  s3q10: ["mathematics", "simple-compound-interest", "hard"],
-  s3q11: ["reasoning", "analogy", "medium"],
-  s3q12: ["reasoning", "number-series", "easy"],
-  s3q13: ["reasoning", "coding-and-decoding", "medium"],
-  s3q14: ["reasoning", "direction-sense", "medium"],
-  s3q15: ["reasoning", "seating-arrangement", "hard"],
-  s3q16: ["reasoning", "analogy", "easy"],
-  s3q17: ["reasoning", "coding-and-decoding", "medium"],
-  s3q18: ["reasoning", "blood-relations", "medium"],
-  s3q19: ["reasoning", "coding-and-decoding", "medium"],
-  s3q20: ["reasoning", "syllogism", "medium"],
-  s3q21: ["general-awareness", "geography", "medium"],
-  s3q22: ["general-science", "general-science", "medium"],
-  s3q23: ["general-awareness", "indian-polity", "medium"],
-  s3q24: ["general-awareness", "geography", "medium"],
-  s3q25: ["general-awareness", "indian-history", "easy"],
-  s3q26: ["general-science", "general-science", "medium"],
-  s3q27: ["general-awareness", "indian-polity", "medium"],
-  s3q28: ["general-science", "general-science", "medium"],
-  s3q29: ["general-awareness", "geography", "easy"],
-  s3q30: ["general-awareness", "indian-history", "medium"]
-};
-
-const exportedSets = [];
-const exportedQuestions = [];
-
-for (const key of Object.keys(sets)) {
-  const s = sets[key];
-  exportedSets.push({
-    legacySetNumber: s.id,
-    slug: `rrb-ntpc-practice-set-${s.id}`,
-    examSlug: "rrb-ntpc-cbt-1",
-    setType: "practice",
-    title: s.title,
-    subtitle: s.subtitle,
-    description: s.description,
-    durationMinutes: s.durationMinutes,
-    positiveMarks: 1,
-    negativeMarks: 1 / 3,
-    questionIds: s.questions.map((q) => q.id)
-  });
-
-  s.questions.forEach((q, idx) => {
-    const [subjectSlug, topicSlug, difficulty] = TOPIC_MAP[q.id] || ["general-awareness", "indian-history", "medium"];
-    exportedQuestions.push({
-      id: q.id,
-      setNumber: s.id,
-      displayOrder: idx + 1,
-      examSlug: "rrb-ntpc-cbt-1",
-      legacySubject: q.subject,
-      subjectSlug,
-      topicSlug,
-      difficulty,
-      question: q.question,
-      options: q.options,
-      answer: q.answer,
-      explanation: q.explanation,
-      sourceType: "unverified",
-      sourceVerified: false,
-      isPublished: true
-    });
-  });
-}
-
-fs.mkdirSync(path.join(ROOT, "src", "data"), { recursive: true });
-fs.writeFileSync(
-  path.join(ROOT, "src", "data", "legacyQuestions.json"),
-  JSON.stringify({ sets: exportedSets, questions: exportedQuestions }, null, 2),
-  "utf8"
-);
 
 function sqlStr(str) {
   return "'" + String(str ?? "").replace(/'/g, "''") + "'";
@@ -219,7 +83,7 @@ for (const [subSlug, slug, en, hi] of topicSeed) {
 }
 sqlLines.push("");
 
-for (const s of exportedSets) {
+for (const s of data.sets) {
   sqlLines.push(
     `insert into public.question_sets (legacy_set_number, exam_id, set_type, title_en, subtitle, duration_minutes, positive_marks, negative_marks, source_verified, is_active) ` +
     `select ${s.legacySetNumber}, id, 'practice', ${sqlStr(s.title)}, ${sqlStr(s.subtitle)}, ${s.durationMinutes}, 1.00, 0.3333, false, true from public.exams where slug = 'rrb-ntpc-cbt-1' ` +
@@ -228,7 +92,7 @@ for (const s of exportedSets) {
 }
 sqlLines.push("");
 
-for (const q of exportedQuestions) {
+for (const q of data.questions) {
   sqlLines.push(
     `with q_ins as (` +
     ` insert into public.questions (legacy_id, exam_id, subject_id, topic_id, difficulty, question_en, question_hi, source_type, source_verified, is_published)` +
@@ -262,4 +126,4 @@ fs.writeFileSync(
   "utf8"
 );
 
-console.log(`Generated seed for ${exportedSets.length} sets and ${exportedQuestions.length} questions.`);
+console.log(`Generated seed for ${data.sets.length} sets and ${data.questions.length} questions.`);

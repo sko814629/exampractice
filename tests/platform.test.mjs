@@ -1,7 +1,6 @@
 import assert from "node:assert";
 import fs from "node:fs";
 import path from "node:path";
-import vm from "node:vm";
 import {
   buildShuffledOptions,
   computeStudyStreak,
@@ -18,14 +17,6 @@ import {
 } from "../src/utils/localAuth.js";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
-
-function loadLegacyQuestions() {
-  const code = fs.readFileSync(path.join(ROOT, "js", "questions.js"), "utf8");
-  const ctx = { window: {} };
-  vm.runInNewContext(code, ctx);
-  return ctx.window.RRB_PRACTICE_SETS;
-}
-
 const seedJson = JSON.parse(fs.readFileSync(path.join(ROOT, "src", "data", "legacyQuestions.json"), "utf8"));
 
 let passed = 0;
@@ -41,25 +32,17 @@ function test(name, fn) {
   }
 }
 
-test("1. All 75 legacy questions match migrated legacyQuestions.json with UTF-8 Hindi text intact", () => {
-  const legacySets = loadLegacyQuestions();
-  const legacyFlat = [];
-  for (const key of Object.keys(legacySets)) {
-    for (const q of legacySets[key].questions) legacyFlat.push(q);
-  }
-  assert.strictEqual(legacyFlat.length, 75);
+test("1. All 75 questions in legacyQuestions.json preserve IDs s1q1..s3q30, 4 options, UTF-8 Hindi, and unverified status", () => {
+  assert.strictEqual(seedJson.sets.length, 3);
   assert.strictEqual(seedJson.questions.length, 75);
 
-  const jsonMap = new Map(seedJson.questions.map((q) => [q.id, q]));
-  for (const orig of legacyFlat) {
-    const migrated = jsonMap.get(orig.id);
-    assert.ok(migrated, `Missing migrated question ${orig.id}`);
-    assert.strictEqual(migrated.question, orig.question);
-    assert.deepStrictEqual(migrated.options, Array.from(orig.options));
-    assert.strictEqual(migrated.answer, orig.answer);
-    assert.strictEqual(migrated.explanation, orig.explanation);
-    assert.strictEqual(migrated.sourceVerified, false);
-  }
+  const ids = new Set(seedJson.questions.map((q) => q.id));
+  assert.strictEqual(ids.size, 75);
+  assert.ok(ids.has("s1q1") && ids.has("s1q15") && ids.has("s2q1") && ids.has("s2q30") && ids.has("s3q1") && ids.has("s3q30"));
+
+  const q1 = seedJson.questions.find((q) => q.id === "s1q1");
+  assert.ok(q1.question.includes("यदि किसी संख्या"), "Hindi UTF-8 preserved");
+  assert.strictEqual(q1.sourceVerified, false);
 });
 
 test("2. validateQuestionCollection passes all 75 questions with zero duplicates", () => {

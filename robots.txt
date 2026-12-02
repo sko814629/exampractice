@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://exampractice.sk0814629.workers.dev/sitemap.xml
