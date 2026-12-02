@@ -3,6 +3,9 @@ main = "worker/index.js"
 compatibility_date = "2025-01-01"
 workers_dev = true
 
+[build]
+command = "test -d node_modules/vite || npm ci --no-audit --no-fund; npm run build"
+
 [assets]
 directory = "./dist"
 binding = "ASSETS"
