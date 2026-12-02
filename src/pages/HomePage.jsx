@@ -198,7 +198,7 @@ export function HomePage() {
           </Link>
         </div>
 
-        <div className="grid gap-5 md:grid-cols-3">
+        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
           {sets.map((s) => {
             const last = lastSetBadges[s.legacySetNumber];
             return (
@@ -317,7 +317,7 @@ export function HomePage() {
             View All Exams &rarr;
           </Link>
         </div>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5">
           {exams.slice(0, 5).map((ex) => (
             <Link key={ex.slug} to={`/mock-tests?exam=${ex.slug}`} className="saas-card-hover p-4">
               <div className="flex items-center justify-between">
@@ -386,7 +386,7 @@ export function HomePage() {
           </Link>
         </div>
 
-        <div className="grid gap-4 md:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {[
             {
               id: "mathematics",

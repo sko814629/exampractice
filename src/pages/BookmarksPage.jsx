@@ -57,7 +57,7 @@ export function BookmarksPage() {
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-2">
+        <div className="grid grid-cols-1 sm:flex sm:flex-wrap gap-2 w-full sm:w-auto">
           {displayedItems.length > 0 && (
             <button
               type="button"
@@ -92,7 +92,7 @@ export function BookmarksPage() {
 
       {/* Tabs */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap gap-2">
+        <div className="grid grid-cols-1 sm:flex sm:flex-wrap gap-2 w-full sm:w-auto">
           {[
             { id: "bookmark", label: `Bookmarked (${bookmarks.filter((b) => b.tag === "bookmark").length})`, icon: Bookmark },
             { id: "difficult", label: `Difficult (${bookmarks.filter((b) => b.tag === "difficult").length})`, icon: HelpCircle },
@@ -120,7 +120,7 @@ export function BookmarksPage() {
           <select
             value={collectionFilter}
             onChange={(e) => setCollectionFilter(e.target.value)}
-            className="input-field !w-auto !py-2"
+            className="input-field w-full sm:!w-auto !py-2"
             aria-label="Filter collection"
           >
             {collections.map((c) => <option key={c} value={c}>{c}</option>)}
@@ -148,7 +148,7 @@ export function BookmarksPage() {
             return (
               <article key={`${tag}_${q.id}`} className="saas-card p-5 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <span className="rounded-lg bg-blue-50 px-2.5 py-1 font-bold text-blue-700 dark:bg-blue-950/60 dark:text-blue-300">
                       {q.legacySubject}
                     </span>
@@ -160,7 +160,7 @@ export function BookmarksPage() {
                     )}
                   </div>
 
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <button
                       type="button"
                       onClick={() => setRevealedIds((p) => ({ ...p, [q.id]: !p[q.id] }))}

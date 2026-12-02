@@ -42,7 +42,7 @@ export function SubjectPracticePage() {
         </div>
       </div>
 
-      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
         {subjects.map((sub) => {
           const matching = publishedQuestions.filter(
             (q) =>

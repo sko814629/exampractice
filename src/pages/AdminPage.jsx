@@ -275,7 +275,7 @@ export function AdminPage() {
               value={search}
               onChange={(e) => { setSearch(e.target.value); setPage(1); }}
               placeholder="Search questions by ID, text, or topic..."
-              className="input-field max-w-sm"
+              className="input-field w-full sm:max-w-sm"
             />
             <span className="text-xs text-slate-500">
               Showing {pagedQuestions.length} of {filteredQuestions.length} questions
@@ -403,7 +403,7 @@ export function AdminPage() {
 
       {/* Tab 3: Exams, Subjects, Topics CRUD */}
       {tab === "taxonomy" && (
-        <div className="grid gap-6 lg:grid-cols-3">
+        <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -476,7 +476,7 @@ export function AdminPage() {
 
       {/* Tab 4: Mock Sets & PYQ Papers */}
       {tab === "sets" && (
-        <div className="grid gap-6 lg:grid-cols-2">
+        <div className="grid gap-6 xl:grid-cols-2">
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -552,7 +552,7 @@ export function AdminPage() {
                 addVideoLesson({ ...newVideo, youtubeId: ytId });
                 setNewVideo({ title: "", subjectGroup: "mathematics", url: "", teacher: "" });
               }}
-              className="grid gap-3 sm:grid-cols-4"
+              className="grid gap-3 grid-cols-1 md:grid-cols-2 xl:grid-cols-4"
             >
               <input
                 type="text"
@@ -603,7 +603,7 @@ export function AdminPage() {
 
       {/* Tab 5: Announcements & Reports */}
       {tab === "community" && (
-        <div className="grid gap-6 lg:grid-cols-2">
+        <div className="grid gap-6 xl:grid-cols-2">
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -796,9 +796,9 @@ export function AdminPage() {
                 Publish immediately to student bank
               </label>
 
-              <div className="flex justify-end gap-2 pt-2">
-                <button type="button" onClick={() => setEditingQ(null)} className="btn-secondary">Cancel</button>
-                <button type="submit" className="btn-primary">Save Question</button>
+              <div className="flex flex-col-reverse sm:flex-row justify-end gap-2 pt-2">
+                <button type="button" onClick={() => setEditingQ(null)} className="btn-secondary w-full sm:w-auto">Cancel</button>
+                <button type="submit" className="btn-primary w-full sm:w-auto">Save Question</button>
               </div>
             </form>
           </div>

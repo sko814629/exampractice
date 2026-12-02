@@ -119,7 +119,7 @@ export function PyqPapersPage() {
 
       {/* 15-Year Quick Timeline */}
       <section className="saas-card p-4 space-y-3" aria-label="15-Year PYQ Timeline">
-        <div className="flex items-center justify-between text-xs font-bold text-slate-500">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-slate-500">
           <span className="inline-flex items-center gap-1.5">
             <Calendar className="h-4 w-4 text-blue-700 dark:text-blue-400" />
             Last 15 Years Archive ({LAST_15_YEARS[LAST_15_YEARS.length - 1]} – {LAST_15_YEARS[0]})
@@ -248,7 +248,7 @@ export function PyqPapersPage() {
                   </div>
                   <h2 className="text-base font-bold">{paper.title}</h2>
                   <p className="text-xs text-slate-500">Source: {paper.sourceNote || "Official RRB Shift Record"}</p>
-                  <div className="flex gap-2 pt-2">
+                  <div className="flex flex-col sm:flex-row gap-2 pt-2">
                     {paper.pdfUrl && (
                       <a href={paper.pdfUrl} target="_blank" rel="noreferrer" className="btn-secondary flex-1 !py-2 !text-xs">
                         View Paper PDF

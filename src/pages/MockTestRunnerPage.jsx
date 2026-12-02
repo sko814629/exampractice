@@ -609,7 +609,7 @@ export function MockTestRunnerPage() {
             </div>
           </div>
 
-          <p className="text-base font-semibold leading-relaxed sm:text-lg">{currentQ.question}</p>
+          <p className="text-base font-semibold leading-relaxed break-words sm:text-lg">{currentQ.question}</p>
 
           <div className="space-y-2.5" role="group" aria-label="Answer Options">
             {displayOptions.map((optText, idx) => {
@@ -752,9 +752,9 @@ export function MockTestRunnerPage() {
               <li className="flex justify-between"><span>Unanswered ({counts.notAnswered} skipped, {counts.notVisited} not visited):</span> <strong className="text-amber-600">{unansweredCount}</strong></li>
               <li className="flex justify-between"><span>Marked for Review:</span> <strong className="text-purple-600">{counts.marked}</strong></li>
             </ul>
-            <div className="flex justify-end gap-2">
-              <button type="button" disabled={isSubmitting} onClick={() => setModalOpen(false)} className="btn-secondary">Back to Test</button>
-              <button type="button" disabled={isSubmitting} onClick={handleFinalizeSubmit} className="btn-primary">
+            <div className="flex flex-col-reverse sm:flex-row justify-end gap-2">
+              <button type="button" disabled={isSubmitting} onClick={() => setModalOpen(false)} className="btn-secondary w-full sm:w-auto">Back to Test</button>
+              <button type="button" disabled={isSubmitting} onClick={handleFinalizeSubmit} className="btn-primary w-full sm:w-auto">
                 {isSubmitting ? "Submitting..." : "Yes, Submit Now"}
               </button>
             </div>

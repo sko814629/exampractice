@@ -276,7 +276,7 @@ export function PracticeSessionPage() {
           <select
             value={difficultyFilter}
             onChange={(e) => { setDifficultyFilter(e.target.value); setIndex(0); }}
-            className="input-field !w-auto"
+            className="input-field w-full sm:!w-auto"
             aria-label="Filter by difficulty"
           >
             <option value="all">All Difficulty</option>
@@ -353,7 +353,7 @@ export function PracticeSessionPage() {
           </div>
         </div>
       ) : (
-        <div className="saas-card p-6 space-y-5">
+        <div className="saas-card min-w-0 p-4 sm:p-6 space-y-5">
           {/* Question Header */}
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-4 dark:border-slate-800">
             <div className="flex flex-wrap items-center gap-2">
@@ -376,7 +376,7 @@ export function PracticeSessionPage() {
               </span>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={() => toggleBookmark(currentQ.id, "bookmark")}
@@ -413,7 +413,7 @@ export function PracticeSessionPage() {
 
           {/* Question Text & Optional Image */}
           <div className="space-y-3">
-            <h1 className="text-lg font-bold leading-relaxed text-slate-900 dark:text-white">
+            <h1 className="text-lg font-bold leading-relaxed break-words text-slate-900 dark:text-white">
               {currentQ.question}
             </h1>
             {currentQ.imageUrl && (
@@ -579,7 +579,7 @@ export function PracticeSessionPage() {
                 type="button"
                 disabled={isFinishing}
                 onClick={handleFinishPractice}
-                className="btn-accent !py-2"
+                className="btn-accent !py-2 col-span-2 sm:col-span-1"
               >
                 {isFinishing ? "Saving..." : "Finish Session"}
               </button>

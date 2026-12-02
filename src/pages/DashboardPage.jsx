@@ -38,7 +38,7 @@ export function DashboardPage() {
             Real-time preparation progress, topic mastery, and recommended practice.
           </p>
         </div>
-        <Link to="/mock-tests" className="btn-primary">
+        <Link to="/mock-tests" className="btn-primary w-full sm:w-auto">
           Start New Mock Test <ArrowRight className="h-4 w-4" />
         </Link>
       </div>
@@ -126,7 +126,7 @@ export function DashboardPage() {
           </div>
 
           {/* Weak & Strong Topics + Recommendations */}
-          <div className="grid gap-6 lg:grid-cols-3">
+          <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
             <section className="saas-card p-5 space-y-3">
               <h2 className="text-base font-bold text-red-700 dark:text-red-400">Weak Topics (&lt; 65%)</h2>
               {dashboardStats.weakTopics.length === 0 ? (

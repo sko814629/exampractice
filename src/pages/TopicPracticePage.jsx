@@ -83,7 +83,7 @@ export function TopicPracticePage() {
           }
         />
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {filtered.map((t) => {
             const count = publishedQuestions.filter((q) => q.topicSlug === t.slug).length;
             const isWeak = weakSet.has(t.slug);

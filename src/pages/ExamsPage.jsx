@@ -45,7 +45,7 @@ export function ExamsPage() {
         </div>
       </div>
 
-      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
         {filtered.map((ex) => (
           <article key={ex.slug} className="saas-card-hover flex flex-col justify-between p-5">
             <div>
@@ -84,7 +84,7 @@ export function ExamsPage() {
             सरल हिंदी + अंग्रेजी भाषा में पूरा सिलेबस और रोज़ाना 90 मिनट की तैयारी रणनीति:
           </p>
         </div>
-        <div className="grid gap-5 md:grid-cols-3">
+        <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
           <div className="rounded-2xl border border-slate-200 p-4 dark:border-slate-800">
             <h3 className="font-bold text-blue-700 dark:text-blue-400">Mathematics (30 Qs)</h3>
             <ul className="mt-2 space-y-1.5 text-xs text-slate-600 dark:text-slate-400 list-disc pl-4">

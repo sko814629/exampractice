@@ -143,8 +143,8 @@ export function AppShell({ children }) {
             </Link>
           </div>
 
-          {/* Keyword Search */}
-          <form onSubmit={handleSearchSubmit} className="hidden md:flex flex-1 max-w-md mx-4">
+          {/* Keyword Search (shown at lg+ when sidebar is static so tablet header stays roomy) */}
+          <form onSubmit={handleSearchSubmit} className="hidden lg:flex flex-1 max-w-xs xl:max-w-md mx-3">
             <div className="relative w-full">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
               <input
@@ -248,10 +248,11 @@ export function AppShell({ children }) {
               <div className="flex items-center gap-2">
                 <Link
                   to="/profile"
-                  className="hidden sm:inline-flex items-center gap-1.5 rounded-xl bg-slate-100 px-3 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200"
+                  className="hidden sm:inline-flex items-center gap-1.5 rounded-xl bg-slate-100 px-3 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 max-w-[140px] lg:max-w-[180px]"
+                  title={profile.displayName || "Student"}
                 >
-                  <User className="h-3.5 w-3.5" />
-                  {profile.displayName || "Student"}
+                  <User className="h-3.5 w-3.5 shrink-0" />
+                  <span className="truncate">{profile.displayName || "Student"}</span>
                 </Link>
                 <button
                   type="button"
@@ -289,7 +290,7 @@ export function AppShell({ children }) {
           }`}
         >
           <div className="h-full overflow-y-auto px-3 space-y-6">
-            <form onSubmit={handleSearchSubmit} className="md:hidden px-1">
+            <form onSubmit={handleSearchSubmit} className="lg:hidden px-1">
               <div className="relative">
                 <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
                 <input
@@ -360,7 +361,7 @@ export function AppShell({ children }) {
         </aside>
 
         {/* Main Content */}
-        <main className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8">
+        <main className="min-w-0 flex-1 overflow-x-clip px-3 py-5 sm:px-6 sm:py-6 lg:px-8">
           {dataError && (
             <div
               role="status"
@@ -415,11 +416,11 @@ export function AppShell({ children }) {
               </ul>
             </div>
           </div>
-          <div className="mt-8 border-t border-white/10 pt-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
+          <div className="mt-8 border-t border-white/10 pt-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left text-xs text-slate-400">
             <p>
               <strong>Disclaimer:</strong> Independent educational practice platform — not an official RRB or Indian Railways website.
             </p>
-            <p>&copy; {new Date().getFullYear()} RailPrep Pro (RRB Practice Set).</p>
+            <p className="shrink-0">&copy; {new Date().getFullYear()} RailPrep Pro (RRB Practice Set).</p>
           </div>
         </div>
       </footer>
@@ -428,7 +429,7 @@ export function AppShell({ children }) {
       {toast && (
         <div
           role="status"
-          className={`pointer-events-none fixed bottom-5 right-5 z-50 rounded-xl px-4 py-3 text-sm font-semibold text-white shadow-lg ${
+          className={`pointer-events-none fixed bottom-4 left-4 right-4 sm:left-auto sm:right-5 sm:bottom-5 sm:max-w-sm z-50 rounded-xl px-4 py-3 text-sm font-semibold text-white shadow-lg ${
             toast.type === "error"
               ? "bg-red-600"
               : toast.type === "success"

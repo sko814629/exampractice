@@ -73,7 +73,7 @@ export function MockTestsPage() {
       {/* Official / Starter Sets */}
       <section className="space-y-4">
         <h2 className="text-xl font-bold">Practice &amp; Mock Sets</h2>
-        <div className="grid gap-5 md:grid-cols-3">
+        <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
           {sets.map((s) => (
             <article key={s.slug} className="saas-card-hover flex flex-col justify-between p-5">
               <div>
@@ -131,7 +131,7 @@ export function MockTestsPage() {
       {/* Full-Length Exam Mocks */}
       <section className="space-y-4">
         <h2 className="text-xl font-bold">Full-Length Exam Pattern Mocks</h2>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5">
           {exams.slice(0, 5).map((ex) => (
             <div key={ex.slug} className="saas-card p-4 flex flex-col justify-between">
               <div>
@@ -155,12 +155,12 @@ export function MockTestsPage() {
       </section>
 
       {/* Custom Random Test Generator */}
-      <section className="saas-card p-6">
+      <section className="saas-card p-5 sm:p-6">
         <div className="flex items-center gap-2 mb-4">
           <Shuffle className="h-5 w-5 text-purple-600" />
           <h2 className="text-xl font-bold">Custom Random Test Generator</h2>
         </div>
-        <form onSubmit={launchCustomMock} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <form onSubmit={launchCustomMock} className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <div>
             <label className="block text-xs font-semibold mb-1">Exam</label>
             <select value={examSlug} onChange={(e) => setExamSlug(e.target.value)} className="input-field">

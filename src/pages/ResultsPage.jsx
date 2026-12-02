@@ -105,7 +105,7 @@ export function ResultsPage() {
       </section>
 
       {/* KPI Grid */}
-      <section className="grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-3 lg:grid-cols-6">
+      <section className="grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-3 xl:grid-cols-6">
         {[
           ["Total Questions", currentResult.totalQuestions, "text-slate-900 dark:text-white", ""],
           ["Attempted", currentResult.attempted ?? (currentResult.correct + currentResult.wrong), "text-blue-700 dark:text-blue-400", ""],

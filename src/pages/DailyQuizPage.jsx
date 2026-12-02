@@ -32,9 +32,9 @@ export function DailyQuizPage() {
         canonicalPath="/daily-quiz"
       />
 
-      <section className="rounded-3xl bg-gradient-to-r from-[#0F2744] via-indigo-800 to-purple-800 p-7 text-white shadow-md">
+      <section className="rounded-3xl bg-gradient-to-r from-[#0F2744] via-indigo-800 to-purple-800 p-5 sm:p-7 text-white shadow-md">
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="space-y-2">
+          <div className="space-y-2 min-w-0">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold">
               <Calendar className="h-3.5 w-3.5" /> {todayStr}
             </span>
@@ -52,14 +52,14 @@ export function DailyQuizPage() {
           </div>
         </div>
 
-        <div className="mt-6 flex flex-wrap gap-3">
-          <Link to="/test?mode=daily&count=10&minutes=10" className="btn-primary !bg-emerald-500 hover:!bg-emerald-600">
+        <div className="mt-6 flex flex-col sm:flex-row sm:flex-wrap gap-3">
+          <Link to="/test?mode=daily&count=10&minutes=10" className="btn-primary !bg-emerald-500 hover:!bg-emerald-600 w-full sm:w-auto">
             <Play className="h-4 w-4" />
             {completedToday ? "Retake Today's Timed Challenge" : "Start Timed Daily Quiz (10 Mins)"}
           </Link>
           <Link
             to="/practice/session?mode=daily"
-            className="btn-secondary !border-white/30 !bg-white/10 !text-white hover:!bg-white/20"
+            className="btn-secondary !border-white/30 !bg-white/10 !text-white hover:!bg-white/20 w-full sm:w-auto"
           >
             <Sparkles className="h-4 w-4" />
             Untimed Practice Mode
@@ -67,7 +67,7 @@ export function DailyQuizPage() {
         </div>
       </section>
 
-      <section className="saas-card p-6">
+      <section className="saas-card p-4 sm:p-6">
         <h2 className="text-lg font-bold mb-3 flex items-center gap-2">
           <Target className="h-5 w-5 text-blue-700 dark:text-blue-400" />
           Today&apos;s Challenge Syllabus Preview ({dailyQuestions.length} Questions)
