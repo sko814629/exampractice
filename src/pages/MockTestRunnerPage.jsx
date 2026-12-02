@@ -45,6 +45,7 @@ export function MockTestRunnerPage() {
   const subjectParam = params.get("subject") || "all";
   const topicParam = params.get("topic") || "all";
   const diffParam = params.get("difficulty") || "all";
+  const yearParam = params.get("year") || "all";
   const countParam = Math.max(1, parseInt(params.get("count") || "15", 10) || 15);
   const minParam = Math.max(1, parseInt(params.get("minutes") || "15", 10) || 15);
   const shuffleParam = params.get("shuffle") === "1";
@@ -53,8 +54,8 @@ export function MockTestRunnerPage() {
   const draftKey = useMemo(() => {
     if (setParam) return `set_${setParam}`;
     if (setSlugParam) return `slug_${setSlugParam}`;
-    return `${modeParam}_${examParam}_${subjectParam}_${topicParam}_${diffParam}_${countParam}`;
-  }, [setParam, setSlugParam, modeParam, examParam, subjectParam, topicParam, diffParam, countParam]);
+    return `${modeParam}_${examParam}_${subjectParam}_${topicParam}_${diffParam}_${yearParam}_${countParam}`;
+  }, [setParam, setSlugParam, modeParam, examParam, subjectParam, topicParam, diffParam, yearParam, countParam]);
 
   // Resolve target set or dynamic question pool
   const resolvedConfig = useMemo(() => {
@@ -95,7 +96,14 @@ export function MockTestRunnerPage() {
     }
 
     let pool = publishedQuestions;
-    if (modeParam === "wrong") {
+    if (modeParam === "pyq") {
+      pool = pool.filter((q) => q.sourceType === "pyq" && q.sourceVerified === true);
+      if (examParam && examParam !== "all") {
+        pool = pool.filter((q) => !q.examSlug || q.examSlug === examParam);
+      }
+      if (yearParam !== "all") pool = pool.filter((q) => String(q.pyqYear) === yearParam);
+      if (subjectParam !== "all") pool = pool.filter((q) => q.subjectSlug === subjectParam);
+    } else if (modeParam === "wrong") {
       const wSet = new Set(wrongQuestionIds);
       pool = pool.filter((q) => wSet.has(q.id));
     } else if (modeParam === "daily") {
@@ -131,6 +139,8 @@ export function MockTestRunnerPage() {
           ? "Daily Challenge Timed Quiz"
           : modeParam === "wrong"
           ? "Wrong Answer Retry Test"
+          : modeParam === "pyq"
+          ? `PYQ Timed Test${yearParam !== "all" ? ` (${yearParam})` : ""}`
           : `${examParam.toUpperCase()} Custom Mock Test`,
       setNumber: null,
       examSlug: examParam,
@@ -139,7 +149,7 @@ export function MockTestRunnerPage() {
       negativeMarks: negParam ? 1 / 3 : 0,
       questions: copy.slice(0, Math.min(countParam, copy.length))
     };
-  }, [sets, publishedQuestions, wrongQuestionIds, setParam, setSlugParam, modeParam, examParam, subjectParam, topicParam, diffParam, countParam, minParam, negParam]);
+  }, [sets, publishedQuestions, wrongQuestionIds, setParam, setSlugParam, modeParam, examParam, subjectParam, topicParam, diffParam, yearParam, countParam, minParam, negParam]);
 
   // Initialize or restore draft
   const [sessionState, setSessionState] = useState(null);

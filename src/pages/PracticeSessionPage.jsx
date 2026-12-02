@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import {
   ArrowLeft,
@@ -37,14 +37,27 @@ export function PracticeSessionPage() {
   const topicParam = params.get("topic") || "";
   const diffParam = params.get("difficulty") || "all";
   const keywordParam = params.get("q") || "";
+  const yearParam = params.get("year") || "";
   const modeParam = params.get("mode") || "practice";
 
   const [difficultyFilter, setDifficultyFilter] = useState(diffParam);
   const [keyword, setKeyword] = useState(keywordParam);
 
+  useEffect(() => {
+    setDifficultyFilter(diffParam);
+    setKeyword(keywordParam);
+    setIndex(0);
+    setFinished(false);
+  }, [examParam, subjectParam, topicParam, diffParam, keywordParam, yearParam, modeParam]);
+
   const sessionQuestions = useMemo(() => {
     let list = publishedQuestions;
-    if (modeParam === "wrong") {
+    if (modeParam === "pyq") {
+      list = list.filter((q) => q.sourceType === "pyq" && q.sourceVerified === true);
+      if (yearParam) {
+        list = list.filter((q) => String(q.pyqYear) === yearParam);
+      }
+    } else if (modeParam === "wrong") {
       const wrongSet = new Set(wrongQuestionIds);
       list = list.filter((q) => wrongSet.has(q.id));
     } else if (modeParam === "bookmarks") {
@@ -86,7 +99,7 @@ export function PracticeSessionPage() {
       );
     }
     return list;
-  }, [publishedQuestions, modeParam, wrongQuestionIds, bookmarks, examParam, subjectParam, topicParam, difficultyFilter, keyword]);
+  }, [publishedQuestions, modeParam, yearParam, wrongQuestionIds, bookmarks, examParam, subjectParam, topicParam, difficultyFilter, keyword]);
 
   const [index, setIndex] = useState(0);
   const [selectedMap, setSelectedMap] = useState({});

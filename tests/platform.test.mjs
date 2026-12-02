@@ -120,17 +120,20 @@ test("4. Grading rejects unassigned question IDs, invalid option indexes, and co
   assert.strictEqual(badOpt.ok, false);
 });
 
-test("5. CSV bulk import parser validates Hindi/English rows and rejects invalid rows", () => {
+test("5. CSV bulk import parser validates Hindi/English & PYQ year/shift rows and rejects invalid rows", () => {
   const csv = [
-    "id,exam_slug,subject_slug,topic_slug,difficulty,question,option_a,option_b,option_c,option_d,answer_index,explanation",
-    'csv_1,rrb-ntpc-cbt-1,mathematics,percentage,easy,"यदि 10% = 20 तो 50% क्या होगा?",80,100,120,140,1,"50% = 100"',
-    'csv_bad,rrb-ntpc-cbt-1,mathematics,percentage,easy,"Bad answer row",A,B,C,D,7,"Invalid index"'
+    "id,exam_slug,subject_slug,topic_slug,difficulty,question,option_a,option_b,option_c,option_d,answer_index,explanation,pyq_year,pyq_shift,source_verified",
+    'csv_1,rrb-ntpc-cbt-1,mathematics,percentage,easy,"यदि 10% = 20 तो 50% क्या होगा?",80,100,120,140,1,"50% = 100",2021,Shift 1,true',
+    'csv_bad,rrb-ntpc-cbt-1,mathematics,percentage,easy,"Bad answer row",A,B,C,D,7,"Invalid index",,,false'
   ].join("\n");
 
   const parsed = parseCsvQuestions(csv);
   assert.strictEqual(parsed.validRows.length, 1);
   assert.strictEqual(parsed.errors.length, 1);
   assert.strictEqual(parsed.validRows[0].answer, 1);
+  assert.strictEqual(parsed.validRows[0].pyqYear, 2021);
+  assert.strictEqual(parsed.validRows[0].pyqShift, "Shift 1");
+  assert.strictEqual(parsed.validRows[0].sourceVerified, true);
   assert.ok(parsed.validRows[0].question.includes("यदि 10%"));
 });
 

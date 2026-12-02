@@ -171,8 +171,8 @@ export function AdminPage() {
   }
 
   function downloadCsvTemplate() {
-    const header = "id,exam_slug,subject_slug,topic_slug,difficulty,question,option_a,option_b,option_c,option_d,answer_index,explanation,is_published\n";
-    const sample = 'sample_q1,rrb-ntpc-cbt-1,mathematics,percentage,easy,"What is 25% of 200?",40,50,60,80,1,"25% of 200 = 50.",true\n';
+    const header = "id,exam_slug,subject_slug,topic_slug,difficulty,question,option_a,option_b,option_c,option_d,answer_index,explanation,pyq_year,pyq_shift,source_verified,is_published\n";
+    const sample = 'sample_q1,rrb-ntpc-cbt-1,mathematics,percentage,easy,"What is 25% of 200?",40,50,60,80,1,"25% of 200 = 50.",,,false,true\n';
     const blob = new Blob([header + sample], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -624,6 +624,44 @@ export function AdminPage() {
                   </select>
                 </div>
               </div>
+
+              {editingQ.sourceType === "pyq" && (
+                <div className="grid gap-3 sm:grid-cols-3 rounded-xl border border-emerald-200 bg-emerald-50/60 p-3 dark:border-emerald-900 dark:bg-emerald-950/30">
+                  <div>
+                    <label className="block text-xs font-semibold mb-1">Exam Year</label>
+                    <input
+                      type="number"
+                      min={1990}
+                      max={2030}
+                      placeholder="e.g. 2021"
+                      value={editingQ.pyqYear || ""}
+                      onChange={(e) => setEditingQ({ ...editingQ, pyqYear: e.target.value })}
+                      className="input-field"
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold mb-1">Shift / Date</label>
+                    <input
+                      type="text"
+                      placeholder="e.g. Shift 1"
+                      value={editingQ.pyqShift || ""}
+                      onChange={(e) => setEditingQ({ ...editingQ, pyqShift: e.target.value })}
+                      className="input-field"
+                    />
+                  </div>
+                  <div className="flex items-end pb-2">
+                    <label className="inline-flex items-center gap-2 text-xs font-semibold">
+                      <input
+                        type="checkbox"
+                        checked={Boolean(editingQ.sourceVerified)}
+                        onChange={(e) => setEditingQ({ ...editingQ, sourceVerified: e.target.checked })}
+                      />
+                      Verified Official Paper
+                    </label>
+                  </div>
+                </div>
+              )}
 
               <div>
                 <label className="block text-xs font-semibold mb-1">Question Text (Hindi / English)</label>
