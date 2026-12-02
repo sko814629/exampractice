@@ -138,7 +138,7 @@ export function AppShell({ children }) {
             >
               {sidebarOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
-            <Link to="/" className="shrink-0 focus:outline-none">
+            <Link to="/" className="shrink-0 focus:outline-none" aria-label="RailPrep Pro Home">
               <BrandLogo />
             </Link>
           </div>
@@ -389,30 +389,30 @@ export function AppShell({ children }) {
               </p>
             </div>
             <div>
-              <h3 className="text-sm font-bold text-white">Exams &amp; Practice</h3>
-              <ul className="mt-2.5 space-y-1.5 text-xs text-slate-300">
-                <li><Link to="/mock-tests" className="hover:text-white">Mock Tests (CBT Mode)</Link></li>
-                <li><Link to="/practice/subjects" className="hover:text-white">Subject-wise MCQs</Link></li>
-                <li><Link to="/practice/topics" className="hover:text-white">Topic-wise Practice</Link></li>
-                <li><Link to="/pyq" className="hover:text-white">Previous Year Papers</Link></li>
+              <h2 className="text-sm font-bold text-white">Exams &amp; Practice</h2>
+              <ul className="mt-2.5 space-y-1 text-xs text-slate-300">
+                <li><Link to="/mock-tests" className="inline-block py-0.5 hover:text-white">Mock Tests (CBT Mode)</Link></li>
+                <li><Link to="/practice/subjects" className="inline-block py-0.5 hover:text-white">Subject-wise MCQs</Link></li>
+                <li><Link to="/practice/topics" className="inline-block py-0.5 hover:text-white">Topic-wise Practice</Link></li>
+                <li><Link to="/pyq" className="inline-block py-0.5 hover:text-white">Previous Year Papers</Link></li>
               </ul>
             </div>
             <div>
-              <h3 className="text-sm font-bold text-white">Student Tools</h3>
-              <ul className="mt-2.5 space-y-1.5 text-xs text-slate-300">
-                <li><Link to="/dashboard" className="hover:text-white">Student Dashboard</Link></li>
-                <li><Link to="/analytics" className="hover:text-white">Performance Analytics</Link></li>
-                <li><Link to="/bookmarks" className="hover:text-white">Bookmarks &amp; Wrong Notebook</Link></li>
-                <li><Link to="/results" className="hover:text-white">My Results &amp; History</Link></li>
+              <h2 className="text-sm font-bold text-white">Student Tools</h2>
+              <ul className="mt-2.5 space-y-1 text-xs text-slate-300">
+                <li><Link to="/dashboard" className="inline-block py-0.5 hover:text-white">Student Dashboard</Link></li>
+                <li><Link to="/analytics" className="inline-block py-0.5 hover:text-white">Performance Analytics</Link></li>
+                <li><Link to="/bookmarks" className="inline-block py-0.5 hover:text-white">Bookmarks &amp; Wrong Notebook</Link></li>
+                <li><Link to="/results" className="inline-block py-0.5 hover:text-white">My Results &amp; History</Link></li>
               </ul>
             </div>
             <div>
-              <h3 className="text-sm font-bold text-white">Information</h3>
-              <ul className="mt-2.5 space-y-1.5 text-xs text-slate-300">
-                <li><Link to="/about" className="hover:text-white">About Us</Link></li>
-                <li><Link to="/contact" className="hover:text-white">Contact &amp; Feedback</Link></li>
-                <li><Link to="/about-exam.html" className="hover:text-white">RRB Exam Pattern &amp; Syllabus</Link></li>
-                <li><Link to="/login" className="hover:text-white">Student Login / Register</Link></li>
+              <h2 className="text-sm font-bold text-white">Information</h2>
+              <ul className="mt-2.5 space-y-1 text-xs text-slate-300">
+                <li><Link to="/about" className="inline-block py-0.5 hover:text-white">About Us</Link></li>
+                <li><Link to="/contact" className="inline-block py-0.5 hover:text-white">Contact &amp; Feedback</Link></li>
+                <li><Link to="/exams" className="inline-block py-0.5 hover:text-white">RRB Exam Pattern &amp; Syllabus</Link></li>
+                <li><Link to="/login" className="inline-block py-0.5 hover:text-white">Student Login / Register</Link></li>
               </ul>
             </div>
           </div>

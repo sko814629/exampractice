@@ -79,7 +79,7 @@ export function PyqPapersPage() {
   return (
     <div className="space-y-6">
       <SeoHead
-        title="15-Year Previous Year Question Papers & Answers (PYQ)"
+        title="15-Year Previous Year Papers (PYQ)"
         description="Browse and practice verified 15-year RRB NTPC, Group D, ALP, and SSC previous-year question papers with answers and detailed solutions."
         canonicalPath="/pyq"
       />

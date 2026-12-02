@@ -1,6 +1,7 @@
 import React from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { AlertTriangle, ArrowLeft, Home, RotateCcw } from "lucide-react";
+import { SeoHead } from "./SeoHead";
 
 export class ErrorBoundary extends React.Component {
   constructor(props) {
@@ -53,8 +54,15 @@ export class ErrorBoundary extends React.Component {
 }
 
 export function NotFoundPage() {
+  const { pathname } = useLocation();
   return (
     <div className="mx-auto max-w-xl py-10">
+      <SeoHead
+        title="404 Page Not Found"
+        description="The page you opened does not exist on RailPrep Pro. Return to mock tests or topic-wise MCQ practice."
+        canonicalPath={pathname || "/404"}
+        noIndex
+      />
       <div className="saas-card p-6 sm:p-8 text-center space-y-4">
         <span className="inline-block rounded-full bg-blue-50 px-3 py-1 text-xs font-bold text-blue-700 dark:bg-blue-950 dark:text-blue-300">
           404 &bull; Page Not Found

@@ -488,14 +488,287 @@ async function adminQuestionStatus(request, env, questionId, status) {
   return json({ id: questionId, status }, 200, request, env);
 }
 
+const LEGACY_REDIRECTS = {
+  "/index.html": "/",
+  "/about-exam": "/exams",
+  "/about-exam.html": "/exams",
+  "/practice": "/practice/subjects",
+  "/tests": "/mock-tests",
+  "/mock-test": "/mock-tests",
+  "/test.html": "/test",
+  "/result": "/results",
+  "/result.html": "/results",
+  "/videos": "/shortcuts",
+  "/signup": "/register",
+  "/contact-us": "/contact",
+  "/contact.html": "/contact"
+};
+
+const ROUTE_SEO_META = {
+  "/": {
+    status: 200,
+    noIndex: false,
+    title: "Free RRB NTPC Mock Test & MCQ Practice | RailPrep Pro",
+    description: "Free bilingual (Hindi + English) RRB NTPC, Group D, ALP, and SSC CBT mock tests with -1/3 negative marking, analytics, and instant solutions.",
+    canonicalPath: "/"
+  },
+  "/exams": {
+    status: 200,
+    noIndex: false,
+    title: "RRB NTPC, Group D & SSC Syllabus | RailPrep Pro",
+    description: "Explore RRB NTPC CBT-1, CBT-2, Group D, ALP, Technician, SSC CGL, CHSL, Banking, Police and UPSC exam patterns, syllabus, and mock tests.",
+    canonicalPath: "/exams"
+  },
+  "/practice/subjects": {
+    status: 200,
+    noIndex: false,
+    title: "Subject-wise MCQ Practice | RailPrep Pro",
+    description: "Practice Mathematics, Reasoning, General Awareness, General Science, Current Affairs, English and Computer Knowledge MCQs.",
+    canonicalPath: "/practice/subjects"
+  },
+  "/practice/topics": {
+    status: 200,
+    noIndex: false,
+    title: "Topic-wise MCQ Practice | RailPrep Pro",
+    description: "Practice Percentage, Profit & Loss, Time & Work, Number Series, Coding-Decoding, Indian History, Geography, Polity and General Science topics.",
+    canonicalPath: "/practice/topics"
+  },
+  "/practice/session": {
+    status: 200,
+    noIndex: false,
+    title: "Interactive MCQ Practice Mode | RailPrep Pro",
+    description: "Practice chapter-wise and subject-wise MCQs with instant answer verification, detailed explanations, bookmarking, and difficulty filters.",
+    canonicalPath: "/practice/session"
+  },
+  "/daily-quiz": {
+    status: 200,
+    noIndex: false,
+    title: "Daily RRB Practice Quiz (10 MCQs) | RailPrep Pro",
+    description: "Attempt today's 10-question RRB & Govt Exam Daily Quiz to build your study streak and sharpen speed.",
+    canonicalPath: "/daily-quiz"
+  },
+  "/mock-tests": {
+    status: 200,
+    noIndex: false,
+    title: "Free RRB CBT Mock Tests & Test Builder | RailPrep Pro",
+    description: "Attempt timed RRB NTPC CBT-1, CBT-2, Group D, ALP, Technician full mock tests or build a custom random mock test with -1/3 negative marking.",
+    canonicalPath: "/mock-tests"
+  },
+  "/pyq": {
+    status: 200,
+    noIndex: false,
+    title: "15-Year Previous Year Papers (PYQ) | RailPrep Pro",
+    description: "Browse and practice verified 15-year RRB NTPC, Group D, ALP, and SSC previous-year question papers with answers and detailed solutions.",
+    canonicalPath: "/pyq"
+  },
+  "/shortcuts": {
+    status: 200,
+    noIndex: false,
+    title: "Fast MCQ Shortcuts & Prep Videos | RailPrep Pro",
+    description: "Learn 10-second MCQ shortcut tricks, high-speed formulas, and watch top subject-wise YouTube preparation lessons for Mathematics, Reasoning, and General Awareness.",
+    canonicalPath: "/shortcuts"
+  },
+  "/about": {
+    status: 200,
+    noIndex: false,
+    title: "About RailPrep Pro — Free Exam Prep | RailPrep Pro",
+    description: "Learn about RailPrep Pro - an independent bilingual educational MCQ and CBT mock test platform for RRB and government exam aspirants.",
+    canonicalPath: "/about"
+  },
+  "/contact": {
+    status: 200,
+    noIndex: false,
+    title: "Contact Us & Feedback | RailPrep Pro",
+    description: "Send feedback, report an issue, or suggest new exam categories on RailPrep Pro.",
+    canonicalPath: "/contact"
+  },
+  "/login": {
+    status: 200,
+    noIndex: false,
+    title: "Student Login | RailPrep Pro",
+    description: "Sign in to sync mock test attempts, bookmarks, and study streaks.",
+    canonicalPath: "/login"
+  },
+  "/register": {
+    status: 200,
+    noIndex: false,
+    title: "Create Student Account | RailPrep Pro",
+    description: "Create a free student account to sync mock test attempts, bookmarks, and study streaks.",
+    canonicalPath: "/register"
+  },
+  "/dashboard": {
+    status: 200,
+    noIndex: true,
+    title: "Student Dashboard | RailPrep Pro",
+    description: "Track your mock test accuracy, study streak, and recommended practice sessions.",
+    canonicalPath: "/dashboard"
+  },
+  "/analytics": {
+    status: 200,
+    noIndex: true,
+    title: "Performance Analytics | RailPrep Pro",
+    description: "Analyze your competitive exam accuracy and topic mastery.",
+    canonicalPath: "/analytics"
+  },
+  "/bookmarks": {
+    status: 200,
+    noIndex: true,
+    title: "Bookmarks & Wrong Answer Notebook | RailPrep Pro",
+    description: "Revise bookmarked questions and your wrong answer notebook.",
+    canonicalPath: "/bookmarks"
+  },
+  "/results": {
+    status: 200,
+    noIndex: true,
+    title: "My Results & Answer Key | RailPrep Pro",
+    description: "View test scorecard with negative marking and answer explanations.",
+    canonicalPath: "/results"
+  },
+  "/test": {
+    status: 200,
+    noIndex: true,
+    title: "Interactive CBT Mock Test | RailPrep Pro",
+    description: "Interactive CBT practice test with timer, question palette, review marking and negative marking.",
+    canonicalPath: "/test"
+  },
+  "/profile": {
+    status: 200,
+    noIndex: true,
+    title: "User Profile | RailPrep Pro",
+    description: "Manage your target exam and language preferences.",
+    canonicalPath: "/profile"
+  },
+  "/admin": {
+    status: 200,
+    noIndex: true,
+    title: "Admin Panel | RailPrep Pro",
+    description: "Manage questions, CSV import, exams, subjects, and PYQ papers.",
+    canonicalPath: "/admin"
+  }
+};
+
+function escapeHtmlAttr(value) {
+  return String(value || "")
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+function resolveRouteSeo(path, searchParams) {
+  const normalized = path || "/";
+  const entry = ROUTE_SEO_META[normalized];
+  if (!entry) {
+    return {
+      status: 404,
+      noIndex: true,
+      title: "404 Page Not Found | RailPrep Pro",
+      description: "The page you opened does not exist on RailPrep Pro. Return to mock tests or topic-wise MCQ practice.",
+      canonicalPath: normalized
+    };
+  }
+  const hasPersonalSessionFilter =
+    normalized === "/practice/session" &&
+    searchParams &&
+    Boolean(searchParams.get("q") || ["bookmarks", "wrong"].includes(searchParams.get("mode") || ""));
+  return {
+    ...entry,
+    noIndex: entry.noIndex || hasPersonalSessionFilter
+  };
+}
+
+function applyRouteSeoToHtml(html, seo, origin) {
+  const safeOrigin = String(origin || "https://exampractice.sk0814629.workers.dev").replace(/\/$/, "");
+  const canonicalUrl = `${safeOrigin}${seo.canonicalPath.startsWith("/") ? seo.canonicalPath : `/${seo.canonicalPath}`}`;
+  const robotsValue = seo.noIndex ? "noindex, nofollow" : "index, follow";
+  const escTitle = escapeHtmlAttr(seo.title);
+  const escDesc = escapeHtmlAttr(seo.description);
+  const escCanonical = escapeHtmlAttr(canonicalUrl);
+
+  let out = String(html || "");
+  out = out.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escTitle}</title>`);
+  out = out.replace(
+    /<meta\s+name="description"[\s\S]*?>/i,
+    `<meta name="description" content="${escDesc}" />`
+  );
+  out = out.replace(
+    /<meta\s+name="robots"[\s\S]*?>/i,
+    `<meta name="robots" content="${robotsValue}" />`
+  );
+  out = out.replace(
+    /<link\s+rel="canonical"[\s\S]*?>/i,
+    `<link rel="canonical" href="${escCanonical}" />`
+  );
+  out = out.replace(
+    /<meta\s+property="og:title"[\s\S]*?>/i,
+    `<meta property="og:title" content="${escTitle}" />`
+  );
+  out = out.replace(
+    /<meta\s+property="og:description"[\s\S]*?>/i,
+    `<meta property="og:description" content="${escDesc}" />`
+  );
+  out = out.replace(
+    /<meta\s+property="og:url"[\s\S]*?>/i,
+    `<meta property="og:url" content="${escCanonical}" />`
+  );
+  out = out.replace(
+    /<meta\s+name="twitter:title"[\s\S]*?>/i,
+    `<meta name="twitter:title" content="${escTitle}" />`
+  );
+  out = out.replace(
+    /<meta\s+name="twitter:description"[\s\S]*?>/i,
+    `<meta name="twitter:description" content="${escDesc}" />`
+  );
+  return out;
+}
+
 async function handle(request, env) {
   const url = new URL(request.url);
   const path = url.pathname.replace(/\/+$/, "") || "/";
   const method = request.method.toUpperCase();
 
   if (!path.startsWith("/api/")) {
-    if (env.ASSETS) return env.ASSETS.fetch(request);
-    return new Response("Not Found", { status: 404 });
+    if ((method === "GET" || method === "HEAD") && LEGACY_REDIRECTS[path]) {
+      return new Response(null, {
+        status: 301,
+        headers: {
+          Location: `${url.origin}${LEGACY_REDIRECTS[path]}${url.search || ""}`,
+          "Cache-Control": "public, max-age=3600"
+        }
+      });
+    }
+
+    const isStaticAsset = /\.(?:css|js|mjs|map|svg|png|jpe?g|webp|gif|ico|woff2?|ttf|eot|xml|txt|json|pdf|wasm)$/i.test(path);
+    if (!env.ASSETS) {
+      if ((method === "GET" || method === "HEAD") && !isStaticAsset) {
+        const seo = resolveRouteSeo(path, url.searchParams);
+        return new Response("Not Found", { status: seo.status });
+      }
+      return new Response("Not Found", { status: 404 });
+    }
+
+    const assetRes = await env.ASSETS.fetch(request);
+    if ((method === "GET" || method === "HEAD") && !isStaticAsset) {
+      const contentType = assetRes.headers.get("Content-Type") || "";
+      if (contentType.includes("text/html")) {
+        const seo = resolveRouteSeo(path, url.searchParams);
+        const headers = new Headers(assetRes.headers);
+        headers.delete("content-length");
+        headers.delete("content-encoding");
+        headers.set("Content-Type", "text/html; charset=utf-8");
+        headers.set("X-Robots-Tag", seo.noIndex ? "noindex, nofollow" : "index, follow");
+        headers.set(
+          "Cache-Control",
+          seo.noIndex || seo.status >= 400 ? "no-store" : "public, max-age=300"
+        );
+        if (method === "HEAD") {
+          return new Response(null, { status: seo.status, headers });
+        }
+        const rewritten = applyRouteSeoToHtml(await assetRes.text(), seo, url.origin);
+        return new Response(rewritten, { status: seo.status, headers });
+      }
+    }
+    return assetRes;
   }
 
   if (method === "OPTIONS") {
@@ -586,4 +859,4 @@ export default {
   }
 };
 
-export const __test = { toPublicQuestionRows, cleanText, isAllowedOrigin };
+export const __test = { toPublicQuestionRows, cleanText, isAllowedOrigin, resolveRouteSeo, applyRouteSeoToHtml };

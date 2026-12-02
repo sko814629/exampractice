@@ -1,8 +1,11 @@
 import { useEffect } from "react";
 
-const SITE_URL =
-  import.meta.env.VITE_SITE_URL ||
-  (typeof window !== "undefined" ? window.location.origin : "https://exampractice.sk0814629.workers.dev");
+export function getSiteUrl() {
+  return (
+    import.meta.env.VITE_SITE_URL ||
+    (typeof window !== "undefined" ? window.location.origin : "https://exampractice.sk0814629.workers.dev")
+  ).replace(/\/$/, "");
+}
 
 function upsertMeta(attr, key, content) {
   if (!content) return;
@@ -24,9 +27,10 @@ export function SeoHead({
   structuredData = null
 }) {
   useEffect(() => {
+    const siteUrl = getSiteUrl();
     const fullTitle = title
-      ? `${title} | RailPrep Pro - RRB Practice Set`
-      : "RailPrep Pro — Free RRB NTPC, Group D & Govt Exam MCQ Practice Platform";
+      ? `${title} | RailPrep Pro`
+      : "Free RRB NTPC Mock Test & MCQ Practice | RailPrep Pro";
     document.title = fullTitle;
 
     upsertMeta("name", "description", description);
@@ -34,7 +38,7 @@ export function SeoHead({
     upsertMeta("name", "robots", noIndex ? "noindex, nofollow" : "index, follow");
 
     const normalizedPath = canonicalPath.startsWith("/") ? canonicalPath : `/${canonicalPath}`;
-    const canonicalUrl = `${SITE_URL.replace(/\/$/, "")}${normalizedPath}`;
+    const canonicalUrl = `${siteUrl}${normalizedPath}`;
 
     let canonical = document.head.querySelector('link[rel="canonical"]');
     if (!canonical) {
@@ -48,6 +52,9 @@ export function SeoHead({
     upsertMeta("property", "og:description", description);
     upsertMeta("property", "og:url", canonicalUrl);
     upsertMeta("property", "og:type", "website");
+    upsertMeta("property", "og:site_name", "RailPrep Pro");
+    upsertMeta("name", "twitter:title", fullTitle);
+    upsertMeta("name", "twitter:description", description);
 
     const scriptId = "railprep-jsonld";
     let ldEl = document.getElementById(scriptId);
@@ -55,10 +62,10 @@ export function SeoHead({
       "@context": "https://schema.org",
       "@type": "WebSite",
       name: "RailPrep Pro - RRB Practice Set",
-      url: SITE_URL,
+      url: siteUrl,
       potentialAction: {
         "@type": "SearchAction",
-        target: `${SITE_URL}/practice/topics?q={search_term_string}`,
+        target: `${siteUrl}/practice/topics?q={search_term_string}`,
         "query-input": "required name=search_term_string"
       }
     };

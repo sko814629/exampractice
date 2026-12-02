@@ -39,10 +39,16 @@ export function ShortcutsVideosPage() {
       ? VIDEO_PREP_SECTIONS
       : VIDEO_PREP_SECTIONS.filter((v) => v.id === subjectFilter);
 
+  const pageTitleMap = {
+    mathematics: "Maths Shortcuts & Top Prep Videos",
+    reasoning: "Reasoning Tricks & Top Prep Videos",
+    "general-awareness": "GK & Science Shortcuts & Prep Videos"
+  };
+
   return (
     <div className="space-y-8">
       <SeoHead
-        title="Fast MCQ Logic Shortcuts & Top Prep Videos (Maths, Reasoning, GK)"
+        title={pageTitleMap[subjectFilter] || "Fast MCQ Shortcuts & Prep Videos"}
         description="Learn 10-second MCQ shortcut tricks, high-speed formulas, and watch top subject-wise YouTube preparation lessons for Mathematics, Reasoning, and General Awareness."
         canonicalPath="/shortcuts"
       />

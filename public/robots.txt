@@ -2,5 +2,6 @@ User-agent: *
 Allow: /
 Disallow: /admin
 Disallow: /profile
+Disallow: /api/
 
-Sitemap: https://rrbpracticeset.netlify.app/sitemap.xml
+Sitemap: https://exampractice.sk0814629.workers.dev/sitemap.xml

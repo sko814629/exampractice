@@ -44,9 +44,10 @@ export function BookmarksPage() {
   return (
     <div className="space-y-6">
       <SeoHead
-        title="Bookmarks, Wrong Answer Notebook & Smart Revision"
+        title="Bookmarks & Wrong Answer Notebook"
         description="Revise bookmarked questions, difficult MCQs, and your wrong answer notebook to turn weak areas into strengths."
         canonicalPath="/bookmarks"
+        noIndex
       />
 
       <div className="flex flex-wrap items-end justify-between gap-4">

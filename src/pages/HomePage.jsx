@@ -57,7 +57,7 @@ export function HomePage() {
     "@context": "https://schema.org",
     "@type": "EducationalOrganization",
     name: "RailPrep Pro - RRB Practice Set",
-    url: "https://rrbpracticeset.netlify.app/",
+    url: "https://exampractice.sk0814629.workers.dev/",
     description:
       "Free RRB NTPC CBT-1, CBT-2, Group D, ALP, SSC and competitive exam MCQ practice and mock test platform."
   };
@@ -65,8 +65,8 @@ export function HomePage() {
   return (
     <div className="space-y-8">
       <SeoHead
-        title="Free RRB NTPC Mock Test, MCQ Practice & Exam Preparation"
-        description="Free RRB NTPC CBT-1, CBT-2, Group D, ALP, SSC & Railway mock tests in Hindi and English with countdown timer, -1/3 negative marking, smart revision, and analytics."
+        title="Free RRB NTPC Mock Test & MCQ Practice"
+        description="Free bilingual (Hindi + English) RRB NTPC, Group D, ALP, and SSC CBT mock tests with -1/3 negative marking, analytics, and instant solutions."
         canonicalPath="/"
         structuredData={structuredData}
       />
@@ -336,7 +336,9 @@ export function HomePage() {
       </section>
 
       {/* Platform Features */}
-      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <section className="space-y-4" aria-labelledby="features-heading">
+        <h2 id="features-heading" className="sr-only">Core Platform Features</h2>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {[
           {
             icon: Clock,
@@ -368,6 +370,7 @@ export function HomePage() {
             </div>
           );
         })}
+        </div>
       </section>
 
       {/* Fast Shortcuts & Top Subject Video Prep Section */}
@@ -431,7 +434,7 @@ export function HomePage() {
               100 Objective Questions &bull; 90 Minutes &bull; -1/3 Negative Marking
             </p>
           </div>
-          <Link to="/about-exam.html" className="btn-secondary !text-xs">
+          <Link to="/exams" className="btn-secondary !text-xs">
             Full Syllabus &amp; 90-Min Plan
           </Link>
         </div>

@@ -33,6 +33,11 @@ function ScrollToTop() {
   return null;
 }
 
+function PreserveQueryRedirect({ to }) {
+  const { search } = useLocation();
+  return <Navigate to={`${to}${search || ""}`} replace />;
+}
+
 export function App() {
   return (
     <ErrorBoundary>
@@ -44,38 +49,38 @@ export function App() {
               <Suspense fallback={<LoadingSkeleton count={4} />}>
                 <Routes>
                   <Route path="/" element={<HomePage />} />
-                  <Route path="/index.html" element={<Navigate to="/" replace />} />
+                  <Route path="/index.html" element={<PreserveQueryRedirect to="/" />} />
                   <Route path="/dashboard" element={<DashboardPage />} />
                   <Route path="/exams" element={<ExamsPage />} />
-                  <Route path="/about-exam" element={<Navigate to="/exams" replace />} />
-                  <Route path="/about-exam.html" element={<ExamsPage />} />
-                  <Route path="/practice" element={<Navigate to="/practice/subjects" replace />} />
+                  <Route path="/about-exam" element={<PreserveQueryRedirect to="/exams" />} />
+                  <Route path="/about-exam.html" element={<PreserveQueryRedirect to="/exams" />} />
+                  <Route path="/practice" element={<PreserveQueryRedirect to="/practice/subjects" />} />
                   <Route path="/practice/subjects" element={<SubjectPracticePage />} />
                   <Route path="/practice/topics" element={<TopicPracticePage />} />
                   <Route path="/practice/session" element={<PracticeSessionPage />} />
                   <Route path="/daily-quiz" element={<DailyQuizPage />} />
                   <Route path="/mock-tests" element={<MockTestsPage />} />
-                  <Route path="/tests" element={<Navigate to="/mock-tests" replace />} />
-                  <Route path="/mock-test" element={<Navigate to="/mock-tests" replace />} />
+                  <Route path="/tests" element={<PreserveQueryRedirect to="/mock-tests" />} />
+                  <Route path="/mock-test" element={<PreserveQueryRedirect to="/mock-tests" />} />
                   <Route path="/test" element={<MockTestRunnerPage />} />
-                  <Route path="/test.html" element={<MockTestRunnerPage />} />
+                  <Route path="/test.html" element={<PreserveQueryRedirect to="/test" />} />
                   <Route path="/pyq" element={<PyqPapersPage />} />
                   <Route path="/shortcuts" element={<ShortcutsVideosPage />} />
-                  <Route path="/videos" element={<ShortcutsVideosPage />} />
+                  <Route path="/videos" element={<PreserveQueryRedirect to="/shortcuts" />} />
                   <Route path="/bookmarks" element={<BookmarksPage />} />
                   <Route path="/results" element={<ResultsPage />} />
-                  <Route path="/result" element={<Navigate to="/results" replace />} />
-                  <Route path="/result.html" element={<ResultsPage />} />
+                  <Route path="/result" element={<PreserveQueryRedirect to="/results" />} />
+                  <Route path="/result.html" element={<PreserveQueryRedirect to="/results" />} />
                   <Route path="/analytics" element={<AnalyticsPage />} />
                   <Route path="/login" element={<AuthPage />} />
                   <Route path="/register" element={<AuthPage />} />
-                  <Route path="/signup" element={<Navigate to="/register" replace />} />
+                  <Route path="/signup" element={<PreserveQueryRedirect to="/register" />} />
                   <Route path="/profile" element={<ProfilePage />} />
                   <Route path="/admin" element={<AdminPage />} />
                   <Route path="/about" element={<AboutPage />} />
                   <Route path="/contact" element={<ContactPage />} />
-                  <Route path="/contact-us" element={<Navigate to="/contact" replace />} />
-                  <Route path="/contact.html" element={<ContactPage />} />
+                  <Route path="/contact-us" element={<PreserveQueryRedirect to="/contact" />} />
+                  <Route path="/contact.html" element={<PreserveQueryRedirect to="/contact" />} />
                   <Route path="*" element={<NotFoundPage />} />
                 </Routes>
               </Suspense>

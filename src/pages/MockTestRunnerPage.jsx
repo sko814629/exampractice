@@ -15,6 +15,7 @@ import { ErrorBanner, LoadingSkeleton } from "../components/StatusViews";
 import { useApp } from "../store/AppContext";
 import { getLocalizedLabel, getLocalizedQuestion } from "../utils/bilingual";
 import { LETTERS, buildShuffledOptions, formatMarksLabel } from "../utils/quizEngine";
+import { isSafeHttpUrl } from "../utils/validators";
 
 function formatClock(sec) {
   const s = Math.max(0, sec);
@@ -610,6 +611,16 @@ export function MockTestRunnerPage() {
           </div>
 
           <p className="text-base font-semibold leading-relaxed break-words sm:text-lg">{currentQ.question}</p>
+
+          {currentQ.imageUrl && isSafeHttpUrl(currentQ.imageUrl) && (
+            <img
+              src={currentQ.imageUrl}
+              alt={`Diagram for Question ${safeIndex + 1} (${subjectDisplay})`}
+              loading="lazy"
+              decoding="async"
+              className="max-h-64 rounded-xl border border-slate-200 object-contain"
+            />
+          )}
 
           <div className="space-y-2.5" role="group" aria-label="Answer Options">
             {displayOptions.map((optText, idx) => {

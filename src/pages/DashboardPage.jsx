@@ -27,6 +27,7 @@ export function DashboardPage() {
         title="Student Dashboard"
         description="Track total questions attempted, accuracy percentage, study streak, weak topics, weekly progress charts, and recommended mock tests."
         canonicalPath="/dashboard"
+        noIndex
       />
 
       <div className="flex flex-wrap items-center justify-between gap-4">

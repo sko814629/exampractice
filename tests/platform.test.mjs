@@ -11,7 +11,7 @@ import {
 } from "../src/utils/quizEngine.js";
 import { getLocalizedQuestion, stripLeadingQuestionNumber } from "../src/utils/bilingual.js";
 import { EXTRA_PRACTICE_QUESTIONS } from "../src/data/extraPracticeQuestions.js";
-import workerHandler from "../worker/index.js";
+import workerHandler, { __test as workerTest } from "../worker/index.js";
 import {
   getLocalSession,
   loginLocalAccount,
@@ -354,5 +354,52 @@ test("14. Input validators and URL sanitizers reject unsafe URLs and out-of-rang
   assert.strictEqual(clampInt("abc", 1, 100, 15), 15);
   assert.strictEqual(clampFloat("15.5", 0, 10, 1), 10);
 });
+
+await (async () => {
+  try {
+    const htmlShell = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
+    const sitemap = fs.readFileSync(path.join(ROOT, "public", "sitemap.xml"), "utf8");
+    const robots = fs.readFileSync(path.join(ROOT, "public", "robots.txt"), "utf8");
+
+    assert.ok(sitemap.includes("https://exampractice.sk0814629.workers.dev/exams"), "sitemap lists /exams");
+    assert.ok(!sitemap.includes(".html"), "sitemap has no duplicate .html links");
+    assert.ok(robots.includes("Sitemap: https://exampractice.sk0814629.workers.dev/sitemap.xml"), "robots points to canonical sitemap");
+
+    const redir = await workerHandler.fetch(new Request("https://exampractice.sk0814629.workers.dev/test.html?set=2"), {});
+    assert.strictEqual(redir.status, 301);
+    assert.strictEqual(redir.headers.get("Location"), "https://exampractice.sk0814629.workers.dev/test?set=2");
+
+    const mockEnv = {
+      ASSETS: {
+        fetch: async () =>
+          new Response(htmlShell, {
+            status: 200,
+            headers: { "Content-Type": "text/html; charset=utf-8" }
+          })
+      }
+    };
+
+    const examsRes = await workerHandler.fetch(new Request("https://exampractice.sk0814629.workers.dev/exams"), mockEnv);
+    assert.strictEqual(examsRes.status, 200);
+    const examsHtml = await examsRes.text();
+    assert.ok(examsHtml.includes("<title>RRB NTPC, Group D &amp; SSC Syllabus | RailPrep Pro</title>"));
+    assert.ok(examsHtml.includes('<link rel="canonical" href="https://exampractice.sk0814629.workers.dev/exams" />'));
+    assert.ok(examsHtml.includes('<meta name="robots" content="index, follow" />'));
+
+    const missingRes = await workerHandler.fetch(new Request("https://exampractice.sk0814629.workers.dev/broken-url-xyz"), mockEnv);
+    assert.strictEqual(missingRes.status, 404);
+    const missingHtml = await missingRes.text();
+    assert.ok(missingHtml.includes("404 Page Not Found"));
+    assert.ok(missingHtml.includes('<meta name="robots" content="noindex, nofollow" />'));
+    assert.ok(typeof workerTest.applyRouteSeoToHtml === "function");
+
+    passed++;
+    console.log("PASS: 15. Edge SEO rewriting, 301 redirects, 404 soft-404 prevention, sitemap & robots checks pass");
+  } catch (err) {
+    console.error("FAIL: 15. SEO & Worker routing test");
+    console.error(err);
+    process.exitCode = 1;
+  }
+})();
 
 console.log(`\nAll ${passed} platform tests passed.`);

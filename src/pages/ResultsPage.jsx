@@ -31,7 +31,7 @@ export function ResultsPage() {
   if (!currentResult) {
     return (
       <div className="space-y-6">
-        <SeoHead title="My Results & Answer Key" description="View test results and full explanations." canonicalPath="/results" />
+        <SeoHead title="My Results & Answer Key" description="View test results and full explanations." canonicalPath="/results" noIndex />
         <EmptyState
           icon={Award}
           title="No Test Results Found Yet"
@@ -57,6 +57,7 @@ export function ResultsPage() {
         title={`${currentResult.title} - Result & Answer Key`}
         description="Verified test scorecard with negative marking, section breakdown, time per question, and full answer key."
         canonicalPath="/results"
+        noIndex
       />
 
       {/* Score Banner */}

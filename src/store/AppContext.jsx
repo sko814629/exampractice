@@ -192,7 +192,7 @@ export function AppProvider({ children }) {
       setLang("bi");
       return;
     }
-    document.documentElement.lang = validLang === "en" ? "en" : "hi";
+    document.documentElement.lang = validLang === "hi" ? "hi" : "en";
     writeStorage(KEYS.LANG, validLang);
   }, [lang]);
 

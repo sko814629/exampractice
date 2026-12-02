@@ -27,7 +27,7 @@ export function DailyQuizPage() {
   return (
     <div className="space-y-6">
       <SeoHead
-        title="Daily Quiz & Practice Challenge"
+        title="Daily RRB Practice Quiz (10 MCQs)"
         description="Attempt today's 10-question RRB & Govt Exam Daily Quiz to build your study streak and sharpen speed."
         canonicalPath="/daily-quiz"
       />

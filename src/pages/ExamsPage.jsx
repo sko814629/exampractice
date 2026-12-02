@@ -11,13 +11,24 @@ export function ExamsPage() {
 
   const categories = ["All", ...Array.from(new Set(exams.map((e) => e.category)))];
   const filtered = categoryFilter === "All" ? exams : exams.filter((e) => e.category === categoryFilter);
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: "Competitive Exam Categories & Syllabus",
+    itemListElement: exams.map((ex, idx) => ({
+      "@type": "ListItem",
+      position: idx + 1,
+      name: ex.nameEn || ex.slug
+    }))
+  };
 
   return (
     <div className="space-y-8">
       <SeoHead
-        title="All Exams, RRB NTPC CBT-1 Syllabus & Pattern"
+        title="RRB NTPC, Group D & SSC Syllabus"
         description="Explore RRB NTPC CBT-1, CBT-2, Group D, ALP, Technician, SSC CGL, CHSL, Banking, Police and UPSC exam patterns, syllabus, and mock tests."
         canonicalPath="/exams"
+        structuredData={structuredData}
       />
 
       <div className="flex flex-wrap items-end justify-between gap-4">

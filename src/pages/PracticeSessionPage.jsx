@@ -248,13 +248,28 @@ export function PracticeSessionPage() {
   const topicLabel = topObj ? getLocalizedLabel(topObj, lang) : currentQ?.topicSlug;
   const examObj = exams.find((e) => e.slug === examParam);
   const fastLogic = getFastLogicForQuestion(currentQ);
+  const activeTitlePrefix = topicParam
+    ? `${topicLabel || topicParam} MCQ Practice`
+    : subjectParam
+    ? `${subjectLabel || subjectParam} MCQ Practice`
+    : examParam && examObj
+    ? `${getLocalizedLabel(examObj, lang)} MCQ Practice`
+    : modeParam === "daily"
+    ? "Daily MCQ Practice Session"
+    : modeParam === "pyq"
+    ? "Previous Year Question Practice"
+    : "Interactive MCQ Practice Mode";
+  const shouldNoIndexSession = Boolean(
+    keywordParam || modeParam === "bookmarks" || modeParam === "wrong"
+  );
 
   return (
     <div className="space-y-6">
       <SeoHead
-        title="Interactive MCQ Practice Mode"
+        title={activeTitlePrefix}
         description="Practice chapter-wise and subject-wise MCQs with instant answer verification, detailed explanations, bookmarking, and difficulty filters."
         canonicalPath="/practice/session"
+        noIndex={shouldNoIndexSession}
       />
 
       {usingCrossExamFallback && examObj && (
@@ -420,7 +435,9 @@ export function PracticeSessionPage() {
             {currentQ.imageUrl && isSafeHttpUrl(currentQ.imageUrl) && (
               <img
                 src={currentQ.imageUrl}
-                alt="Question diagram"
+                alt={`Diagram for Question ${safeIdx + 1}: ${topicLabel || subjectLabel || "MCQ"}`}
+                loading="lazy"
+                decoding="async"
                 className="max-h-64 rounded-xl border border-slate-200 object-contain"
               />
             )}

@@ -7,7 +7,7 @@ export function AboutPage() {
   return (
     <div className="mx-auto max-w-4xl space-y-6">
       <SeoHead
-        title="About Us"
+        title="About RailPrep Pro — Free Exam Prep"
         description="Learn about RailPrep Pro - an independent bilingual educational MCQ and CBT mock test platform for RRB and government exam aspirants."
         canonicalPath="/about"
       />

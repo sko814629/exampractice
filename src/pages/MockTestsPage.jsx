@@ -48,7 +48,7 @@ export function MockTestsPage() {
   return (
     <div className="space-y-8">
       <SeoHead
-        title="Free RRB Mock Tests & Custom CBT Generator"
+        title="Free RRB CBT Mock Tests & Test Builder"
         description="Attempt timed RRB NTPC CBT-1, CBT-2, Group D, ALP, Technician full mock tests or build a custom random mock test with -1/3 negative marking."
         canonicalPath="/mock-tests"
       />

@@ -24,6 +24,7 @@ export function AnalyticsPage() {
         title="Performance Analytics"
         description="Analyze your RRB and competitive exam accuracy, topic mastery, and question distribution."
         canonicalPath="/analytics"
+        noIndex
       />
 
       <h1 className="text-2xl font-extrabold sm:text-3xl">Performance Analytics</h1>
