@@ -9,15 +9,22 @@ export function ProfilePage() {
   const { user, isAdmin, authLoading, profile, updateProfile, exams, lang, setLang, darkMode, setDarkMode, dashboardStats } = useApp();
   const [displayName, setDisplayName] = useState(profile.displayName || "");
   const [targetExamSlug, setTargetExamSlug] = useState(profile.targetExamSlug || "rrb-ntpc-cbt-1");
+  const [targetExamDate, setTargetExamDate] = useState(profile.targetExamDate || "");
 
   useEffect(() => {
     setDisplayName(profile.displayName || "");
     setTargetExamSlug(profile.targetExamSlug || "rrb-ntpc-cbt-1");
-  }, [profile.displayName, profile.targetExamSlug]);
+    setTargetExamDate(profile.targetExamDate || "");
+  }, [profile.displayName, profile.targetExamSlug, profile.targetExamDate]);
 
   function handleSave(e) {
     e.preventDefault();
-    updateProfile({ displayName: displayName.trim().slice(0, 80) || "Guest Aspirant", targetExamSlug, preferredLanguage: lang });
+    updateProfile({
+      displayName: displayName.trim().slice(0, 80) || "Guest Aspirant",
+      targetExamSlug,
+      targetExamDate: targetExamDate || "",
+      preferredLanguage: lang
+    });
   }
 
   if (authLoading) {
@@ -52,11 +59,22 @@ export function ProfilePage() {
             <input type="text" value={displayName} onChange={(e) => setDisplayName(e.target.value)} className="input-field" />
           </div>
 
-          <div>
-            <label className="block text-xs font-semibold mb-1">Target Exam</label>
-            <select value={targetExamSlug} onChange={(e) => setTargetExamSlug(e.target.value)} className="input-field">
-              {exams.map((ex) => <option key={ex.slug} value={ex.slug}>{ex.nameEn}</option>)}
-            </select>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label className="block text-xs font-semibold mb-1">Target Exam</label>
+              <select value={targetExamSlug} onChange={(e) => setTargetExamSlug(e.target.value)} className="input-field">
+                {exams.map((ex) => <option key={ex.slug} value={ex.slug}>{ex.nameEn}</option>)}
+              </select>
+            </div>
+            <div>
+              <label className="block text-xs font-semibold mb-1">Target Exam Date (Countdown)</label>
+              <input
+                type="date"
+                value={targetExamDate}
+                onChange={(e) => setTargetExamDate(e.target.value)}
+                className="input-field"
+              />
+            </div>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">

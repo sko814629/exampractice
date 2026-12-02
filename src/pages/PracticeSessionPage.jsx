@@ -8,6 +8,7 @@ import {
   Flag,
   HelpCircle,
   RotateCcw,
+  Shuffle,
   SkipForward,
   Sparkles,
   Video,
@@ -55,9 +56,12 @@ export function PracticeSessionPage() {
   const keywordParam = params.get("q") || "";
   const yearParam = params.get("year") || "";
   const modeParam = params.get("mode") || "practice";
+  const tagParam = params.get("tag") || "";
 
   const [difficultyFilter, setDifficultyFilter] = useState(diffParam);
   const [keyword, setKeyword] = useState(keywordParam);
+  const [shuffleOrder, setShuffleOrder] = useState(params.get("shuffle") === "1");
+  const [shuffleSeed, setShuffleSeed] = useState(1);
 
   const sessionStorageKey = `railprep_practice_${modeParam}_${examParam}_${subjectParam}_${topicParam}_${yearParam}`;
   const [index, setIndex] = useState(() => readPracticeState(sessionStorageKey)?.index || 0);
@@ -113,7 +117,7 @@ export function PracticeSessionPage() {
       const wrongSet = new Set(wrongQuestionIds);
       list = list.filter((q) => wrongSet.has(q.id));
     } else if (modeParam === "bookmarks") {
-      const bmSet = new Set(bookmarks.map((b) => b.questionId));
+      const bmSet = new Set(bookmarks.filter((b) => !tagParam || b.tag === tagParam).map((b) => b.questionId));
       list = list.filter((q) => bmSet.has(q.id));
     } else if (modeParam === "daily") {
       const dayNum = Math.floor(Date.now() / 86400000);
@@ -160,8 +164,18 @@ export function PracticeSessionPage() {
         );
       });
     }
+    if (shuffleOrder && list.length > 1) {
+      const copy = [...list];
+      let s = shuffleSeed;
+      for (let i = copy.length - 1; i > 0; i--) {
+        s = (s * 1664525 + 1013904223) >>> 0;
+        const j = s % (i + 1);
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      list = copy;
+    }
     return { sessionQuestions: list, usingCrossExamFallback: fallbackBanner };
-  }, [publishedQuestions, modeParam, yearParam, wrongQuestionIds, bookmarks, examParam, subjectParam, topicParam, difficultyFilter, keyword]);
+  }, [publishedQuestions, modeParam, tagParam, yearParam, wrongQuestionIds, bookmarks, examParam, subjectParam, topicParam, difficultyFilter, keyword, shuffleOrder, shuffleSeed]);
 
   const safeIdx = Math.min(index, Math.max(0, sessionQuestions.length - 1));
   const rawCurrentQ = sessionQuestions[safeIdx];
@@ -303,6 +317,18 @@ export function PracticeSessionPage() {
             <option value="medium">Medium</option>
             <option value="hard">Hard</option>
           </select>
+          <button
+            type="button"
+            onClick={() => {
+              setShuffleOrder((v) => !v);
+              setShuffleSeed((n) => n + 1);
+              setIndex(0);
+            }}
+            className={`btn-secondary !py-2 !px-3 !text-xs ${shuffleOrder ? "!border-blue-600 !bg-blue-50 !text-blue-700 dark:!bg-blue-950/60 dark:!text-blue-300" : ""}`}
+            title="Randomize question order"
+          >
+            <Shuffle className="h-3.5 w-3.5" /> {shuffleOrder ? "Randomized" : "Randomize"}
+          </button>
         </div>
 
         <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">

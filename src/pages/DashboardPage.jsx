@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   Area,
@@ -11,15 +11,26 @@ import {
   XAxis,
   YAxis
 } from "recharts";
-import { ArrowRight, Award, CheckCircle2, Flame, Target, TrendingUp, XCircle } from "lucide-react";
+import { ArrowRight, Award, Calendar, CheckCircle2, Clock, Flame, Target, TrendingUp } from "lucide-react";
 import { SeoHead } from "../components/SeoHead";
 import { EmptyState } from "../components/StatusViews";
 import { useApp } from "../store/AppContext";
 import { getLocalizedLabel } from "../utils/bilingual";
+import { computeExamCountdown } from "../utils/quizEngine";
 
 export function DashboardPage() {
-  const { lang, dashboardStats, attempts, topics, profile, drafts } = useApp();
+  const { lang, dashboardStats, attempts, exams, topics, profile, updateProfile, drafts, bookmarks, revisions } = useApp();
   const topicNameMap = new Map(topics.map((t) => [t.slug, getLocalizedLabel(t, lang)]));
+  const [nowTs, setNowTs] = useState(() => Date.now());
+
+  useEffect(() => {
+    const timer = setInterval(() => setNowTs(Date.now()), 30000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const targetExamObj = exams.find((ex) => ex.slug === profile.targetExamSlug);
+  const countdown = computeExamCountdown(profile.targetExamDate, nowTs);
+  const revisedCount = Object.keys(revisions || {}).length;
 
   return (
     <div className="space-y-6">
@@ -43,6 +54,57 @@ export function DashboardPage() {
           Start New Mock Test <ArrowRight className="h-4 w-4" />
         </Link>
       </div>
+
+      {/* Target Exam Countdown & Revision Progress */}
+      <section className="saas-card p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 border-l-4 border-l-blue-700" aria-label="Exam Countdown">
+        <div className="space-y-1.5 min-w-0">
+          <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-blue-700 dark:text-blue-400">
+            <Calendar className="h-4 w-4" /> Exam Countdown ({targetExamObj ? getLocalizedLabel(targetExamObj, lang) : "Target Exam"})
+          </div>
+          {countdown ? (
+            countdown.isTodayOrPast ? (
+              <div className="text-lg font-extrabold text-emerald-700 dark:text-emerald-400">
+                {countdown.isToday ? "Exam Day Today — Best of Luck!" : "Target exam date passed — set your next exam date"}
+              </div>
+            ) : (
+              <div className="flex flex-wrap items-baseline gap-2">
+                <span className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">
+                  {countdown.days}d : {String(countdown.hours).padStart(2, "0")}h : {String(countdown.minutes).padStart(2, "0")}m
+                </span>
+                <span className="text-xs text-slate-500">
+                  remaining until {profile.targetExamDate}
+                </span>
+              </div>
+            )
+          ) : (
+            <p className="text-sm text-slate-600 dark:text-slate-400">
+              Set your upcoming exam date to track your live countdown, daily pace, and saved revision count ({bookmarks.length} saved &bull; {revisedCount} revised).
+            </p>
+          )}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <label htmlFor="dashExamDate" className="text-xs font-semibold text-slate-500 inline-flex items-center gap-1">
+            <Clock className="h-3.5 w-3.5" /> Exam Date:
+          </label>
+          <input
+            id="dashExamDate"
+            type="date"
+            value={profile.targetExamDate || ""}
+            onChange={(e) => updateProfile({ targetExamDate: e.target.value })}
+            className="input-field !w-auto !py-1.5 !text-xs"
+          />
+          {profile.targetExamDate && (
+            <button
+              type="button"
+              onClick={() => updateProfile({ targetExamDate: "" })}
+              className="btn-secondary !py-1.5 !px-3 !text-xs"
+            >
+              Clear
+            </button>
+          )}
+        </div>
+      </section>
 
       {/* KPI Cards */}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">

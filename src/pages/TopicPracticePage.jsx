@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { ArrowRight, Layers, Search } from "lucide-react";
+import { ArrowRight, Layers, Search, Timer } from "lucide-react";
 import { SeoHead } from "../components/SeoHead";
 import { EmptyState } from "../components/StatusViews";
 import { useApp } from "../store/AppContext";
@@ -108,13 +108,24 @@ export function TopicPracticePage() {
                   <h2 className="mt-2.5 text-base font-bold">{getLocalizedLabel(t, lang)}</h2>
                 </div>
 
-                <Link
-                  to={`/practice/session?topic=${t.slug}`}
-                  className={`btn-primary mt-4 w-full !py-2 !text-xs ${count === 0 ? "pointer-events-none opacity-50" : ""}`}
-                >
-                  {count > 0 ? "Practice Topic" : "Questions Coming Soon"}
-                  {count > 0 && <ArrowRight className="h-3.5 w-3.5" />}
-                </Link>
+                <div className="mt-4 flex gap-2">
+                  <Link
+                    to={`/practice/session?topic=${t.slug}`}
+                    className={`btn-primary flex-1 !py-2 !text-xs ${count === 0 ? "pointer-events-none opacity-50" : ""}`}
+                  >
+                    {count > 0 ? "Practice Topic" : "Questions Coming Soon"}
+                    {count > 0 && <ArrowRight className="h-3.5 w-3.5" />}
+                  </Link>
+                  {count > 0 && (
+                    <Link
+                      to={`/test?mode=random&topic=${t.slug}&count=${Math.min(15, count)}&minutes=${Math.max(5, Math.min(15, count))}&shuffle=1&neg=1`}
+                      className="btn-secondary !py-2 !px-3 !text-xs"
+                      title="Timed randomized topic test"
+                    >
+                      <Timer className="h-3.5 w-3.5" /> Topic Test
+                    </Link>
+                  )}
+                </div>
               </div>
             );
           })}

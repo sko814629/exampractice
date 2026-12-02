@@ -297,6 +297,31 @@ export function computeStudyStreak(attempts) {
   return streak;
 }
 
+export function computeExamCountdown(targetDateStr, nowMs = Date.now()) {
+  if (!targetDateStr || !/^\d{4}-\d{2}-\d{2}$/.test(String(targetDateStr))) {
+    return null;
+  }
+  const targetMs = Date.parse(`${targetDateStr}T09:00:00`);
+  if (!Number.isFinite(targetMs)) return null;
+  const diffMs = targetMs - nowMs;
+  if (diffMs <= 0) {
+    const d = new Date(nowMs);
+    const todayLocal = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    return {
+      isTodayOrPast: true,
+      isToday: targetDateStr === todayLocal,
+      days: 0,
+      hours: 0,
+      minutes: 0
+    };
+  }
+  const totalMinutes = Math.floor(diffMs / 60000);
+  const days = Math.floor(totalMinutes / (60 * 24));
+  const hours = Math.floor((totalMinutes % (60 * 24)) / 60);
+  const minutes = totalMinutes % 60;
+  return { isTodayOrPast: false, isToday: false, days, hours, minutes };
+}
+
 export function parseCsvQuestions(csvText) {
   const lines = csvText
     .replace(/\r\n/g, "\n")

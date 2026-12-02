@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import {
   buildShuffledOptions,
+  computeExamCountdown,
   computeStudyStreak,
   dedupeQuestions,
   parseCsvQuestions,
@@ -619,5 +620,26 @@ await (async () => {
     process.exitCode = 1;
   }
 })();
+
+test("17. Exam countdown helper, Maths shortcuts, and bilingual Hindi/English explanations work across all 83 questions", () => {
+  assert.strictEqual(computeExamCountdown(""), null);
+  assert.strictEqual(computeExamCountdown("invalid"), null);
+  const now = Date.parse("2026-12-01T09:00:00");
+  const cd = computeExamCountdown("2026-12-04", now);
+  assert.strictEqual(cd.days, 3);
+  assert.strictEqual(cd.hours, 0);
+  assert.strictEqual(cd.isTodayOrPast, false);
+
+  const mathsGroup = EXAM_SHORTCUT_GROUPS.find((g) => g.id === "mathematics");
+  assert.ok(mathsGroup && mathsGroup.tricks.length >= 5);
+
+  const allBank = dedupeQuestions([...seedJson.questions, ...EXTRA_PRACTICE_QUESTIONS]);
+  for (const q of allBank) {
+    const enExp = getLocalizedQuestion(q, "en").explanation;
+    const hiExp = getLocalizedQuestion(q, "hi").explanation;
+    assert.ok(enExp && !/[\u0900-\u097F]/.test(enExp), `${q.id} clean EN explanation`);
+    assert.ok(hiExp && /[\u0900-\u097F]/.test(hiExp), `${q.id} Hindi explanation`);
+  }
+});
 
 console.log(`\nAll ${passed} platform tests passed.`);

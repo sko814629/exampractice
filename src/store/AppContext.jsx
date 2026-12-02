@@ -153,13 +153,15 @@ export function AppProvider({ children }) {
       return {
         displayName: initialLocalUser.displayName || initialLocalUser.email,
         targetExamSlug: initialLocalUser.targetExamSlug || "rrb-ntpc-cbt-1",
-        preferredLanguage: initialLocalUser.preferredLanguage || "bi"
+        preferredLanguage: initialLocalUser.preferredLanguage || "bi",
+        targetExamDate: initialLocalUser.targetExamDate || ""
       };
     }
     return readStorage(KEYS.GUEST_PROFILE, {
       displayName: "Guest Aspirant",
       targetExamSlug: "rrb-ntpc-cbt-1",
-      preferredLanguage: "bi"
+      preferredLanguage: "bi",
+      targetExamDate: ""
     });
   });
 
@@ -281,10 +283,12 @@ export function AppProvider({ children }) {
           if (!active) return;
           setIsAdmin(!roleErr && Boolean(roleData && ["admin", "editor"].includes(roleData.role)));
           if (!profErr && profData) {
+            const savedDate = readStorage(userScopedKey("railprep_exam_date_v1", currentUser.id), "");
             setProfile({
               displayName: profData.display_name || currentUser.email,
               targetExamSlug: profData.target_exam_slug || "rrb-ntpc-cbt-1",
-              preferredLanguage: profData.preferred_language || "bi"
+              preferredLanguage: profData.preferred_language || "bi",
+              targetExamDate: savedDate || ""
             });
           }
         } else {
@@ -700,7 +704,8 @@ export function AppProvider({ children }) {
       readStorage(KEYS.GUEST_PROFILE, {
         displayName: "Guest Aspirant",
         targetExamSlug: "rrb-ntpc-cbt-1",
-        preferredLanguage: "bi"
+        preferredLanguage: "bi",
+        targetExamDate: ""
       })
     );
     loadUserProgressIntoState(null, false);
@@ -709,6 +714,9 @@ export function AppProvider({ children }) {
 
   function updateProfile(patch) {
     setProfile((prev) => ({ ...prev, ...patch }));
+    if (patch.targetExamDate !== undefined && activeUid) {
+      writeStorage(userScopedKey("railprep_exam_date_v1", activeUid), patch.targetExamDate);
+    }
     if (isSupabaseConfigured && supabase && user) {
       supabase
         .from("profiles")

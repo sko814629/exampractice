@@ -83,8 +83,15 @@ export function BookmarksPage() {
               <RotateCcw className="h-3.5 w-3.5" /> Retry {wrongQuestionIds.length} Wrong Qs
             </Link>
           )}
-          {bookmarks.length > 0 && (
-            <Link to="/practice/session?mode=bookmarks" className="btn-accent !py-2 !text-xs">
+          {(tab === "wrong" ? wrongQuestionIds.length > 0 : displayedItems.length > 0) && (
+            <Link
+              to={
+                tab === "wrong"
+                  ? "/practice/session?mode=wrong"
+                  : `/practice/session?mode=bookmarks&tag=${tab}`
+              }
+              className="btn-accent !py-2 !text-xs"
+            >
               <Play className="h-3.5 w-3.5" /> Revision Mode
             </Link>
           )}
