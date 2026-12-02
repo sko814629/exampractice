@@ -198,6 +198,18 @@ export function ResultsPage() {
           </div>
         </div>
 
+        {filteredItems.length === 0 ? (
+          <EmptyState
+            icon={Award}
+            title="No Questions Match This Filter"
+            description="None of the questions in this test match the selected filter status."
+            action={
+              <button type="button" onClick={() => setFilter("all")} className="btn-primary !py-2 !text-xs">
+                Show All Questions ({currentResult.totalQuestions})
+              </button>
+            }
+          />
+        ) : (
         <div className="space-y-3">
           {filteredItems.map((item) => {
             const q = getLocalizedQuestion(item.question, lang);
@@ -286,6 +298,7 @@ export function ResultsPage() {
             );
           })}
         </div>
+        )}
       </section>
 
       {/* Complete Attempt History */}

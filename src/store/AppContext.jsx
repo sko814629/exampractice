@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { EXTRA_PRACTICE_QUESTIONS } from "../data/extraPracticeQuestions";
 import legacyData from "../data/legacyQuestions.json";
 import { DEFAULT_EXAMS, DEFAULT_SUBJECTS, DEFAULT_TOPICS } from "../data/catalog";
@@ -196,25 +196,36 @@ export function AppProvider({ children }) {
     writeStorage(KEYS.LANG, validLang);
   }, [lang]);
 
+  const syncInFlightRef = useRef(false);
+  const lastSyncedUidRef = useRef(null);
+
   const retryRemoteSync = useCallback(async () => {
-    setSyncStatus("syncing");
-    setDataError(null);
-    const res = await syncRemoteQuestionBank();
-    if (res.ok && res.source === "supabase") {
-      if (Array.isArray(res.exams) && res.exams.length) setExams((prev) => mergeBySlug(prev, res.exams));
-      if (Array.isArray(res.subjects) && res.subjects.length) setSubjects((prev) => mergeBySlug(prev, res.subjects));
-      if (Array.isArray(res.topics) && res.topics.length) setTopics((prev) => mergeBySlug(prev, res.topics));
-      if (Array.isArray(res.questions) && res.questions.length) {
-        setQuestions((prev) => dedupeQuestions([...res.questions, ...prev]));
-      }
-      setSyncStatus("ready");
-      return;
+    if (syncInFlightRef.current) return;
+    syncInFlightRef.current = true;
+    if (isSupabaseConfigured || import.meta.env.VITE_ENABLE_WORKER_API === "true") {
+      setSyncStatus("syncing");
     }
-    if (!res.ok && res.error) {
-      setDataError(res.error);
-      setSyncStatus("fallback");
-    } else {
-      setSyncStatus("ready");
+    setDataError(null);
+    try {
+      const res = await syncRemoteQuestionBank();
+      if (res.ok && res.source === "supabase") {
+        if (Array.isArray(res.exams) && res.exams.length) setExams((prev) => mergeBySlug(prev, res.exams));
+        if (Array.isArray(res.subjects) && res.subjects.length) setSubjects((prev) => mergeBySlug(prev, res.subjects));
+        if (Array.isArray(res.topics) && res.topics.length) setTopics((prev) => mergeBySlug(prev, res.topics));
+        if (Array.isArray(res.questions) && res.questions.length) {
+          setQuestions((prev) => dedupeQuestions([...res.questions, ...prev]));
+        }
+        setSyncStatus("ready");
+        return;
+      }
+      if (!res.ok && res.error) {
+        setDataError(res.error);
+        setSyncStatus("fallback");
+      } else {
+        setSyncStatus("ready");
+      }
+    } finally {
+      syncInFlightRef.current = false;
     }
   }, []);
 
@@ -254,6 +265,8 @@ export function AppProvider({ children }) {
         setUser(currentUser);
 
         if (currentUser) {
+          if (lastSyncedUidRef.current === currentUser.id) return;
+          lastSyncedUidRef.current = currentUser.id;
           const [{ data: roleData, error: roleErr }, { data: profData, error: profErr }] = await Promise.all([
             supabase.from("admin_roles").select("role").eq("user_id", currentUser.id).maybeSingle(),
             supabase.from("profiles").select("*").eq("id", currentUser.id).maybeSingle()
@@ -268,6 +281,7 @@ export function AppProvider({ children }) {
             });
           }
         } else {
+          lastSyncedUidRef.current = null;
           setIsAdmin(false);
         }
       } catch (err) {
@@ -280,13 +294,13 @@ export function AppProvider({ children }) {
       }
     }
 
+    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => syncSession(session));
     supabase.auth
       .getSession()
       .then(({ data }) => syncSession(data?.session ?? null))
       .catch(() => {
         if (active) setAuthLoading(false);
       });
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => syncSession(session));
     return () => {
       active = false;
       sub?.subscription?.unsubscribe();

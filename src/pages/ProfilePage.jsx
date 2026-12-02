@@ -2,16 +2,25 @@ import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { Save, User } from "lucide-react";
 import { SeoHead } from "../components/SeoHead";
+import { LoadingSkeleton } from "../components/StatusViews";
 import { useApp } from "../store/AppContext";
 
 export function ProfilePage() {
-  const { user, isAdmin, profile, updateProfile, exams, lang, setLang, darkMode, setDarkMode, dashboardStats } = useApp();
+  const { user, isAdmin, authLoading, profile, updateProfile, exams, lang, setLang, darkMode, setDarkMode, dashboardStats } = useApp();
   const [displayName, setDisplayName] = useState(profile.displayName || "");
   const [targetExamSlug, setTargetExamSlug] = useState(profile.targetExamSlug || "rrb-ntpc-cbt-1");
 
   function handleSave(e) {
     e.preventDefault();
-    updateProfile({ displayName: displayName.trim() || "Guest Aspirant", targetExamSlug, preferredLanguage: lang });
+    updateProfile({ displayName: displayName.trim().slice(0, 80) || "Guest Aspirant", targetExamSlug, preferredLanguage: lang });
+  }
+
+  if (authLoading) {
+    return (
+      <div className="mx-auto max-w-2xl">
+        <LoadingSkeleton count={2} />
+      </div>
+    );
   }
 
   return (

@@ -23,6 +23,7 @@ import { extractYouTubeId, getFastLogicForQuestion } from "../src/utils/fastLogi
 import { buildQuestionSetPdfPayload, buildResultPdfPayload, buildShortcutsPdfPayload } from "../src/utils/pdfExport.js";
 import { EXAM_SHORTCUT_GROUPS } from "../src/data/studyShortcuts.js";
 import { DEFAULT_SUBJECTS } from "../src/data/catalog.js";
+import { clampFloat, clampInt, isSafeHttpUrl, isValidEmail } from "../src/utils/validators.js";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const seedJson = JSON.parse(fs.readFileSync(path.join(ROOT, "src", "data", "legacyQuestions.json"), "utf8"));
@@ -340,6 +341,18 @@ test("13. Negative marking precision, total/attempted/unanswered counts, and dup
   assert.strictEqual(graded.result.formattedScore, "0");
   assert.strictEqual(graded.result.sectionStats.Maths.score, 0);
   assert.strictEqual(Object.is(graded.result.score, -0), false);
+});
+
+test("14. Input validators and URL sanitizers reject unsafe URLs and out-of-range numbers", () => {
+  assert.strictEqual(isValidEmail("student@example.com"), true);
+  assert.strictEqual(isValidEmail("bad@email"), false);
+  assert.strictEqual(isSafeHttpUrl("https://example.com/paper.pdf", false), true);
+  assert.strictEqual(isSafeHttpUrl("/assets/diagram.png", true), true);
+  assert.strictEqual(isSafeHttpUrl("javascript:alert(1)", true), false);
+  assert.strictEqual(isSafeHttpUrl("data:text/html,<script>", true), false);
+  assert.strictEqual(clampInt("-5", 1, 100, 15), 1);
+  assert.strictEqual(clampInt("abc", 1, 100, 15), 15);
+  assert.strictEqual(clampFloat("15.5", 0, 10, 1), 10);
 });
 
 console.log(`\nAll ${passed} platform tests passed.`);

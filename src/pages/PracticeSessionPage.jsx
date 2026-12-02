@@ -20,6 +20,7 @@ import { useApp } from "../store/AppContext";
 import { getLocalizedLabel, getLocalizedQuestion } from "../utils/bilingual";
 import { getFastLogicForQuestion } from "../utils/fastLogic";
 import { LETTERS } from "../utils/quizEngine";
+import { isSafeHttpUrl } from "../utils/validators";
 
 function readPracticeState(key) {
   try {
@@ -416,7 +417,7 @@ export function PracticeSessionPage() {
             <h1 className="text-lg font-bold leading-relaxed break-words text-slate-900 dark:text-white">
               {currentQ.question}
             </h1>
-            {currentQ.imageUrl && (
+            {currentQ.imageUrl && isSafeHttpUrl(currentQ.imageUrl) && (
               <img
                 src={currentQ.imageUrl}
                 alt="Question diagram"

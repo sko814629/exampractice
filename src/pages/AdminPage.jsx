@@ -16,10 +16,11 @@ import {
   Upload
 } from "lucide-react";
 import { SeoHead } from "../components/SeoHead";
-import { ErrorBanner } from "../components/StatusViews";
+import { ErrorBanner, LoadingSkeleton } from "../components/StatusViews";
 import { useApp } from "../store/AppContext";
 import { extractYouTubeId } from "../utils/fastLogic";
 import { LETTERS, parseCsvQuestions, validateQuestionRecord } from "../utils/quizEngine";
+import { clampFloat, clampInt, isSafeHttpUrl } from "../utils/validators";
 
 const PAGE_SIZE = 10;
 
@@ -27,6 +28,7 @@ export function AdminPage() {
   const {
     user,
     isAdmin,
+    authLoading,
     isSupabaseConfigured,
     exams,
     subjects,
@@ -106,6 +108,11 @@ export function AdminPage() {
   const safePage = Math.max(1, Math.min(page, totalPages));
   const pagedQuestions = filteredQuestions.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
 
+  // Wait cleanly while session & role verification finishes before showing access gate
+  if (authLoading) {
+    return <LoadingSkeleton count={4} />;
+  }
+
   // Enforce admin role when Supabase is connected, and block signed-in student accounts locally
   if ((isSupabaseConfigured && !isAdmin) || (!isSupabaseConfigured && user && !isAdmin)) {
     return (
@@ -157,6 +164,12 @@ export function AdminPage() {
       sourceVerified: editingQ.sourceType === "pyq" ? Boolean(editingQ.sourceVerified) : false
     };
     const errs = validateQuestionRecord(candidate, new Set());
+    if (candidate.imageUrl && !isSafeHttpUrl(candidate.imageUrl)) {
+      errs.push("Image URL must start with https://, http://, or /.");
+    }
+    if (candidate.sourceType === "pyq" && (!Number.isInteger(candidate.pyqYear) || candidate.pyqYear < 1950 || candidate.pyqYear > new Date().getFullYear() + 1)) {
+      errs.push("Enter a valid PYQ exam year.");
+    }
     if (errs.length) {
       setFormErrors(errs);
       return;
@@ -294,7 +307,19 @@ export function AdminPage() {
                 </tr>
               </thead>
               <tbody>
-                {pagedQuestions.map((q) => (
+                {pagedQuestions.length === 0 ? (
+                  <tr>
+                    <td colSpan={5} className="py-8 text-center text-sm text-slate-500">
+                      No questions matched &ldquo;{search}&rdquo;.{" "}
+                      {search && (
+                        <button type="button" onClick={() => setSearch("")} className="font-semibold text-blue-700 underline ml-1">
+                          Clear Search
+                        </button>
+                      )}
+                    </td>
+                  </tr>
+                ) : (
+                  pagedQuestions.map((q) => (
                   <tr key={q.id} className="border-b border-slate-100 dark:border-slate-800/60">
                     <td className="py-2.5 pr-3 font-mono text-xs font-bold">{q.id}</td>
                     <td className="py-2.5 px-2 max-w-[180px] sm:max-w-md truncate">{q.question}</td>
@@ -339,7 +364,8 @@ export function AdminPage() {
                       </button>
                     </td>
                   </tr>
-                ))}
+                ))
+                )}
               </tbody>
             </table>
           </div>
@@ -490,12 +516,12 @@ export function AdminPage() {
                 legacySetNumber: nextSetNumber,
                 examSlug: newSet.examSlug,
                 setType: "full_mock",
-                title: newSet.title,
-                subtitle: `${newSet.durationMinutes} Minutes`,
+                title: newSet.title.trim(),
+                subtitle: `${clampInt(newSet.durationMinutes, 1, 240, 30)} Minutes`,
                 description: "Admin-configured mock test set.",
-                durationMinutes: Number(newSet.durationMinutes),
-                positiveMarks: Number(newSet.positiveMarks),
-                negativeMarks: Number(newSet.negativeMarks),
+                durationMinutes: clampInt(newSet.durationMinutes, 1, 240, 30),
+                positiveMarks: clampFloat(newSet.positiveMarks, 0, 10, 1),
+                negativeMarks: clampFloat(newSet.negativeMarks, 0, 10, 0.3333),
                 questionIds: chosen.map((q) => q.id)
               });
               setNewSet({ slug: "", title: "", examSlug: "rrb-ntpc-cbt-1", durationMinutes: 30, positiveMarks: 1, negativeMarks: 0.3333 });
@@ -518,8 +544,13 @@ export function AdminPage() {
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              if (!newPyq.title || !newPyq.year) return;
-              addPyqPaper({ ...newPyq, year: Number(newPyq.year) });
+              if (!newPyq.title.trim() || !newPyq.sourceNote.trim()) return;
+              if (newPyq.pdfUrl && !isSafeHttpUrl(newPyq.pdfUrl, false)) {
+                notify("Paper PDF URL must be a valid http(s) link.", "error");
+                return;
+              }
+              const safeYear = clampInt(newPyq.year, 1950, new Date().getFullYear(), 2022);
+              addPyqPaper({ ...newPyq, title: newPyq.title.trim(), sourceNote: newPyq.sourceNote.trim(), year: safeYear });
               setNewPyq({ title: "", examSlug: "rrb-ntpc-cbt-1", year: 2022, shift: "Shift 1", subjectSlug: "", sourceNote: "", pdfUrl: "" });
             }}
             className="saas-card p-5 space-y-3"

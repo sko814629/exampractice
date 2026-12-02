@@ -7,6 +7,7 @@ import { useApp } from "../store/AppContext";
 import { getLocalizedLabel, getLocalizedQuestion } from "../utils/bilingual";
 import { buildQuestionSetPdfPayload } from "../utils/pdfExport";
 import { LETTERS } from "../utils/quizEngine";
+import { isSafeHttpUrl } from "../utils/validators";
 
 const CURRENT_YEAR = new Date().getFullYear();
 const LAST_15_YEARS = Array.from({ length: 15 }, (_, i) => CURRENT_YEAR - i);
@@ -249,8 +250,8 @@ export function PyqPapersPage() {
                   <h2 className="text-base font-bold">{paper.title}</h2>
                   <p className="text-xs text-slate-500">Source: {paper.sourceNote || "Official RRB Shift Record"}</p>
                   <div className="flex flex-col sm:flex-row gap-2 pt-2">
-                    {paper.pdfUrl && (
-                      <a href={paper.pdfUrl} target="_blank" rel="noreferrer" className="btn-secondary flex-1 !py-2 !text-xs">
+                    {paper.pdfUrl && isSafeHttpUrl(paper.pdfUrl, false) && (
+                      <a href={paper.pdfUrl} target="_blank" rel="noopener noreferrer" className="btn-secondary flex-1 !py-2 !text-xs">
                         View Paper PDF
                       </a>
                     )}

@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { CheckCircle2, Mail, Send } from "lucide-react";
 import { SeoHead } from "../components/SeoHead";
 import { useApp } from "../store/AppContext";
+import { isValidEmail } from "../utils/validators";
 
 export function ContactPage() {
   const { notify } = useApp();
@@ -12,8 +13,8 @@ export function ContactPage() {
 
   function handleSubmit(e) {
     e.preventDefault();
-    if (!name.trim() || !email.includes("@") || message.trim().length < 5) {
-      notify("Please fill out your name, valid email, and message.", "error");
+    if (!name.trim() || !isValidEmail(email) || message.trim().length < 5) {
+      notify("Please fill out your name, a valid email address, and a message (min 5 characters).", "error");
       return;
     }
     setSent(true);

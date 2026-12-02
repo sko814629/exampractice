@@ -2,11 +2,12 @@ import React, { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Lock, Mail, ShieldCheck, User } from "lucide-react";
 import { SeoHead } from "../components/SeoHead";
-import { ErrorBanner } from "../components/StatusViews";
+import { ErrorBanner, LoadingSkeleton } from "../components/StatusViews";
 import { useApp } from "../store/AppContext";
+import { isValidEmail } from "../utils/validators";
 
 export function AuthPage() {
-  const { signIn, signUp, isSupabaseConfigured } = useApp();
+  const { signIn, signUp, authLoading, isSupabaseConfigured } = useApp();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -31,8 +32,8 @@ export function AuthPage() {
       return;
     }
 
-    if (!email.includes("@") || password.length < 6) {
-      setError("Please enter a valid email and a password of at least 6 characters.");
+    if (!isValidEmail(email) || password.length < 6) {
+      setError("Please enter a valid email address and a password of at least 6 characters.");
       return;
     }
 
@@ -48,6 +49,14 @@ export function AuthPage() {
       return;
     }
     navigate("/dashboard");
+  }
+
+  if (authLoading) {
+    return (
+      <div className="mx-auto max-w-md py-6">
+        <LoadingSkeleton count={2} />
+      </div>
+    );
   }
 
   return (

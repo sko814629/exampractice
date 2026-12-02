@@ -111,8 +111,8 @@ Deno.serve(async (req) => {
     }
 
     return new Response(JSON.stringify({ error: "Unsupported admin action" }), { status: 400, headers: corsHeaders });
-  } catch (err) {
-    return new Response(JSON.stringify({ error: String(err) }), {
+  } catch (_err) {
+    return new Response(JSON.stringify({ error: "Internal server error." }), {
       status: 500,
       headers: { ...corsHeaders, "Content-Type": "application/json" }
     });

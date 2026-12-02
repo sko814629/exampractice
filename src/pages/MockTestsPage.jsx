@@ -5,6 +5,7 @@ import { SeoHead } from "../components/SeoHead";
 import { useApp } from "../store/AppContext";
 import { getLocalizedLabel } from "../utils/bilingual";
 import { buildQuestionSetPdfPayload } from "../utils/pdfExport";
+import { clampInt } from "../utils/validators";
 
 export function MockTestsPage() {
   const { lang, exams, subjects, topics, sets, publishedQuestions, drafts, exportAsPdf } = useApp();
@@ -27,14 +28,17 @@ export function MockTestsPage() {
 
   function launchCustomMock(e) {
     e.preventDefault();
+    const maxCount = Math.max(5, publishedQuestions.length);
+    const safeCount = clampInt(questionCount, 1, maxCount, 15);
+    const safeMin = clampInt(durationMin, 1, 180, 15);
     const qs = new URLSearchParams({
       mode: "random",
       exam: examSlug,
       subject: subjectSlug,
       topic: topicSlug,
       difficulty,
-      count: String(questionCount),
-      minutes: String(durationMin),
+      count: String(safeCount),
+      minutes: String(safeMin),
       shuffle: shuffleOptions ? "1" : "0",
       neg: negativeMarking ? "1" : "0"
     });

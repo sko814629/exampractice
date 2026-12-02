@@ -11,7 +11,7 @@ import {
   RotateCcw
 } from "lucide-react";
 import { SeoHead } from "../components/SeoHead";
-import { ErrorBanner } from "../components/StatusViews";
+import { ErrorBanner, LoadingSkeleton } from "../components/StatusViews";
 import { useApp } from "../store/AppContext";
 import { getLocalizedLabel, getLocalizedQuestion } from "../utils/bilingual";
 import { LETTERS, buildShuffledOptions, formatMarksLabel } from "../utils/quizEngine";
@@ -333,7 +333,7 @@ export function MockTestRunnerPage() {
     );
   }
 
-  if (!sessionState) return null;
+  if (!sessionState) return <LoadingSkeleton count={3} />;
 
   const qMap = new Map(resolvedConfig.questions.map((q) => [q.id, q]));
   const orderedQuestions = sessionState.questionIds.map((id) => qMap.get(id)).filter(Boolean);
