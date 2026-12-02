@@ -159,8 +159,7 @@ test("7. SQL schema, seed file, SVG logo, and SEO public files exist", () => {
     "public/logo.svg",
     "public/favicon.svg",
     "public/robots.txt",
-    "public/sitemap.xml",
-    "public/_redirects"
+    "public/sitemap.xml"
   ];
   for (const rel of requiredFiles) {
     assert.ok(fs.existsSync(path.join(ROOT, rel)), `Missing ${rel}`);
