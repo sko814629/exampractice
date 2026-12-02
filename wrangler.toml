@@ -4,13 +4,13 @@ compatibility_date = "2025-01-01"
 workers_dev = true
 
 [build]
-command = "test -d node_modules/vite || npm ci --no-audit --no-fund; npm run build"
+command = "node -e \"const fs=require('fs'),{execSync}=require('child_process');if(!fs.existsSync('node_modules/vite'))execSync('npm ci --no-audit --no-fund',{stdio:'inherit'});execSync('npm run build',{stdio:'inherit'})\""
 
 [assets]
 directory = "./dist"
 binding = "ASSETS"
 not_found_handling = "single-page-application"
-run_worker_first = ["/api/*"]
+run_worker_first = true
 
 [vars]
 ALLOWED_ORIGINS = "https://exampractice.sk0814629.workers.dev,https://rrbpracticeset.netlify.app"
