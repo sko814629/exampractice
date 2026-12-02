@@ -296,7 +296,7 @@ export function AdminPage() {
                 {pagedQuestions.map((q) => (
                   <tr key={q.id} className="border-b border-slate-100 dark:border-slate-800/60">
                     <td className="py-2.5 pr-3 font-mono text-xs font-bold">{q.id}</td>
-                    <td className="py-2.5 px-2 max-w-md truncate">{q.question}</td>
+                    <td className="py-2.5 px-2 max-w-[180px] sm:max-w-md truncate">{q.question}</td>
                     <td className="py-2.5 px-2 text-xs text-slate-500">
                       {q.legacySubject} &bull; {q.topicSlug}
                     </td>
@@ -502,7 +502,7 @@ export function AdminPage() {
             <select value={newSet.examSlug} onChange={(e) => setNewSet({ ...newSet, examSlug: e.target.value })} className="input-field">
               {exams.map((ex) => <option key={ex.slug} value={ex.slug}>{ex.nameEn}</option>)}
             </select>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
               <input type="number" step="1" placeholder="Mins" value={newSet.durationMinutes} onChange={(e) => setNewSet({ ...newSet, durationMinutes: e.target.value })} className="input-field" />
               <input type="number" step="0.25" placeholder="+Marks" value={newSet.positiveMarks} onChange={(e) => setNewSet({ ...newSet, positiveMarks: e.target.value })} className="input-field" />
               <input type="number" step="0.01" placeholder="-Marks" value={newSet.negativeMarks} onChange={(e) => setNewSet({ ...newSet, negativeMarks: e.target.value })} className="input-field" />
@@ -521,7 +521,7 @@ export function AdminPage() {
           >
             <h2 className="font-bold">Add Verified Previous-Year Paper</h2>
             <input type="text" placeholder="Paper Title (e.g. RRB NTPC CBT-1 28 Dec 2020 Shift 1)" value={newPyq.title} onChange={(e) => setNewPyq({ ...newPyq, title: e.target.value })} className="input-field" required />
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
               <select value={newPyq.examSlug} onChange={(e) => setNewPyq({ ...newPyq, examSlug: e.target.value })} className="input-field">
                 {exams.map((ex) => <option key={ex.slug} value={ex.slug}>{ex.nameEn}</option>)}
               </select>

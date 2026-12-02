@@ -95,8 +95,8 @@ export function AppShell({ children }) {
     <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
       {/* Top Header */}
       <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 backdrop-blur dark:border-slate-800 dark:bg-slate-900/95">
-        <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-6">
-          <div className="flex items-center gap-3">
+        <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-2 sm:gap-3 px-3 sm:px-6">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setSidebarOpen((v) => !v)}
@@ -176,7 +176,7 @@ export function AppShell({ children }) {
               </button>
 
               {notifOpen && (
-                <div className="absolute right-0 mt-2 w-80 rounded-2xl border border-slate-200 bg-white p-4 shadow-xl dark:border-slate-700 dark:bg-slate-900 z-50">
+                <div className="absolute right-0 mt-2 w-[min(20rem,calc(100vw-1.5rem))] rounded-2xl border border-slate-200 bg-white p-4 shadow-xl dark:border-slate-700 dark:bg-slate-900 z-50">
                   <div className="flex items-center justify-between mb-2">
                     <span className="text-sm font-bold">Notifications</span>
                     <button
@@ -269,6 +269,30 @@ export function AppShell({ children }) {
                 />
               </div>
             </form>
+
+            {/* Mobile Language Switcher */}
+            <div className="sm:hidden px-1">
+              <div className="grid grid-cols-3 rounded-xl border border-slate-200 bg-slate-100 p-0.5 text-xs font-semibold dark:border-slate-700 dark:bg-slate-800">
+                {[
+                  { id: "bi", label: "Bilingual" },
+                  { id: "hi", label: "हिन्दी" },
+                  { id: "en", label: "English" }
+                ].map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setLang(opt.id)}
+                    className={`rounded-lg py-1.5 transition ${
+                      lang === opt.id
+                        ? "bg-white text-blue-700 shadow-sm dark:bg-slate-900 dark:text-blue-400"
+                        : "text-slate-600 dark:text-slate-400"
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
 
             {NAV_GROUPS.map((group) => (
               <div key={group.label}>

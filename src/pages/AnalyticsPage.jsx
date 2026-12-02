@@ -36,7 +36,7 @@ export function AnalyticsPage() {
         />
       ) : (
         <div className="grid gap-6 lg:grid-cols-12">
-          <section className="saas-card p-5 lg:col-span-5">
+          <section className="saas-card min-w-0 p-4 sm:p-5 lg:col-span-5">
             <h2 className="text-base font-bold mb-4">Overall Answer Distribution</h2>
             <div className="h-64 w-full">
               <ResponsiveContainer width="100%" height="100%">
@@ -52,7 +52,7 @@ export function AnalyticsPage() {
             </div>
           </section>
 
-          <section className="saas-card p-5 lg:col-span-7 overflow-x-auto">
+          <section className="saas-card min-w-0 p-4 sm:p-5 lg:col-span-7 overflow-x-auto">
             <h2 className="text-base font-bold mb-4">Topic Mastery Breakdown</h2>
             <table className="w-full text-sm">
               <thead>

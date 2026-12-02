@@ -210,7 +210,7 @@ export function PracticeSessionPage() {
             value={keyword}
             onChange={(e) => { setKeyword(e.target.value); setIndex(0); }}
             placeholder="Search keyword in questions..."
-            className="input-field !w-64"
+            className="input-field w-full sm:!w-64"
             aria-label="Search questions by keyword"
           />
           <select
@@ -464,8 +464,8 @@ export function PracticeSessionPage() {
           )}
 
           {/* Action Controls */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4 dark:border-slate-800">
-            <div className="flex gap-2">
+          <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-between gap-2.5 border-t border-slate-200 pt-4 dark:border-slate-800">
+            <div className="grid grid-cols-2 sm:flex gap-2">
               <button
                 type="button"
                 disabled={safeIdx === 0}
@@ -484,7 +484,7 @@ export function PracticeSessionPage() {
               </button>
             </div>
 
-            <div className="flex flex-wrap gap-2">
+            <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2">
               {!submittedMap[currentQ.id] ? (
                 <button
                   type="button"

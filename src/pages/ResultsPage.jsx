@@ -58,18 +58,18 @@ export function ResultsPage() {
       />
 
       {/* Score Banner */}
-      <section className="rounded-3xl bg-gradient-to-r from-[#0F2744] via-blue-800 to-purple-800 p-7 text-white shadow-lg">
+      <section className="rounded-3xl bg-gradient-to-r from-[#0F2744] via-blue-800 to-purple-800 p-5 sm:p-7 text-white shadow-lg">
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
+          <div className="min-w-0">
             <span className="text-xs font-bold uppercase tracking-wider text-blue-200">Verified Scorecard</span>
-            <h1 className="mt-1 text-2xl font-extrabold sm:text-3xl">{currentResult.title}</h1>
+            <h1 className="mt-1 text-xl font-extrabold sm:text-3xl">{currentResult.title}</h1>
             <p className="mt-1 text-xs text-blue-100">
               Positive (+{currentResult.positiveMarks} × {currentResult.correct}) &bull; Negative (-
               {Number(currentResult.negativeMarks).toFixed(2)} × {currentResult.wrong})
             </p>
           </div>
-          <div className="text-right">
-            <div className="text-4xl font-extrabold text-amber-300">
+          <div className="text-left sm:text-right">
+            <div className="text-3xl sm:text-4xl font-extrabold text-amber-300">
               {currentResult.formattedScore} <span className="text-lg text-white/80">/ {currentResult.maxScore}</span>
             </div>
             <div className="text-xs text-blue-100">Accuracy: {currentResult.accuracy}%</div>
@@ -94,15 +94,15 @@ export function ResultsPage() {
       </section>
 
       {/* KPI Grid */}
-      <section className="grid grid-cols-2 gap-4 sm:grid-cols-5">
+      <section className="grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-5">
         {[
-          ["Correct", currentResult.correct, "text-emerald-600"],
-          ["Wrong", currentResult.wrong, "text-red-600"],
-          ["Skipped", currentResult.skipped, "text-amber-600"],
-          ["Accuracy", `${currentResult.accuracy}%`, "text-blue-700 dark:text-blue-400"],
-          ["Time Taken", fmtDuration(currentResult.timeTakenSec), "text-slate-900 dark:text-white"]
-        ].map(([lbl, val, cls]) => (
-          <div key={lbl} className="saas-card p-4 text-center">
+          ["Correct", currentResult.correct, "text-emerald-600", ""],
+          ["Wrong", currentResult.wrong, "text-red-600", ""],
+          ["Skipped", currentResult.skipped, "text-amber-600", ""],
+          ["Accuracy", `${currentResult.accuracy}%`, "text-blue-700 dark:text-blue-400", ""],
+          ["Time Taken", fmtDuration(currentResult.timeTakenSec), "text-slate-900 dark:text-white", "col-span-2 sm:col-span-1"]
+        ].map(([lbl, val, cls, extra]) => (
+          <div key={lbl} className={`saas-card p-4 text-center ${extra}`}>
             <div className={`text-2xl font-extrabold ${cls}`}>{val}</div>
             <div className="text-xs font-medium text-slate-500 mt-0.5">{lbl}</div>
           </div>
@@ -111,7 +111,7 @@ export function ResultsPage() {
 
       {/* Section Chart + Table */}
       <div className="grid gap-6 lg:grid-cols-12">
-        <section className="saas-card p-5 lg:col-span-6">
+        <section className="saas-card min-w-0 p-4 sm:p-5 lg:col-span-6">
           <h2 className="text-base font-bold mb-4">Section-Wise Chart</h2>
           <div className="h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
@@ -128,7 +128,7 @@ export function ResultsPage() {
           </div>
         </section>
 
-        <section className="saas-card p-5 lg:col-span-6 overflow-x-auto">
+        <section className="saas-card min-w-0 p-4 sm:p-5 lg:col-span-6 overflow-x-auto">
           <h2 className="text-base font-bold mb-4">Section Breakdown</h2>
           <table className="w-full text-sm">
             <thead>

@@ -430,17 +430,17 @@ export function MockTestRunnerPage() {
       )}
 
       {/* Sticky CBT Header */}
-      <section className="sticky top-16 z-20 saas-card px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-base font-extrabold sm:text-lg">{resolvedConfig.title}</h1>
-          <p className="text-xs text-slate-500">
-            {orderedQuestions.length} Questions &bull; Marking: +{resolvedConfig.positiveMarks} / -
-            {resolvedConfig.negativeMarks.toFixed(2)} &bull; Shortcuts: 1-4, N, P, M
+      <section className="sticky top-16 z-20 saas-card px-3 py-2.5 sm:px-4 sm:py-3 flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
+        <div className="min-w-0">
+          <h1 className="text-sm font-extrabold sm:text-lg truncate">{resolvedConfig.title}</h1>
+          <p className="text-[11px] sm:text-xs text-slate-500">
+            {orderedQuestions.length} Qs &bull; +{resolvedConfig.positiveMarks} / -{resolvedConfig.negativeMarks.toFixed(2)}
+            <span className="hidden sm:inline"> &bull; Shortcuts: 1-4, N, P, M</span>
           </p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex w-full sm:w-auto items-center justify-between sm:justify-end gap-2 sm:gap-3">
           <div
-            className={`inline-flex items-center gap-2 rounded-xl border-2 px-3.5 py-1.5 text-sm font-extrabold ${
+            className={`inline-flex items-center gap-1.5 sm:gap-2 rounded-xl border-2 px-3 py-1.5 text-xs sm:text-sm font-extrabold ${
               remainingSec <= 120
                 ? "border-red-500 bg-red-50 text-red-700 dark:bg-red-950/60 dark:text-red-300"
                 : "border-blue-600 bg-blue-50 text-blue-800 dark:bg-blue-950/60 dark:text-blue-200"
@@ -449,7 +449,7 @@ export function MockTestRunnerPage() {
             <Clock className="h-4 w-4" />
             <span>{formatClock(remainingSec)}</span>
           </div>
-          <button type="button" onClick={() => setModalOpen(true)} className="btn-primary !py-2">
+          <button type="button" onClick={() => setModalOpen(true)} className="btn-primary !py-2 !px-3.5 !text-xs sm:!text-sm">
             Submit Test
           </button>
         </div>
@@ -457,7 +457,7 @@ export function MockTestRunnerPage() {
 
       <div className="grid gap-5 lg:grid-cols-12">
         {/* Question Card */}
-        <section className="saas-card p-6 lg:col-span-8 space-y-5">
+        <section className="saas-card min-w-0 p-4 sm:p-6 lg:col-span-8 space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3 dark:border-slate-800">
             <span className="text-sm font-bold text-blue-700 dark:text-blue-400">
               Question {sessionState.currentIndex + 1} of {orderedQuestions.length}
@@ -513,37 +513,37 @@ export function MockTestRunnerPage() {
             })}
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-4 dark:border-slate-800">
-            <div className="flex flex-wrap gap-2">
+          <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-between gap-2 border-t border-slate-200 pt-4 dark:border-slate-800">
+            <div className="grid grid-cols-2 sm:flex gap-2">
               <button
                 type="button"
                 disabled={sessionState.currentIndex === 0}
                 onClick={() => goToIndex(sessionState.currentIndex - 1)}
-                className="btn-secondary !py-2"
+                className="btn-secondary !py-2 !px-3"
               >
                 <ArrowLeft className="h-4 w-4" /> Previous
               </button>
-              <button type="button" onClick={clearResponse} className="btn-secondary !py-2">
+              <button type="button" onClick={clearResponse} className="btn-secondary !py-2 !px-3">
                 <Eraser className="h-4 w-4" /> Clear
               </button>
             </div>
 
-            <div className="flex flex-wrap gap-2">
-              <button type="button" onClick={toggleMark} className="btn-accent !py-2">
+            <div className="grid grid-cols-2 sm:flex gap-2">
+              <button type="button" onClick={toggleMark} className="btn-accent !py-2 !px-3">
                 <Flag className="h-4 w-4" />
-                {sessionState.markedMap[currentQ.id] ? "Unmark Review" : "Mark for Review"}
+                {sessionState.markedMap[currentQ.id] ? "Unmark" : "Review"}
               </button>
               {sessionState.currentIndex < orderedQuestions.length - 1 ? (
                 <button
                   type="button"
                   onClick={() => goToIndex(sessionState.currentIndex + 1)}
-                  className="btn-primary !py-2"
+                  className="btn-primary !py-2 !px-3"
                 >
                   Next <ArrowRight className="h-4 w-4" />
                 </button>
               ) : (
-                <button type="button" onClick={() => setModalOpen(true)} className="btn-primary !bg-emerald-600 hover:!bg-emerald-700 !py-2">
-                  <CheckCircle2 className="h-4 w-4" /> Review &amp; Submit
+                <button type="button" onClick={() => setModalOpen(true)} className="btn-primary !bg-emerald-600 hover:!bg-emerald-700 !py-2 !px-3">
+                  <CheckCircle2 className="h-4 w-4" /> Submit
                 </button>
               )}
             </div>
@@ -551,7 +551,7 @@ export function MockTestRunnerPage() {
         </section>
 
         {/* Question Palette */}
-        <aside className="saas-card p-5 lg:col-span-4 space-y-4 h-fit">
+        <aside className="saas-card min-w-0 p-4 sm:p-5 lg:col-span-4 space-y-4 h-fit">
           <h2 className="text-sm font-bold uppercase tracking-wider text-slate-500">Question Palette</h2>
 
           <div className="grid grid-cols-2 gap-2 text-xs text-slate-600 dark:text-slate-400">
@@ -569,7 +569,7 @@ export function MockTestRunnerPage() {
             </span>
           </div>
 
-          <div className="grid grid-cols-5 gap-2">
+          <div className="grid grid-cols-5 sm:grid-cols-8 lg:grid-cols-5 gap-2">
             {orderedQuestions.map((q, idx) => {
               const hasAns = sessionState.answerMap[q.id] !== undefined && sessionState.answerMap[q.id] !== null;
               const isMark = Boolean(sessionState.markedMap[q.id]);
@@ -588,7 +588,7 @@ export function MockTestRunnerPage() {
                   type="button"
                   onClick={() => goToIndex(idx)}
                   aria-label={`Question ${idx + 1}`}
-                  className={`h-9 rounded-lg border text-xs font-bold transition ${cls} ${
+                  className={`min-h-[40px] rounded-lg border text-xs font-bold transition ${cls} ${
                     isCur ? "ring-2 ring-blue-600 ring-offset-2 dark:ring-offset-slate-900" : ""
                   }`}
                 >

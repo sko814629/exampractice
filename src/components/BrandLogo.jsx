@@ -2,11 +2,11 @@ import React from "react";
 
 export function BrandLogo({ compact = false, onDark = false }) {
   return (
-    <span className="inline-flex items-center gap-2.5 select-none">
+    <span className="inline-flex items-center gap-2 sm:gap-2.5 select-none min-w-0">
       <svg
         xmlns="http://www.w3.org/2000/svg"
         viewBox="0 0 44 44"
-        className="h-9 w-9 shrink-0 drop-shadow-sm"
+        className="h-8 w-8 sm:h-9 sm:w-9 shrink-0 drop-shadow-sm"
         aria-hidden="true"
       >
         <defs>
@@ -33,9 +33,9 @@ export function BrandLogo({ compact = false, onDark = false }) {
         <path d="M11 33.5 H34" stroke="#BFDBFE" strokeWidth="2.2" strokeLinecap="round" />
       </svg>
       {!compact && (
-        <span className="flex flex-col leading-tight">
+        <span className="flex flex-col leading-tight min-w-0">
           <span
-            className={`text-base font-extrabold tracking-tight ${
+            className={`text-sm sm:text-base font-extrabold tracking-tight truncate ${
               onDark ? "text-white" : "text-[#0F2744] dark:text-white"
             }`}
           >
@@ -45,7 +45,7 @@ export function BrandLogo({ compact = false, onDark = false }) {
             </span>
           </span>
           <span
-            className={`text-[10px] font-semibold uppercase tracking-wider ${
+            className={`hidden sm:block text-[10px] font-semibold uppercase tracking-wider ${
               onDark ? "text-blue-200" : "text-slate-500 dark:text-slate-400"
             }`}
           >

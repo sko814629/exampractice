@@ -93,7 +93,7 @@ export function DashboardPage() {
         <>
           {/* Charts */}
           <div className="grid gap-6 lg:grid-cols-12">
-            <section className="saas-card p-5 lg:col-span-6">
+            <section className="saas-card min-w-0 p-4 sm:p-5 lg:col-span-6">
               <h2 className="text-base font-bold mb-4">Weekly Progress (Accuracy %)</h2>
               <div className="h-64 w-full">
                 <ResponsiveContainer width="100%" height="100%">
@@ -108,7 +108,7 @@ export function DashboardPage() {
               </div>
             </section>
 
-            <section className="saas-card p-5 lg:col-span-6">
+            <section className="saas-card min-w-0 p-4 sm:p-5 lg:col-span-6">
               <h2 className="text-base font-bold mb-4">Subject-Wise Performance (%)</h2>
               <div className="h-64 w-full">
                 <ResponsiveContainer width="100%" height="100%">

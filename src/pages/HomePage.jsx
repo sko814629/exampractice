@@ -88,34 +88,34 @@ export function HomePage() {
       )}
 
       {/* Hero Section */}
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0F2744] via-[#1E3A8A] to-[#4C1D95] px-6 py-10 text-white shadow-lg sm:px-10 sm:py-12">
+      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0F2744] via-[#1E3A8A] to-[#4C1D95] px-4 py-7 text-white shadow-lg sm:px-10 sm:py-12">
         <div className="grid gap-8 lg:grid-cols-12 lg:items-center">
-          <div className="lg:col-span-7 space-y-5">
+          <div className="lg:col-span-7 space-y-5 min-w-0">
             <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3.5 py-1 text-xs font-semibold text-blue-100 backdrop-blur">
               <Sparkles className="h-3.5 w-3.5 text-emerald-300" />
               100% Free Guest Access &bull; Bilingual Hindi + English &bull; Real CBT Mode
             </span>
-            <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl lg:text-5xl">
+            <h1 className="text-2xl font-extrabold tracking-tight text-white sm:text-4xl lg:text-5xl">
               Master RRB NTPC, Group D &amp; Govt Exams with Real CBT Practice
             </h1>
-            <p className="max-w-2xl text-base text-blue-100 sm:text-lg">
+            <p className="max-w-2xl text-sm text-blue-100 sm:text-lg">
               भारतीय रेलवे (RRB NTPC CBT-1/2, Group D, ALP) और SSC परीक्षाओं के लिए मुफ्त ऑनलाइन मॉक टेस्ट,
               विषयवार MCQ अभ्यास, -1/3 नेगेटिव मार्किंग और स्मार्ट एनालिटिक्स।
             </p>
-            <div className="flex flex-wrap gap-3 pt-1">
-              <Link to="/test?set=1" className="btn-primary !bg-emerald-500 hover:!bg-emerald-600 !px-6 !py-3">
+            <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3 pt-1">
+              <Link to="/test?set=1" className="btn-primary !bg-emerald-500 hover:!bg-emerald-600 !px-6 !py-3 w-full sm:w-auto">
                 <Play className="h-4 w-4" />
                 Start Practice Set 1
               </Link>
               <Link
                 to="/mock-tests"
-                className="btn-secondary !border-white/30 !bg-white/10 !text-white hover:!bg-white/20 !px-5 !py-3"
+                className="btn-secondary !border-white/30 !bg-white/10 !text-white hover:!bg-white/20 !px-5 !py-3 w-full sm:w-auto"
               >
                 Explore All Mock Tests
               </Link>
               <Link
                 to="/practice/topics"
-                className="btn-secondary !border-white/30 !bg-transparent !text-blue-100 hover:!bg-white/10 !px-5 !py-3"
+                className="btn-secondary !border-white/30 !bg-transparent !text-blue-100 hover:!bg-white/10 !px-5 !py-3 w-full sm:w-auto"
               >
                 Topic-wise Practice
               </Link>
