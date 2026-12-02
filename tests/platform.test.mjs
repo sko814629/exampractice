@@ -402,4 +402,222 @@ await (async () => {
   }
 })();
 
+await (async () => {
+  try {
+    const state = {
+      attempt: null,
+      attemptQuestionIds: [],
+      answers: new Map(),
+      result: null
+    };
+
+    const mockDb = {
+      prepare(sql) {
+        const q = sql.replace(/\s+/g, " ").trim();
+        let bindings = [];
+        return {
+          bind(...args) {
+            bindings = args;
+            return this;
+          },
+          async first() {
+            if (q === "SELECT 1 AS ok") return { ok: 1 };
+            if (q.startsWith("SELECT id FROM exams WHERE slug = ?")) {
+              return bindings[0] === "rrb-ntpc" ? { id: "rrb-ntpc" } : null;
+            }
+            if (q.startsWith("SELECT * FROM attempts WHERE id = ? AND guest_token_hash = ?")) {
+              if (!state.attempt || state.attempt.id !== bindings[0] || state.attempt.guest_token_hash !== bindings[1]) return null;
+              return state.attempt;
+            }
+            if (q.startsWith("SELECT status FROM attempts WHERE id = ?")) {
+              return state.attempt && state.attempt.id === bindings[0] ? { status: state.attempt.status } : null;
+            }
+            if (q.startsWith("SELECT * FROM test_results WHERE attempt_id = ?")) {
+              return state.result && state.result.attempt_id === bindings[0] ? state.result : null;
+            }
+            return null;
+          },
+          async all() {
+            if (q.includes("FROM exams e LEFT JOIN questions q")) {
+              return { results: [{ slug: "rrb-ntpc", name: "RRB NTPC", description: "CBT-1", status: "active", sort_order: 1, published_question_count: 1 }] };
+            }
+            if (q.startsWith("SELECT q.id FROM questions q")) {
+              return { results: [{ id: "q1" }] };
+            }
+            if (q.includes("FROM questions q JOIN subjects s ON s.id = q.subject_id")) {
+              return {
+                results: [0, 1, 2, 3].map((idx) => ({
+                  id: "q1",
+                  exam_id: "rrb-ntpc",
+                  subject_name: "Mathematics",
+                  topic_name: "Percentage",
+                  question_en: "What is 20% of 50?",
+                  question_hi: null,
+                  legacy_text: null,
+                  language: "en",
+                  difficulty: "easy",
+                  option_index: idx,
+                  option_en: ["5", "10", "15", "20"][idx],
+                  option_hi: null,
+                  option_legacy: null
+                }))
+              };
+            }
+            if (q.startsWith("SELECT question_id FROM attempt_questions")) {
+              return { results: state.attemptQuestionIds.map((id) => ({ question_id: id })) };
+            }
+            if (q.startsWith("SELECT aq.question_id, q.subject_id")) {
+              return {
+                results: state.attemptQuestionIds.map((id) => {
+                  const ans = state.answers.get(id);
+                  return {
+                    question_id: id,
+                    subject: "Mathematics",
+                    question_en: "What is 20% of 50?",
+                    question_hi: null,
+                    legacy_text: null,
+                    language: "en",
+                    selected_option_index: ans ? ans.selected : null,
+                    marked_for_review: ans ? ans.marked : 0,
+                    correct_option_index: 1,
+                    explanation_en: "20% of 50 = 10.",
+                    explanation_hi: null,
+                    legacy_explanation: null,
+                    correct_en: "10",
+                    correct_hi: null,
+                    correct_legacy: null,
+                    selected_en: ans && ans.selected !== null ? ["5", "10", "15", "20"][ans.selected] : null,
+                    selected_hi: null,
+                    selected_legacy: null
+                  };
+                })
+              };
+            }
+            return { results: [] };
+          },
+          async run() {
+            if (q.startsWith("INSERT INTO attempts")) {
+              state.attempt = {
+                id: bindings[0],
+                guest_token_hash: bindings[1],
+                mock_test_id: bindings[2],
+                exam_id: bindings[3],
+                time_limit_seconds: bindings[4],
+                positive_marks: bindings[5],
+                negative_marks: bindings[6],
+                status: "in_progress",
+                started_at: new Date().toISOString()
+              };
+            } else if (q.startsWith("INSERT INTO attempt_questions")) {
+              state.attemptQuestionIds.push(bindings[1]);
+            } else if (q.startsWith("INSERT INTO student_answers")) {
+              state.answers.set(bindings[1], { selected: bindings[2], marked: bindings[3] });
+            } else if (q.startsWith("UPDATE attempts SET status = 'submitted'")) {
+              state.attempt.status = "submitted";
+            } else if (q.startsWith("INSERT OR IGNORE INTO test_results")) {
+              state.result = {
+                attempt_id: bindings[0],
+                score: bindings[1],
+                correct_count: bindings[2],
+                wrong_count: bindings[3],
+                skipped_count: bindings[4],
+                accuracy: bindings[5],
+                time_taken_seconds: bindings[6],
+                submitted_at: bindings[7]
+              };
+            }
+            return { meta: { changes: 1 } };
+          }
+        };
+      },
+      async batch(stmts) {
+        for (const s of stmts) await s.run();
+        return [];
+      }
+    };
+
+    const env = { DB: mockDb, ALLOWED_ORIGINS: "https://exampractice.sk0814629.workers.dev" };
+
+    const healthRes = await workerHandler.fetch(new Request("https://exampractice.sk0814629.workers.dev/api/health"), env);
+    assert.strictEqual(healthRes.status, 200);
+    assert.strictEqual((await healthRes.json()).status, "ok");
+
+    const blockedCors = await workerHandler.fetch(
+      new Request("https://exampractice.sk0814629.workers.dev/api/exams", { headers: { Origin: "https://evil.example" } }),
+      env
+    );
+    assert.strictEqual(blockedCors.status, 403);
+
+    const pubQRes = await workerHandler.fetch(new Request("https://exampractice.sk0814629.workers.dev/api/exams/rrb-ntpc/questions"), env);
+    assert.strictEqual(pubQRes.status, 200);
+    const pubQBody = await pubQRes.json();
+    assert.strictEqual(pubQBody.questions.length, 1);
+    assert.strictEqual(pubQBody.questions[0].correct_option_index, undefined, "public API hides answer key");
+
+    const createRes = await workerHandler.fetch(
+      new Request("https://exampractice.sk0814629.workers.dev/api/attempts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ examSlug: "rrb-ntpc", questionCount: 1, durationSeconds: 300 })
+      }),
+      env
+    );
+    assert.strictEqual(createRes.status, 201);
+    const created = await createRes.json();
+    assert.ok(created.attemptId && created.accessToken);
+
+    const unauthSave = await workerHandler.fetch(
+      new Request(`https://exampractice.sk0814629.workers.dev/api/attempts/${created.attemptId}/answers`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ answers: [] })
+      }),
+      env
+    );
+    assert.strictEqual(unauthSave.status, 401);
+
+    const saveRes = await workerHandler.fetch(
+      new Request(`https://exampractice.sk0814629.workers.dev/api/attempts/${created.attemptId}/answers`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${created.accessToken}` },
+        body: JSON.stringify({ answers: [{ questionId: "q1", selectedOptionIndex: 1, markedForReview: false }] })
+      }),
+      env
+    );
+    assert.strictEqual(saveRes.status, 200);
+    assert.strictEqual((await saveRes.json()).saved, 1);
+
+    const submitRes = await workerHandler.fetch(
+      new Request(`https://exampractice.sk0814629.workers.dev/api/attempts/${created.attemptId}/submit`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${created.accessToken}` }
+      }),
+      env
+    );
+    assert.strictEqual(submitRes.status, 200);
+    const submitted = await submitRes.json();
+    assert.strictEqual(submitted.result.score, 1);
+    assert.strictEqual(submitted.result.correct_count, 1);
+    assert.strictEqual(submitted.result.accuracy, 100);
+    assert.strictEqual(submitted.result.review[0].explanationEn, "20% of 50 = 10.");
+
+    const replaySubmit = await workerHandler.fetch(
+      new Request(`https://exampractice.sk0814629.workers.dev/api/attempts/${created.attemptId}/submit`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${created.accessToken}` }
+      }),
+      env
+    );
+    assert.strictEqual(replaySubmit.status, 200);
+    assert.strictEqual((await replaySubmit.json()).alreadySubmitted, true);
+
+    passed++;
+    console.log("PASS: 16. Worker REST API & DB lifecycle (health, public questions, attempts, auth, scoring, idempotency, CORS) pass");
+  } catch (err) {
+    console.error("FAIL: 16. Worker REST API & DB lifecycle");
+    console.error(err);
+    process.exitCode = 1;
+  }
+})();
+
 console.log(`\nAll ${passed} platform tests passed.`);
