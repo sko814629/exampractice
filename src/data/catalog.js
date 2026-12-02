@@ -145,5 +145,6 @@ export const DEFAULT_TOPICS = [
   { slug: "geography", subjectSlug: "general-awareness", nameEn: "Geography", nameHi: "भूगोल" },
   { slug: "indian-polity", subjectSlug: "general-awareness", nameEn: "Indian Polity", nameHi: "भारतीय राजव्यवस्था" },
   { slug: "general-science", subjectSlug: "general-science", nameEn: "General Science", nameHi: "सामान्य विज्ञान" },
+  { slug: "english-grammar", subjectSlug: "english", nameEn: "English Grammar & Vocab", nameHi: "अंग्रेजी व्याकरण और शब्दावली" },
   { slug: "computer-basics", subjectSlug: "computer-knowledge", nameEn: "Computer Basics", nameHi: "कंप्यूटर ज्ञान" }
 ];

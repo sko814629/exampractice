@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Lock, Mail, ShieldCheck, User } from "lucide-react";
 import { SeoHead } from "../components/SeoHead";
@@ -11,6 +11,11 @@ export function AuthPage() {
   const navigate = useNavigate();
 
   const [mode, setMode] = useState(location.pathname === "/register" ? "register" : "login");
+
+  useEffect(() => {
+    setMode(location.pathname === "/register" ? "register" : "login");
+    setError("");
+  }, [location.pathname]);
   const [displayName, setDisplayName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -130,14 +135,28 @@ export function AuthPage() {
           {mode === "login" ? (
             <>
               New here?{" "}
-              <button type="button" onClick={() => setMode("register")} className="font-bold text-blue-700 hover:underline">
+              <button
+                type="button"
+                onClick={() => {
+                  setMode("register");
+                  navigate("/register");
+                }}
+                className="font-bold text-blue-700 hover:underline"
+              >
                 Create an account
               </button>
             </>
           ) : (
             <>
               Already registered?{" "}
-              <button type="button" onClick={() => setMode("login")} className="font-bold text-blue-700 hover:underline">
+              <button
+                type="button"
+                onClick={() => {
+                  setMode("login");
+                  navigate("/login");
+                }}
+                className="font-bold text-blue-700 hover:underline"
+              >
                 Sign in
               </button>
             </>

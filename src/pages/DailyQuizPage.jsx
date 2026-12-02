@@ -3,9 +3,10 @@ import { Link } from "react-router-dom";
 import { Calendar, Flame, Play, Sparkles, Target } from "lucide-react";
 import { SeoHead } from "../components/SeoHead";
 import { useApp } from "../store/AppContext";
+import { getLocalizedQuestion } from "../utils/bilingual";
 
 export function DailyQuizPage() {
-  const { publishedQuestions, dashboardStats, attempts } = useApp();
+  const { lang, publishedQuestions, dashboardStats, attempts } = useApp();
   const todayStr = new Date().toISOString().slice(0, 10);
 
   const dailyQuestions = useMemo(() => {
@@ -16,8 +17,8 @@ export function DailyQuizPage() {
     for (let i = 0; i < Math.min(10, publishedQuestions.length); i++) {
       picked.push(publishedQuestions[(dayNum + i * step) % publishedQuestions.length]);
     }
-    return Array.from(new Map(picked.map((q) => [q.id, q])).values());
-  }, [publishedQuestions]);
+    return Array.from(new Map(picked.map((q) => [q.id, q])).values()).map((q) => getLocalizedQuestion(q, lang));
+  }, [publishedQuestions, lang]);
 
   const completedToday = attempts.some(
     (a) => a.mode === "daily" && String(a.submittedAt || "").slice(0, 10) === todayStr

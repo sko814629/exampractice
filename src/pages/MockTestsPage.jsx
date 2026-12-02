@@ -1,16 +1,22 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowRight, Clock, FileDown, Shuffle, Sparkles, Timer } from "lucide-react";
 import { SeoHead } from "../components/SeoHead";
 import { useApp } from "../store/AppContext";
+import { getLocalizedLabel } from "../utils/bilingual";
 import { buildQuestionSetPdfPayload } from "../utils/pdfExport";
 
 export function MockTestsPage() {
-  const { exams, subjects, topics, sets, publishedQuestions, drafts, exportAsPdf } = useApp();
+  const { lang, exams, subjects, topics, sets, publishedQuestions, drafts, exportAsPdf } = useApp();
   const [params] = useSearchParams();
   const navigate = useNavigate();
 
-  const [examSlug, setExamSlug] = useState(params.get("exam") || "rrb-ntpc-cbt-1");
+  const urlExam = params.get("exam") || "rrb-ntpc-cbt-1";
+  const [examSlug, setExamSlug] = useState(urlExam);
+
+  useEffect(() => {
+    setExamSlug(urlExam);
+  }, [urlExam]);
   const [subjectSlug, setSubjectSlug] = useState("all");
   const [topicSlug, setTopicSlug] = useState("all");
   const [difficulty, setDifficulty] = useState("all");
@@ -73,7 +79,11 @@ export function MockTestsPage() {
               <div>
                 <div className="flex items-center justify-between text-xs font-semibold">
                   <span className="rounded-full bg-blue-50 px-2.5 py-1 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300">
-                    {s.setType === "full_mock" ? "Full Mock" : `Practice Set ${s.legacySetNumber}`}
+                    {s.setType === "full_mock"
+                      ? "Full Mock"
+                      : s.legacySetNumber
+                      ? `Practice Set ${s.legacySetNumber}`
+                      : "Practice Set"}
                   </span>
                   <span className="inline-flex items-center gap-1 text-slate-500">
                     <Clock className="h-3.5 w-3.5" /> {s.durationMinutes} min
@@ -102,7 +112,8 @@ export function MockTestsPage() {
                         title: s.title,
                         subtitle: s.subtitle,
                         questions: qs,
-                        includeAnswers: true
+                        includeAnswers: true,
+                        lang
                       })
                     );
                   }}
@@ -124,7 +135,7 @@ export function MockTestsPage() {
           {exams.slice(0, 5).map((ex) => (
             <div key={ex.slug} className="saas-card p-4 flex flex-col justify-between">
               <div>
-                <h3 className="font-bold text-sm">{ex.nameEn}</h3>
+                <h3 className="font-bold text-sm">{getLocalizedLabel(ex, lang)}</h3>
                 <p className="mt-1 text-xs text-slate-500">
                   Target: {ex.totalQuestions} Qs &bull; {ex.durationMinutes} Min
                 </p>
@@ -153,14 +164,14 @@ export function MockTestsPage() {
           <div>
             <label className="block text-xs font-semibold mb-1">Exam</label>
             <select value={examSlug} onChange={(e) => setExamSlug(e.target.value)} className="input-field">
-              {exams.map((ex) => <option key={ex.slug} value={ex.slug}>{ex.nameEn}</option>)}
+              {exams.map((ex) => <option key={ex.slug} value={ex.slug}>{getLocalizedLabel(ex, lang)}</option>)}
             </select>
           </div>
           <div>
             <label className="block text-xs font-semibold mb-1">Subject</label>
-            <select value={subjectSlug} onChange={(e) => setSubjectSlug(e.target.value)} className="input-field">
+            <select value={subjectSlug} onChange={(e) => { setSubjectSlug(e.target.value); setTopicSlug("all"); }} className="input-field">
               <option value="all">All Subjects (Mixed)</option>
-              {subjects.map((s) => <option key={s.slug} value={s.slug}>{s.nameEn}</option>)}
+              {subjects.map((s) => <option key={s.slug} value={s.slug}>{getLocalizedLabel(s, lang)}</option>)}
             </select>
           </div>
           <div>
@@ -169,7 +180,7 @@ export function MockTestsPage() {
               <option value="all">All Topics</option>
               {topics
                 .filter((t) => subjectSlug === "all" || t.subjectSlug === subjectSlug)
-                .map((t) => <option key={t.slug} value={t.slug}>{t.nameEn}</option>)}
+                .map((t) => <option key={t.slug} value={t.slug}>{getLocalizedLabel(t, lang)}</option>)}
             </select>
           </div>
           <div>

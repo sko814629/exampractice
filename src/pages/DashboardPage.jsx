@@ -15,10 +15,11 @@ import { ArrowRight, Award, CheckCircle2, Flame, Target, TrendingUp, XCircle } f
 import { SeoHead } from "../components/SeoHead";
 import { EmptyState } from "../components/StatusViews";
 import { useApp } from "../store/AppContext";
+import { getLocalizedLabel } from "../utils/bilingual";
 
 export function DashboardPage() {
-  const { dashboardStats, attempts, topics, profile, drafts } = useApp();
-  const topicNameMap = new Map(topics.map((t) => [t.slug, t.nameEn]));
+  const { lang, dashboardStats, attempts, topics, profile, drafts } = useApp();
+  const topicNameMap = new Map(topics.map((t) => [t.slug, getLocalizedLabel(t, lang)]));
 
   return (
     <div className="space-y-6">
@@ -95,8 +96,8 @@ export function DashboardPage() {
           <div className="grid gap-6 lg:grid-cols-12">
             <section className="saas-card min-w-0 p-4 sm:p-5 lg:col-span-6">
               <h2 className="text-base font-bold mb-4">Weekly Progress (Accuracy %)</h2>
-              <div className="h-64 w-full">
-                <ResponsiveContainer width="100%" height="100%">
+              <div className="h-64 w-full min-w-0">
+                <ResponsiveContainer width="100%" height={256} minWidth={0}>
                   <AreaChart data={dashboardStats.weeklyProgress}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
                     <XAxis dataKey="day" tick={{ fontSize: 12 }} />
@@ -110,8 +111,8 @@ export function DashboardPage() {
 
             <section className="saas-card min-w-0 p-4 sm:p-5 lg:col-span-6">
               <h2 className="text-base font-bold mb-4">Subject-Wise Performance (%)</h2>
-              <div className="h-64 w-full">
-                <ResponsiveContainer width="100%" height="100%">
+              <div className="h-64 w-full min-w-0">
+                <ResponsiveContainer width="100%" height={256} minWidth={0}>
                   <BarChart data={dashboardStats.subjectPerformance}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
                     <XAxis dataKey="subject" tick={{ fontSize: 12 }} />

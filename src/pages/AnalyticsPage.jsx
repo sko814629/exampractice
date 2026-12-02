@@ -5,10 +5,11 @@ import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 import { SeoHead } from "../components/SeoHead";
 import { EmptyState } from "../components/StatusViews";
 import { useApp } from "../store/AppContext";
+import { getLocalizedLabel } from "../utils/bilingual";
 
 export function AnalyticsPage() {
-  const { dashboardStats, attempts, topics } = useApp();
-  const topicNameMap = new Map(topics.map((t) => [t.slug, t.nameEn]));
+  const { lang, dashboardStats, attempts, topics } = useApp();
+  const topicNameMap = new Map(topics.map((t) => [t.slug, getLocalizedLabel(t, lang)]));
 
   const totalSkipped = attempts.reduce((acc, a) => acc + (a.skipped || 0), 0);
   const pieData = [
@@ -38,8 +39,8 @@ export function AnalyticsPage() {
         <div className="grid gap-6 lg:grid-cols-12">
           <section className="saas-card min-w-0 p-4 sm:p-5 lg:col-span-5">
             <h2 className="text-base font-bold mb-4">Overall Answer Distribution</h2>
-            <div className="h-64 w-full">
-              <ResponsiveContainer width="100%" height="100%">
+            <div className="h-64 w-full min-w-0">
+              <ResponsiveContainer width="100%" height={256} minWidth={0}>
                 <PieChart>
                   <Pie data={pieData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={85} label>
                     {pieData.map((entry) => (

@@ -3,9 +3,10 @@ import { Link } from "react-router-dom";
 import { ArrowRight, BookOpen } from "lucide-react";
 import { SeoHead } from "../components/SeoHead";
 import { useApp } from "../store/AppContext";
+import { getLocalizedLabel } from "../utils/bilingual";
 
 export function SubjectPracticePage() {
-  const { subjects, publishedQuestions, dashboardStats } = useApp();
+  const { lang, subjects, publishedQuestions, dashboardStats } = useApp();
   const [difficulty, setDifficulty] = useState("all");
 
   const statsMap = new Map(dashboardStats.subjectPerformance.map((s) => [s.subject.toLowerCase(), s]));
@@ -64,8 +65,7 @@ export function SubjectPracticePage() {
                     {matching.length} MCQs
                   </span>
                 </div>
-                <h2 className="mt-4 text-lg font-bold">{sub.nameEn}</h2>
-                {sub.nameHi && <p className="text-xs text-slate-500">{sub.nameHi}</p>}
+                <h2 className="mt-4 text-lg font-bold">{getLocalizedLabel(sub, lang)}</h2>
                 {stat && (
                   <p className="mt-2 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
                     Your Accuracy: {stat.accuracy}% ({stat.correct}/{stat.correct + stat.wrong})

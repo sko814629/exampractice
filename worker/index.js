@@ -42,6 +42,15 @@ function unauthorized() {
   return error;
 }
 
+function requireDb(env) {
+  if (!env || !env.DB) {
+    const error = new Error("Database connection is not configured on this deployment.");
+    error.status = 503;
+    throw error;
+  }
+  return env.DB;
+}
+
 async function readJson(request, maxBytes) {
   const contentLength = Number(request.headers.get("Content-Length") || 0);
   if (contentLength > (maxBytes || 65536)) throw badRequest("Request body is too large.");
@@ -486,6 +495,7 @@ async function handle(request, env) {
 
   if (!path.startsWith("/api/")) {
     if (env.ASSETS) return env.ASSETS.fetch(request);
+    return new Response("Not Found", { status: 404 });
   }
 
   if (method === "OPTIONS") {
@@ -507,6 +517,8 @@ async function handle(request, env) {
     await env.DB.prepare("SELECT 1 AS ok").first();
     return json({ status: "ok" }, 200, request, env);
   }
+
+  requireDb(env);
 
   if (path === "/api/exams" && method === "GET") {
     const result = await env.DB.prepare(`SELECT e.slug, e.name, e.description, e.status, e.sort_order,
@@ -543,19 +555,27 @@ export default {
       const cacheKey = new Request(cacheUrl.toString(), { method: "GET" });
 
       if (cacheable && typeof caches !== "undefined" && caches.default) {
-        const cached = await caches.default.match(cacheKey);
-        if (cached) return cached;
+        try {
+          const cached = await caches.default.match(cacheKey);
+          if (cached) return cached;
+        } catch {
+          // Ignore cache lookup failures
+        }
       }
 
       const response = await handle(request, env);
       if (cacheable && response.status === 200 && typeof caches !== "undefined" && caches.default) {
-        const headers = new Headers(response.headers);
-        headers.set("Cache-Control", "public, max-age=60, s-maxage=300, stale-while-revalidate=600");
-        const cacheResponse = new Response(response.body, { status: response.status, headers });
-        const put = caches.default.put(cacheKey, cacheResponse.clone());
-        if (ctx && typeof ctx.waitUntil === "function") ctx.waitUntil(put);
-        else await put;
-        return cacheResponse;
+        try {
+          const headers = new Headers(response.headers);
+          headers.set("Cache-Control", "public, max-age=60, s-maxage=300, stale-while-revalidate=600");
+          const cacheResponse = new Response(response.body, { status: response.status, headers });
+          const put = caches.default.put(cacheKey, cacheResponse.clone());
+          if (ctx && typeof ctx.waitUntil === "function") ctx.waitUntil(put);
+          else await put;
+          return cacheResponse;
+        } catch {
+          return response;
+        }
       }
       return response;
     } catch (error) {

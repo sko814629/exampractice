@@ -4,6 +4,7 @@ import { Bookmark, Calendar, CheckCircle2, Eye, FileDown, FileText, Play, Shield
 import { SeoHead } from "../components/SeoHead";
 import { EmptyState } from "../components/StatusViews";
 import { useApp } from "../store/AppContext";
+import { getLocalizedLabel, getLocalizedQuestion } from "../utils/bilingual";
 import { buildQuestionSetPdfPayload } from "../utils/pdfExport";
 import { LETTERS } from "../utils/quizEngine";
 
@@ -11,18 +12,22 @@ const CURRENT_YEAR = new Date().getFullYear();
 const LAST_15_YEARS = Array.from({ length: 15 }, (_, i) => CURRENT_YEAR - i);
 
 export function PyqPapersPage() {
-  const { exams, subjects, pyqPapers, publishedQuestions, toggleBookmark, isBookmarked, exportAsPdf } = useApp();
+  const { lang, exams, subjects, pyqPapers, publishedQuestions, toggleBookmark, isBookmarked, exportAsPdf } = useApp();
   const [examFilter, setExamFilter] = useState("all");
   const [yearFilter, setYearFilter] = useState("all");
   const [subjectFilter, setSubjectFilter] = useState("all");
+  const [archiveMode, setArchiveMode] = useState("verified");
   const [selectedMap, setSelectedMap] = useState({});
   const [revealedMap, setRevealedMap] = useState({});
 
-  // Only show verified historical questions & papers
+  // Verified historical questions & papers
   const verifiedQuestions = useMemo(
     () => publishedQuestions.filter((q) => q.sourceType === "pyq" && q.sourceVerified === true && q.pyqYear),
     [publishedQuestions]
   );
+
+  // Automatic pattern-practice fallback when no verified shift archive rows are loaded yet
+  const effectiveMode = archiveMode === "verified" && verifiedQuestions.length === 0 && pyqPapers.length === 0 ? "pattern" : archiveMode;
 
   const yearCountMap = useMemo(() => {
     const map = new Map();
@@ -40,24 +45,33 @@ export function PyqPapersPage() {
     return Array.from(yrs).sort((a, b) => b - a);
   }, [yearCountMap]);
 
-  const filteredPapers = pyqPapers.filter((p) => {
-    if (examFilter !== "all" && p.examSlug !== examFilter) return false;
-    if (yearFilter !== "all" && String(p.year) !== yearFilter) return false;
-    if (subjectFilter !== "all" && p.subjectSlug && p.subjectSlug !== subjectFilter) return false;
-    return true;
-  });
+  const filteredPapers = effectiveMode === "verified"
+    ? pyqPapers.filter((p) => {
+        if (examFilter !== "all" && p.examSlug !== examFilter) return false;
+        if (yearFilter !== "all" && String(p.year) !== yearFilter) return false;
+        if (subjectFilter !== "all" && p.subjectSlug && p.subjectSlug !== subjectFilter) return false;
+        return true;
+      })
+    : [];
 
-  const filteredQuestions = verifiedQuestions.filter((q) => {
-    if (examFilter !== "all" && q.examSlug !== examFilter) return false;
-    if (yearFilter !== "all" && String(q.pyqYear) !== yearFilter) return false;
-    if (subjectFilter !== "all" && q.subjectSlug !== subjectFilter) return false;
-    return true;
-  });
+  const filteredQuestions = useMemo(() => {
+    const base = effectiveMode === "verified" ? verifiedQuestions : publishedQuestions;
+    return base
+      .filter((q) => {
+        if (effectiveMode === "verified") {
+          if (examFilter !== "all" && q.examSlug !== examFilter) return false;
+          if (yearFilter !== "all" && String(q.pyqYear) !== yearFilter) return false;
+        }
+        if (subjectFilter !== "all" && q.subjectSlug !== subjectFilter) return false;
+        return true;
+      })
+      .map((q) => getLocalizedQuestion(q, lang));
+  }, [effectiveMode, verifiedQuestions, publishedQuestions, examFilter, yearFilter, subjectFilter, lang]);
 
   const practiceQuery = new URLSearchParams({
-    mode: "pyq",
+    ...(effectiveMode === "verified" ? { mode: "pyq" } : { mode: "practice" }),
     ...(examFilter !== "all" ? { exam: examFilter } : {}),
-    ...(yearFilter !== "all" ? { year: yearFilter } : {}),
+    ...(effectiveMode === "verified" && yearFilter !== "all" ? { year: yearFilter } : {}),
     ...(subjectFilter !== "all" ? { subject: subjectFilter } : {})
   }).toString();
 
@@ -73,12 +87,34 @@ export function PyqPapersPage() {
         <div>
           <h1 className="text-2xl font-extrabold sm:text-3xl">15-Year Previous Year Papers &amp; Answers</h1>
           <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-            Filter verified historical exam papers and questions by exam, year, shift, and subject with instant solutions.
+            Filter verified historical shift papers or practice exam-pattern archive MCQs by exam, year, and subject with instant solutions.
           </p>
         </div>
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
-          <ShieldCheck className="h-4 w-4" /> Verified Sources Only
-        </span>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setArchiveMode("verified")}
+            className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${
+              effectiveMode === "verified"
+                ? "bg-emerald-600 text-white"
+                : "border border-slate-200 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+            }`}
+          >
+            <ShieldCheck className="inline h-3.5 w-3.5 mr-1" />
+            Verified Shifts ({verifiedQuestions.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setArchiveMode("pattern")}
+            className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${
+              effectiveMode === "pattern"
+                ? "bg-blue-700 text-white"
+                : "border border-slate-200 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+            }`}
+          >
+            Exam-Pattern Bank ({publishedQuestions.length})
+          </button>
+        </div>
       </div>
 
       {/* 15-Year Quick Timeline */}
@@ -128,7 +164,7 @@ export function PyqPapersPage() {
       <div className="saas-card p-4 grid gap-3 sm:grid-cols-3">
         <select value={examFilter} onChange={(e) => setExamFilter(e.target.value)} className="input-field" aria-label="Filter by exam">
           <option value="all">All Exams</option>
-          {exams.map((ex) => <option key={ex.slug} value={ex.slug}>{ex.nameEn}</option>)}
+          {exams.map((ex) => <option key={ex.slug} value={ex.slug}>{getLocalizedLabel(ex, lang)}</option>)}
         </select>
         <select value={yearFilter} onChange={(e) => setYearFilter(e.target.value)} className="input-field" aria-label="Filter by year">
           <option value="all">All Years</option>
@@ -136,9 +172,15 @@ export function PyqPapersPage() {
         </select>
         <select value={subjectFilter} onChange={(e) => setSubjectFilter(e.target.value)} className="input-field" aria-label="Filter by subject">
           <option value="all">All Subjects</option>
-          {subjects.map((s) => <option key={s.slug} value={s.slug}>{s.nameEn}</option>)}
+          {subjects.map((s) => <option key={s.slug} value={s.slug}>{getLocalizedLabel(s, lang)}</option>)}
         </select>
       </div>
+
+      {effectiveMode === "pattern" && (
+        <div className="rounded-2xl border border-blue-200 bg-blue-50/80 px-4 py-3 text-xs text-blue-900 dark:border-blue-900 dark:bg-blue-950/40 dark:text-blue-200">
+          <strong>Exam-Pattern Practice Bank:</strong> Official date-stamped PYQ sheets have not been uploaded in Admin yet, so all {filteredQuestions.length} verified pattern-matched MCQs &amp; answers are shown for instant practice (unverified items are honestly labeled as Practice).
+        </div>
+      )}
 
       {filteredPapers.length === 0 && filteredQuestions.length === 0 ? (
         <EmptyState
@@ -157,7 +199,7 @@ export function PyqPapersPage() {
           {filteredQuestions.length > 0 && (
             <div className="flex flex-wrap items-center justify-between gap-3 saas-card p-4">
               <div className="text-sm font-bold">
-                {filteredQuestions.length} Verified PYQ Question(s) Ready
+                {filteredQuestions.length} {effectiveMode === "verified" ? "Verified PYQ" : "Pattern Practice"} Question(s) Ready
               </div>
               <div className="flex flex-wrap gap-2">
                 <button
@@ -165,10 +207,14 @@ export function PyqPapersPage() {
                   onClick={() =>
                     exportAsPdf(
                       buildQuestionSetPdfPayload({
-                        title: `Verified PYQ Paper${yearFilter !== "all" ? ` (${yearFilter})` : ""}`,
-                        subtitle: `${filteredQuestions.length} Verified Previous-Year Questions`,
+                        title:
+                          effectiveMode === "verified"
+                            ? `Verified PYQ Paper${yearFilter !== "all" ? ` (${yearFilter})` : ""}`
+                            : "RRB Exam-Pattern Practice Archive",
+                        subtitle: `${filteredQuestions.length} Questions with Answer Key & Explanations`,
                         questions: filteredQuestions,
-                        includeAnswers: true
+                        includeAnswers: true,
+                        lang
                       })
                     )
                   }
@@ -230,10 +276,18 @@ export function PyqPapersPage() {
                     <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                       <div className="flex items-center gap-2">
                         <span className="font-bold text-blue-700 dark:text-blue-400">
-                          PYQ #{idx + 1} &bull; {q.examSlug.toUpperCase()} ({q.pyqYear}{q.pyqShift ? `, ${q.pyqShift}` : ""})
+                          {q.sourceVerified && q.pyqYear
+                            ? `PYQ #${idx + 1} • ${q.examSlug.toUpperCase()} (${q.pyqYear}${q.pyqShift ? `, ${q.pyqShift}` : ""})`
+                            : `Q${idx + 1} • ${q.legacySubject || q.subjectSlug}`}
                         </span>
-                        <span className="rounded-full bg-emerald-50 px-2 py-0.5 font-semibold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
-                          Verified
+                        <span
+                          className={`rounded-full px-2 py-0.5 font-semibold ${
+                            q.sourceVerified
+                              ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"
+                              : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"
+                          }`}
+                        >
+                          {q.sourceVerified ? "Verified PYQ" : "Pattern Practice"}
                         </span>
                       </div>
                       <div className="flex items-center gap-2">

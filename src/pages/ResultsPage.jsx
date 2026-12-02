@@ -5,6 +5,7 @@ import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxi
 import { SeoHead } from "../components/SeoHead";
 import { EmptyState } from "../components/StatusViews";
 import { useApp } from "../store/AppContext";
+import { getLocalizedQuestion } from "../utils/bilingual";
 import { getFastLogicForQuestion } from "../utils/fastLogic";
 import { buildResultPdfPayload } from "../utils/pdfExport";
 import { LETTERS } from "../utils/quizEngine";
@@ -16,7 +17,7 @@ function fmtDuration(sec) {
 }
 
 export function ResultsPage() {
-  const { attempts, toggleBookmark, isBookmarked, exportAsPdf } = useApp();
+  const { lang, attempts, wrongQuestionIds, toggleBookmark, isBookmarked, exportAsPdf } = useApp();
   const [params, setParams] = useSearchParams();
   const [filter, setFilter] = useState("all");
 
@@ -85,13 +86,16 @@ export function ResultsPage() {
           )}
           <button
             type="button"
-            onClick={() => exportAsPdf(buildResultPdfPayload(currentResult))}
+            onClick={() => exportAsPdf(buildResultPdfPayload(currentResult, lang))}
             className="btn-secondary !bg-white !text-slate-900 hover:!bg-slate-100 w-full sm:w-auto"
           >
             <FileDown className="h-4 w-4" /> Download Result PDF
           </button>
-          {currentResult.wrong > 0 && (
-            <Link to="/test?mode=wrong&count=15&minutes=15" className="btn-secondary !bg-white/15 !text-white !border-white/30 w-full sm:w-auto">
+          {wrongQuestionIds.length > 0 && (
+            <Link
+              to={`/test?mode=wrong&count=${Math.min(100, wrongQuestionIds.length)}&minutes=${Math.max(5, wrongQuestionIds.length)}`}
+              className="btn-secondary !bg-white/15 !text-white !border-white/30 w-full sm:w-auto"
+            >
               Retry Incorrect Questions
             </Link>
           )}
@@ -121,8 +125,8 @@ export function ResultsPage() {
       <div className="grid gap-6 lg:grid-cols-12">
         <section className="saas-card min-w-0 p-4 sm:p-5 lg:col-span-6">
           <h2 className="text-base font-bold mb-4">Section-Wise Chart</h2>
-          <div className="h-64 w-full">
-            <ResponsiveContainer width="100%" height="100%">
+          <div className="h-64 w-full min-w-0">
+            <ResponsiveContainer width="100%" height={256} minWidth={0}>
               <BarChart data={sectionData}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
                 <XAxis dataKey="subject" tick={{ fontSize: 12 }} />
@@ -187,7 +191,9 @@ export function ResultsPage() {
 
         <div className="space-y-3">
           {filteredItems.map((item) => {
-            const q = item.question;
+            const q = getLocalizedQuestion(item.question, lang);
+            const order = item.optionOrder || [0, 1, 2, 3];
+            const localizedDisplayOpts = order.map((origIdx) => q.options[origIdx] ?? item.displayOptions[origIdx] ?? "");
             return (
               <article key={q.id} className="saas-card p-5 space-y-2.5">
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
@@ -243,14 +249,14 @@ export function ResultsPage() {
                       }
                     >
                       {item.userDisplayAnswer !== null && item.userDisplayAnswer !== undefined
-                        ? `${LETTERS[item.userDisplayAnswer]}) ${item.displayOptions[item.userDisplayAnswer]}`
+                        ? `${LETTERS[item.userDisplayAnswer]}) ${localizedDisplayOpts[item.userDisplayAnswer]}`
                         : "Not Answered"}
                     </span>
                   </div>
                   <div>
                     <strong>Correct Answer:</strong>{" "}
                     <span className="text-emerald-700 font-bold dark:text-emerald-400">
-                      {LETTERS[item.correctDisplayAnswer]}) {item.displayOptions[item.correctDisplayAnswer]}
+                      {LETTERS[item.correctDisplayAnswer]}) {localizedDisplayOpts[item.correctDisplayAnswer]}
                     </span>
                   </div>
                 </div>

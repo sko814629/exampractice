@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { Link, NavLink, useNavigate } from "react-router-dom";
+import React, { useEffect, useRef, useState } from "react";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import {
   Award,
   BarChart3,
@@ -74,6 +74,8 @@ export function AppShell({ children }) {
     announcements,
     drafts,
     toast,
+    dataError,
+    retryRemoteSync,
     printSheet
   } = useApp();
 
@@ -81,6 +83,33 @@ export function AppShell({ children }) {
   const [notifOpen, setNotifOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const navigate = useNavigate();
+  const location = useLocation();
+  const notifRef = useRef(null);
+
+  useEffect(() => {
+    setSidebarOpen(false);
+    setNotifOpen(false);
+  }, [location.pathname, location.search]);
+
+  useEffect(() => {
+    function onKeyDown(e) {
+      if (e.key === "Escape") {
+        setSidebarOpen(false);
+        setNotifOpen(false);
+      }
+    }
+    function onPointerDown(e) {
+      if (notifOpen && notifRef.current && !notifRef.current.contains(e.target)) {
+        setNotifOpen(false);
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+    document.addEventListener("mousedown", onPointerDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("mousedown", onPointerDown);
+    };
+  }, [notifOpen]);
 
   const activeDraftCount = Object.keys(drafts || {}).length;
   const notifCount = announcements.length + (activeDraftCount > 0 ? 1 : 0);
@@ -165,7 +194,7 @@ export function AppShell({ children }) {
             </button>
 
             {/* Notifications */}
-            <div className="relative">
+            <div className="relative" ref={notifRef}>
               <button
                 type="button"
                 onClick={() => setNotifOpen((v) => !v)}
@@ -331,7 +360,20 @@ export function AppShell({ children }) {
         </aside>
 
         {/* Main Content */}
-        <main className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8">{children}</main>
+        <main className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8">
+          {dataError && (
+            <div
+              role="status"
+              className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs text-amber-900 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200"
+            >
+              <span>Cloud sync notice: {dataError} — using offline question bank.</span>
+              <button type="button" onClick={retryRemoteSync} className="font-bold underline hover:no-underline">
+                Retry Sync
+              </button>
+            </div>
+          )}
+          {children}
+        </main>
       </div>
 
       {/* Footer */}

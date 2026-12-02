@@ -1,18 +1,24 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { ArrowRight, Layers, Search } from "lucide-react";
 import { SeoHead } from "../components/SeoHead";
 import { EmptyState } from "../components/StatusViews";
 import { useApp } from "../store/AppContext";
+import { getLocalizedLabel } from "../utils/bilingual";
 
 export function TopicPracticePage() {
-  const { topics, subjects, publishedQuestions, dashboardStats } = useApp();
+  const { lang, topics, subjects, publishedQuestions, dashboardStats } = useApp();
   const [params] = useSearchParams();
-  const [query, setQuery] = useState(params.get("q") || "");
+  const urlQuery = params.get("q") || "";
+  const [query, setQuery] = useState(urlQuery);
   const [subjectFilter, setSubjectFilter] = useState("all");
 
+  useEffect(() => {
+    setQuery(urlQuery);
+  }, [urlQuery]);
+
   const weakSet = new Set(dashboardStats.weakTopics.map((w) => w.topicSlug));
-  const subNameMap = new Map(subjects.map((s) => [s.slug, s.nameEn]));
+  const subNameMap = new Map(subjects.map((s) => [s.slug, getLocalizedLabel(s, lang)]));
 
   const filtered = topics.filter((t) => {
     const matchesSubject = subjectFilter === "all" || t.subjectSlug === subjectFilter;
@@ -99,8 +105,7 @@ export function TopicPracticePage() {
                       </span>
                     </div>
                   </div>
-                  <h2 className="mt-2.5 text-base font-bold">{t.nameEn}</h2>
-                  {t.nameHi && <p className="text-xs text-slate-500">{t.nameHi}</p>}
+                  <h2 className="mt-2.5 text-base font-bold">{getLocalizedLabel(t, lang)}</h2>
                 </div>
 
                 <Link

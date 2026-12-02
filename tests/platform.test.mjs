@@ -4,10 +4,14 @@ import path from "node:path";
 import {
   buildShuffledOptions,
   computeStudyStreak,
+  dedupeQuestions,
   parseCsvQuestions,
   validateQuestionCollection,
   verifyAndGradeAttempt
 } from "../src/utils/quizEngine.js";
+import { getLocalizedQuestion, stripLeadingQuestionNumber } from "../src/utils/bilingual.js";
+import { EXTRA_PRACTICE_QUESTIONS } from "../src/data/extraPracticeQuestions.js";
+import workerHandler from "../worker/index.js";
 import {
   getLocalSession,
   loginLocalAccount,
@@ -18,6 +22,7 @@ import {
 import { extractYouTubeId, getFastLogicForQuestion } from "../src/utils/fastLogic.js";
 import { buildQuestionSetPdfPayload, buildResultPdfPayload, buildShortcutsPdfPayload } from "../src/utils/pdfExport.js";
 import { EXAM_SHORTCUT_GROUPS } from "../src/data/studyShortcuts.js";
+import { DEFAULT_SUBJECTS } from "../src/data/catalog.js";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const seedJson = JSON.parse(fs.readFileSync(path.join(ROOT, "src", "data", "legacyQuestions.json"), "utf8"));
@@ -250,5 +255,55 @@ test("10. PDF payload builders preserve Hindi UTF-8 text for sets, results, and 
   assert.strictEqual(resPdf.kind, "result");
   assert.strictEqual(resPdf.items.length, 2);
 });
+
+test("11. Deduplication, numbering strip, bilingual switching, and extra subject coverage work", () => {
+  assert.strictEqual(stripLeadingQuestionNumber("1. What is 2+2?"), "What is 2+2?");
+  assert.strictEqual(stripLeadingQuestionNumber("Q12) Test stem"), "Test stem");
+  assert.strictEqual(stripLeadingQuestionNumber("प्रश्न 3: हिंदी प्रश्न"), "हिंदी प्रश्न");
+
+  const duped = dedupeQuestions([
+    seedJson.questions[0],
+    { ...seedJson.questions[0], id: "dup_id_copy" },
+    seedJson.questions[1]
+  ]);
+  assert.strictEqual(duped.length, 2);
+
+  const qEn = getLocalizedQuestion(seedJson.questions[0], "en");
+  const qHi = getLocalizedQuestion(seedJson.questions[0], "hi");
+  assert.ok(!/[\u0900-\u097F]/.test(qEn.question), "EN mode shows clean English question");
+  assert.ok(/[\u0900-\u097F]/.test(qHi.question), "HI mode shows clean Hindi question");
+  assert.strictEqual(qEn.answer, qHi.answer);
+
+  assert.ok(EXTRA_PRACTICE_QUESTIONS.some((q) => q.subjectSlug === "english"));
+  assert.ok(EXTRA_PRACTICE_QUESTIONS.some((q) => q.subjectSlug === "current-affairs"));
+
+  const allBank = dedupeQuestions([...seedJson.questions, ...EXTRA_PRACTICE_QUESTIONS]);
+  assert.strictEqual(allBank.length, 83);
+  for (const sub of DEFAULT_SUBJECTS) {
+    const count = allBank.filter((q) => q.subjectSlug === sub.slug || q.legacySubject?.toLowerCase() === sub.nameEn.toLowerCase()).length;
+    assert.ok(count > 0, `Subject ${sub.slug} should have questions`);
+  }
+  for (const q of allBank) {
+    for (const lng of ["en", "hi", "bi"]) {
+      const lq = getLocalizedQuestion(q, lng);
+      assert.ok(lq && lq.question.length > 5 && lq.options.length === 4 && lq.options.every(Boolean), `${q.id} (${lng}) valid`);
+    }
+  }
+});
+
+await (async () => {
+  try {
+    const res = await workerHandler.fetch(new Request("https://example.com/api/exams"), {});
+    assert.strictEqual(res.status, 503);
+    const body = await res.json();
+    assert.ok(typeof body.error === "string" && body.error.length > 0);
+    passed++;
+    console.log("PASS: 12. Worker API returns structured 503 instead of 500 when DB binding is missing");
+  } catch (err) {
+    console.error("FAIL: 12. Worker DB unavailable guard");
+    console.error(err);
+    process.exitCode = 1;
+  }
+})();
 
 console.log(`\nAll ${passed} platform tests passed.`);

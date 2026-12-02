@@ -1,3 +1,4 @@
+import { getLocalizedQuestion } from "./bilingual.js";
 import { LETTERS } from "./quizEngine.js";
 
 /**
@@ -8,7 +9,7 @@ import { LETTERS } from "./quizEngine.js";
  * 4. Fast Shortcuts & Formula Cheat-Sheet PDF
  */
 
-export function buildResultPdfPayload(result) {
+export function buildResultPdfPayload(result, lang = "bi") {
   if (!result) return null;
   return {
     filename: `${result.title.replace(/[^a-zA-Z0-9_-]+/g, "_")}_Result`,
@@ -29,27 +30,32 @@ export function buildResultPdfPayload(result) {
       skipped: s.skipped,
       score: s.score.toFixed(2).replace(/\.00$/, "")
     })),
-    items: result.reviewItems.map((item) => ({
-      index: item.index,
-      subject: item.question.legacySubject,
-      question: item.question.question,
-      options: item.displayOptions,
-      userAnswer:
-        item.userDisplayAnswer !== null && item.userDisplayAnswer !== undefined
-          ? `${LETTERS[item.userDisplayAnswer]}) ${item.displayOptions[item.userDisplayAnswer]}`
-          : "Not Answered",
-      correctAnswer: `${LETTERS[item.correctDisplayAnswer]}) ${item.displayOptions[item.correctDisplayAnswer]}`,
-      status: item.status,
-      explanation: item.question.explanation
-    }))
+    items: result.reviewItems.map((item) => {
+      const lq = getLocalizedQuestion(item.question, lang);
+      const order = item.optionOrder || [0, 1, 2, 3];
+      const localizedDisplayOpts = order.map((origIdx) => lq.options[origIdx] ?? item.displayOptions[origIdx] ?? "");
+      return {
+        index: item.index,
+        subject: item.question.legacySubject,
+        question: lq.question,
+        options: localizedDisplayOpts,
+        userAnswer:
+          item.userDisplayAnswer !== null && item.userDisplayAnswer !== undefined
+            ? `${LETTERS[item.userDisplayAnswer]}) ${localizedDisplayOpts[item.userDisplayAnswer]}`
+            : "Not Answered",
+        correctAnswer: `${LETTERS[item.correctDisplayAnswer]}) ${localizedDisplayOpts[item.correctDisplayAnswer]}`,
+        status: item.status,
+        explanation: lq.explanation
+      };
+    })
   };
 }
 
-export function buildQuestionSetPdfPayload({ title, subtitle, questions, includeAnswers = true }) {
+export function buildQuestionSetPdfPayload({ title, subtitle, questions, includeAnswers = true, lang = "bi" }) {
   return {
     filename: `${title.replace(/[^a-zA-Z0-9_-]+/g, "_")}`,
     title,
-    subtitle: subtitle || `${questions.length} Practice Questions (Hindi + English)`,
+    subtitle: subtitle || `${questions.length} Practice Questions`,
     meta: [
       `Total Questions: ${questions.length}`,
       `Generated: ${new Date().toLocaleDateString()}`,
@@ -57,14 +63,17 @@ export function buildQuestionSetPdfPayload({ title, subtitle, questions, include
     ],
     kind: "questions",
     includeAnswers,
-    items: questions.map((q, idx) => ({
-      index: idx + 1,
-      subject: q.legacySubject || q.subjectSlug,
-      question: q.question,
-      options: q.options,
-      correctAnswer: `${LETTERS[q.answer]}) ${q.options[q.answer]}`,
-      explanation: q.explanation
-    }))
+    items: questions.map((q, idx) => {
+      const lq = getLocalizedQuestion(q, lang);
+      return {
+        index: idx + 1,
+        subject: q.legacySubject || q.subjectSlug,
+        question: lq.question,
+        options: lq.options,
+        correctAnswer: `${LETTERS[q.answer]}) ${lq.options[q.answer]}`,
+        explanation: lq.explanation
+      };
+    })
   };
 }
 

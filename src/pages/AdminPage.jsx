@@ -103,7 +103,8 @@ export function AdminPage() {
   }, [questions, search]);
 
   const totalPages = Math.max(1, Math.ceil(filteredQuestions.length / PAGE_SIZE));
-  const pagedQuestions = filteredQuestions.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const safePage = Math.max(1, Math.min(page, totalPages));
+  const pagedQuestions = filteredQuestions.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
 
   // Enforce admin role when Supabase is connected, and block signed-in student accounts locally
   if ((isSupabaseConfigured && !isAdmin) || (!isSupabaseConfigured && user && !isAdmin)) {
@@ -344,11 +345,11 @@ export function AdminPage() {
           </div>
 
           <div className="flex items-center justify-between text-xs">
-            <button type="button" disabled={page <= 1} onClick={() => setPage((p) => p - 1)} className="btn-secondary !py-1.5 !px-3">
+            <button type="button" disabled={safePage <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))} className="btn-secondary !py-1.5 !px-3">
               Previous
             </button>
-            <span>Page {page} of {totalPages}</span>
-            <button type="button" disabled={page >= totalPages} onClick={() => setPage((p) => p + 1)} className="btn-secondary !py-1.5 !px-3">
+            <span>Page {safePage} of {totalPages}</span>
+            <button type="button" disabled={safePage >= totalPages} onClick={() => setPage((p) => Math.min(totalPages, p + 1))} className="btn-secondary !py-1.5 !px-3">
               Next
             </button>
           </div>
@@ -480,9 +481,13 @@ export function AdminPage() {
             onSubmit={(e) => {
               e.preventDefault();
               if (!newSet.title) return;
+              const nextSetNumber = Math.max(0, ...sets.map((s) => Number(s.legacySetNumber) || 0)) + 1;
+              const published = questions.filter((q) => q.isPublished !== false);
+              const matchingExam = published.filter((q) => q.examSlug === newSet.examSlug);
+              const chosen = (matchingExam.length >= 10 ? matchingExam : published).slice(0, 15);
               upsertSet({
                 slug: newSet.slug || newSet.title.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
-                legacySetNumber: sets.length + 1,
+                legacySetNumber: nextSetNumber,
                 examSlug: newSet.examSlug,
                 setType: "full_mock",
                 title: newSet.title,
@@ -491,7 +496,7 @@ export function AdminPage() {
                 durationMinutes: Number(newSet.durationMinutes),
                 positiveMarks: Number(newSet.positiveMarks),
                 negativeMarks: Number(newSet.negativeMarks),
-                questionIds: questions.slice(0, 15).map((q) => q.id)
+                questionIds: chosen.map((q) => q.id)
               });
               setNewSet({ slug: "", title: "", examSlug: "rrb-ntpc-cbt-1", durationMinutes: 30, positiveMarks: 1, negativeMarks: 0.3333 });
             }}

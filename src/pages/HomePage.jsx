@@ -16,10 +16,12 @@ import {
 } from "lucide-react";
 import { SeoHead } from "../components/SeoHead";
 import { useApp } from "../store/AppContext";
+import { getLocalizedLabel, getLocalizedQuestion } from "../utils/bilingual";
 import { LETTERS } from "../utils/quizEngine";
 
 export function HomePage() {
   const {
+    lang,
     exams,
     sets,
     publishedQuestions,
@@ -33,8 +35,8 @@ export function HomePage() {
   const qotd = useMemo(() => {
     if (!publishedQuestions.length) return null;
     const dayIdx = Math.floor(Date.now() / 86400000) % publishedQuestions.length;
-    return publishedQuestions[dayIdx];
-  }, [publishedQuestions]);
+    return getLocalizedQuestion(publishedQuestions[dayIdx], lang);
+  }, [publishedQuestions, lang]);
 
   const [qotdSelection, setQotdSelection] = useState(null);
   const [qotdSubmitted, setQotdSubmitted] = useState(false);
@@ -319,7 +321,7 @@ export function HomePage() {
                   {ex.category}
                 </span>
               </div>
-              <h3 className="mt-3 text-sm font-bold text-slate-900 dark:text-white">{ex.nameEn}</h3>
+              <h3 className="mt-3 text-sm font-bold text-slate-900 dark:text-white">{getLocalizedLabel(ex, lang)}</h3>
               <p className="mt-1 text-xs text-slate-500">
                 {ex.totalQuestions} Qs &bull; {ex.durationMinutes} Mins
               </p>

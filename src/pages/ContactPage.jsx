@@ -41,9 +41,14 @@ export function ContactPage() {
         </div>
 
         {sent ? (
-          <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-sm text-emerald-900 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-200">
-            <CheckCircle2 className="inline h-5 w-5 mr-1.5 text-emerald-600" />
-            Thank you for your feedback! We review all student suggestions to keep our question bank accurate.
+          <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5 space-y-3 text-sm text-emerald-900 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-200">
+            <div>
+              <CheckCircle2 className="inline h-5 w-5 mr-1.5 text-emerald-600" />
+              Thank you for your feedback! We review all student suggestions to keep our question bank accurate.
+            </div>
+            <button type="button" onClick={() => setSent(false)} className="btn-secondary !py-1.5 !px-3 !text-xs">
+              Send Another Message
+            </button>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">

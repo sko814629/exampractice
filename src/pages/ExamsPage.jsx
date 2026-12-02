@@ -3,9 +3,10 @@ import { Link } from "react-router-dom";
 import { ArrowRight, CheckCircle2, Clock, GraduationCap, Layers } from "lucide-react";
 import { SeoHead } from "../components/SeoHead";
 import { useApp } from "../store/AppContext";
+import { getLocalizedLabel } from "../utils/bilingual";
 
 export function ExamsPage() {
-  const { exams } = useApp();
+  const { lang, exams } = useApp();
   const [categoryFilter, setCategoryFilter] = useState("All");
 
   const categories = ["All", ...Array.from(new Set(exams.map((e) => e.category)))];
@@ -56,8 +57,7 @@ export function ExamsPage() {
                   <Clock className="h-3.5 w-3.5" /> {ex.durationMinutes} min
                 </span>
               </div>
-              <h2 className="mt-3 text-lg font-bold">{ex.nameEn}</h2>
-              {ex.nameHi && <p className="text-xs font-medium text-slate-500">{ex.nameHi}</p>}
+              <h2 className="mt-3 text-lg font-bold">{getLocalizedLabel(ex, lang)}</h2>
               <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">{ex.description}</p>
               <div className="mt-3 flex flex-wrap gap-3 text-xs text-slate-500">
                 <span>Questions: <strong>{ex.totalQuestions}</strong></span>

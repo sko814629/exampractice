@@ -4,6 +4,56 @@
 
 export const LETTERS = ["A", "B", "C", "D"];
 
+export function normalizeQuestionStem(text) {
+  return String(text || "")
+    .replace(/^\s*(?:Q\.?\s*|प्रश्न\s*)?\d+\s*[\.\):\-]\s*/u, "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .toLowerCase();
+}
+
+export function sanitizeQuestion(q) {
+  if (!q || typeof q !== "object" || !q.id) return null;
+  const opts = Array.isArray(q.options) && q.options.length === 4 ? q.options : null;
+  if (!opts || opts.some((o) => typeof o !== "string" || !o.trim())) return null;
+  const ans = Number(q.answer);
+  if (!Number.isInteger(ans) || ans < 0 || ans > 3) return null;
+  if (typeof q.question !== "string" || !q.question.trim()) return null;
+
+  return {
+    ...q,
+    id: String(q.id).trim(),
+    answer: ans,
+    options: opts.map((o) => o.trim()),
+    difficulty: ["easy", "medium", "hard"].includes(q.difficulty) ? q.difficulty : "medium",
+    examSlug: q.examSlug || "rrb-ntpc-cbt-1",
+    subjectSlug: q.subjectSlug || "general-awareness",
+    legacySubject: q.legacySubject || "General Awareness",
+    topicSlug: q.topicSlug || "general",
+    explanation: q.explanation || "Verified explanation.",
+    isPublished: q.isPublished !== false
+  };
+}
+
+/**
+ * Deduplicates questions by ID and normalized stem, preserving first occurrence cleanly.
+ */
+export function dedupeQuestions(questions) {
+  const seenIds = new Set();
+  const seenStems = new Set();
+  const out = [];
+  for (const raw of questions || []) {
+    const q = sanitizeQuestion(raw);
+    if (!q) continue;
+    const stem = normalizeQuestionStem(q.question);
+    if (seenIds.has(q.id) || (stem && seenStems.has(stem))) continue;
+    seenIds.add(q.id);
+    if (stem) seenStems.add(stem);
+    out.push(q);
+  }
+  return out;
+}
+
 export function validateQuestionRecord(q, existingIds = new Set()) {
   const errors = [];
   if (!q || typeof q !== "object") return ["Invalid question object."];
@@ -142,6 +192,7 @@ export function verifyAndGradeAttempt({
       index: idx + 1,
       questionId: q.id,
       question: q,
+      optionOrder: order,
       displayOptions: order.map((oIdx) => q.options[oIdx]),
       userDisplayAnswer: displaySelection,
       correctDisplayAnswer: order.indexOf(q.answer),

@@ -1,6 +1,8 @@
-import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { EXTRA_PRACTICE_QUESTIONS } from "../data/extraPracticeQuestions";
 import legacyData from "../data/legacyQuestions.json";
 import { DEFAULT_EXAMS, DEFAULT_SUBJECTS, DEFAULT_TOPICS } from "../data/catalog";
+import { syncRemoteQuestionBank } from "../lib/dataService";
 import { isSupabaseConfigured, supabase } from "../lib/supabase";
 import {
   getLocalSession,
@@ -9,9 +11,69 @@ import {
   registerLocalAccount,
   updateLocalAccountProfile
 } from "../utils/localAuth";
-import { computeStudyStreak, verifyAndGradeAttempt } from "../utils/quizEngine";
+import {
+  computeStudyStreak,
+  dedupeQuestions,
+  normalizeQuestionStem,
+  verifyAndGradeAttempt
+} from "../utils/quizEngine";
 
 const AppContext = createContext(null);
+
+const BASELINE_QUESTIONS = dedupeQuestions([
+  ...legacyData.questions,
+  ...EXTRA_PRACTICE_QUESTIONS
+]);
+
+function mergeBySlug(storedList, defaults) {
+  const safeStored = Array.isArray(storedList) ? storedList.filter((item) => item && item.slug) : [];
+  if (!safeStored.length) return defaults;
+  const bySlug = new Map(safeStored.map((item) => [item.slug, item]));
+  defaults.forEach((def) => {
+    const existing = bySlug.get(def.slug);
+    bySlug.set(def.slug, existing ? { ...def, ...existing } : def);
+  });
+  return Array.from(bySlug.values());
+}
+
+function mergeSets(storedSets, defaultSets) {
+  const safeStored = Array.isArray(storedSets) ? storedSets.filter((s) => s && s.slug) : [];
+  if (!safeStored.length) {
+    return defaultSets.map((s) => ({ ...s, questionIds: Array.from(new Set(s.questionIds || [])) }));
+  }
+  const bySlug = new Map(safeStored.map((s) => [s.slug, s]));
+  defaultSets.forEach((def) => {
+    const existing = bySlug.get(def.slug);
+    const mergedIds = Array.from(new Set(existing?.questionIds?.length ? existing.questionIds : def.questionIds || []));
+    bySlug.set(def.slug, existing ? { ...def, ...existing, questionIds: mergedIds } : { ...def, questionIds: mergedIds });
+  });
+  return Array.from(bySlug.values());
+}
+
+function reconcileQuestions(storedQuestions) {
+  const safeStored = Array.isArray(storedQuestions) ? storedQuestions : [];
+  if (!safeStored.length) return BASELINE_QUESTIONS;
+  const baseById = new Map(BASELINE_QUESTIONS.map((q) => [q.id, q]));
+  const storedById = new Map(safeStored.filter((q) => q && q.id).map((q) => [q.id, q]));
+
+  const merged = BASELINE_QUESTIONS.map((baseQ) => {
+    const prev = storedById.get(baseQ.id);
+    if (!prev) return baseQ;
+    return {
+      ...prev,
+      ...baseQ,
+      isPublished: prev.isPublished === false ? false : baseQ.isPublished
+    };
+  });
+
+  safeStored.forEach((q) => {
+    if (q && q.id && !baseById.has(q.id)) {
+      merged.push(q);
+    }
+  });
+
+  return dedupeQuestions(merged);
+}
 
 const KEYS = {
   DARK: "railprep_dark_v1",
@@ -67,20 +129,18 @@ export function AppProvider({ children }) {
   const [darkMode, setDarkMode] = useState(() => Boolean(readStorage(KEYS.DARK, false)));
   const [lang, setLang] = useState(() => readStorage(KEYS.LANG, "bi"));
 
-  // Dynamic Catalog & Question Bank (Admin edits propagate immediately)
-  const [exams, setExams] = useState(() => readStorage(KEYS.EXAMS, DEFAULT_EXAMS));
-  const [subjects, setSubjects] = useState(() => readStorage(KEYS.SUBJECTS, DEFAULT_SUBJECTS));
-  const [topics, setTopics] = useState(() => readStorage(KEYS.TOPICS, DEFAULT_TOPICS));
-  const [sets, setSets] = useState(() => readStorage(KEYS.SETS, legacyData.sets));
-  const [questions, setQuestions] = useState(() => {
-    const stored = readStorage(KEYS.QUESTIONS, null);
-    if (Array.isArray(stored) && stored.length > 0) return stored;
-    return legacyData.questions;
-  });
+  // Dynamic Catalog & Question Bank (reconciles defaults + user/admin edits seamlessly)
+  const [exams, setExams] = useState(() => mergeBySlug(readStorage(KEYS.EXAMS, DEFAULT_EXAMS), DEFAULT_EXAMS));
+  const [subjects, setSubjects] = useState(() => mergeBySlug(readStorage(KEYS.SUBJECTS, DEFAULT_SUBJECTS), DEFAULT_SUBJECTS));
+  const [topics, setTopics] = useState(() => mergeBySlug(readStorage(KEYS.TOPICS, DEFAULT_TOPICS), DEFAULT_TOPICS));
+  const [sets, setSets] = useState(() => mergeSets(readStorage(KEYS.SETS, legacyData.sets), legacyData.sets));
+  const [questions, setQuestions] = useState(() => reconcileQuestions(readStorage(KEYS.QUESTIONS, null)));
   const [pyqPapers, setPyqPapers] = useState(() => readStorage(KEYS.PYQ_PAPERS, []));
   const [videos, setVideos] = useState(() => readStorage(KEYS.VIDEOS, []));
   const [announcements, setAnnouncements] = useState(() => readStorage(KEYS.ANNOUNCEMENTS, []));
   const [reports, setReports] = useState(() => readStorage(KEYS.REPORTS, []));
+  const [syncStatus, setSyncStatus] = useState("ready");
+  const [dataError, setDataError] = useState(null);
 
   const initialLocalUser = !isSupabaseConfigured ? getLocalSession() : null;
 
@@ -127,8 +187,40 @@ export function AppProvider({ children }) {
   }, [darkMode]);
 
   useEffect(() => {
-    writeStorage(KEYS.LANG, lang);
+    const validLang = ["bi", "hi", "en"].includes(lang) ? lang : "bi";
+    if (validLang !== lang) {
+      setLang("bi");
+      return;
+    }
+    document.documentElement.lang = validLang === "en" ? "en" : "hi";
+    writeStorage(KEYS.LANG, validLang);
   }, [lang]);
+
+  const retryRemoteSync = useCallback(async () => {
+    setSyncStatus("syncing");
+    setDataError(null);
+    const res = await syncRemoteQuestionBank();
+    if (res.ok && res.source === "supabase") {
+      if (Array.isArray(res.exams) && res.exams.length) setExams((prev) => mergeBySlug(prev, res.exams));
+      if (Array.isArray(res.subjects) && res.subjects.length) setSubjects((prev) => mergeBySlug(prev, res.subjects));
+      if (Array.isArray(res.topics) && res.topics.length) setTopics((prev) => mergeBySlug(prev, res.topics));
+      if (Array.isArray(res.questions) && res.questions.length) {
+        setQuestions((prev) => dedupeQuestions([...res.questions, ...prev]));
+      }
+      setSyncStatus("ready");
+      return;
+    }
+    if (!res.ok && res.error) {
+      setDataError(res.error);
+      setSyncStatus("fallback");
+    } else {
+      setSyncStatus("ready");
+    }
+  }, []);
+
+  useEffect(() => {
+    retryRemoteSync();
+  }, [retryRemoteSync]);
 
   useEffect(() => { writeStorage(KEYS.EXAMS, exams); }, [exams]);
   useEffect(() => { writeStorage(KEYS.SUBJECTS, subjects); }, [subjects]);
@@ -147,7 +239,7 @@ export function AppProvider({ children }) {
     if (!activeUid) writeStorage(KEYS.GUEST_PROFILE, profile);
   }, [profile, activeUid]);
 
-  // Hydrate Supabase Auth & Role if configured
+  // Hydrate Supabase Auth & Role safely if configured
   useEffect(() => {
     if (!isSupabaseConfigured || !supabase) {
       setAuthLoading(false);
@@ -157,30 +249,43 @@ export function AppProvider({ children }) {
     let active = true;
     async function syncSession(session) {
       if (!active) return;
-      const currentUser = session?.user ?? null;
-      setUser(currentUser);
+      try {
+        const currentUser = session?.user ?? null;
+        setUser(currentUser);
 
-      if (currentUser) {
-        const [{ data: roleData }, { data: profData }] = await Promise.all([
-          supabase.from("admin_roles").select("role").eq("user_id", currentUser.id).maybeSingle(),
-          supabase.from("profiles").select("*").eq("id", currentUser.id).maybeSingle()
-        ]);
-        if (!active) return;
-        setIsAdmin(Boolean(roleData && ["admin", "editor"].includes(roleData.role)));
-        if (profData) {
-          setProfile({
-            displayName: profData.display_name || currentUser.email,
-            targetExamSlug: profData.target_exam_slug || "rrb-ntpc-cbt-1",
-            preferredLanguage: profData.preferred_language || "bi"
-          });
+        if (currentUser) {
+          const [{ data: roleData, error: roleErr }, { data: profData, error: profErr }] = await Promise.all([
+            supabase.from("admin_roles").select("role").eq("user_id", currentUser.id).maybeSingle(),
+            supabase.from("profiles").select("*").eq("id", currentUser.id).maybeSingle()
+          ]);
+          if (!active) return;
+          setIsAdmin(!roleErr && Boolean(roleData && ["admin", "editor"].includes(roleData.role)));
+          if (!profErr && profData) {
+            setProfile({
+              displayName: profData.display_name || currentUser.email,
+              targetExamSlug: profData.target_exam_slug || "rrb-ntpc-cbt-1",
+              preferredLanguage: profData.preferred_language || "bi"
+            });
+          }
+        } else {
+          setIsAdmin(false);
         }
-      } else {
-        setIsAdmin(false);
+      } catch (err) {
+        if (active) {
+          setIsAdmin(false);
+          setDataError(err?.message || "Unable to verify cloud session; using local mode.");
+        }
+      } finally {
+        if (active) setAuthLoading(false);
       }
-      setAuthLoading(false);
     }
 
-    supabase.auth.getSession().then(({ data }) => syncSession(data.session));
+    supabase.auth
+      .getSession()
+      .then(({ data }) => syncSession(data?.session ?? null))
+      .catch(() => {
+        if (active) setAuthLoading(false);
+      });
     const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => syncSession(session));
     return () => {
       active = false;
@@ -515,10 +620,14 @@ export function AppProvider({ children }) {
       return res;
     }
 
-    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) return { ok: false, error: error.message };
-    notify("Signed in successfully!", "success");
-    return { ok: true, user: data.user };
+    try {
+      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) return { ok: false, error: error.message };
+      notify("Signed in successfully!", "success");
+      return { ok: true, user: data.user };
+    } catch (err) {
+      return { ok: false, error: err?.message || "Unable to connect to authentication server." };
+    }
   }
 
   async function signUp(email, password, displayName) {
@@ -537,24 +646,32 @@ export function AppProvider({ children }) {
       return res;
     }
 
-    const { data, error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: { data: { display_name: displayName } }
-    });
-    if (error) return { ok: false, error: error.message };
-    if (data.user) {
-      await supabase.from("profiles").upsert({ id: data.user.id, display_name: displayName || email });
+    try {
+      const { data, error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: { data: { display_name: displayName } }
+      });
+      if (error) return { ok: false, error: error.message };
+      if (data.user) {
+        await supabase.from("profiles").upsert({ id: data.user.id, display_name: displayName || email });
+      }
+      notify("Account created! Check your email if confirmation is enabled.", "success");
+      return { ok: true, user: data.user };
+    } catch (err) {
+      return { ok: false, error: err?.message || "Unable to complete sign up right now." };
     }
-    notify("Account created! Check your email if confirmation is enabled.", "success");
-    return { ok: true, user: data.user };
   }
 
   async function signOut() {
-    if (isSupabaseConfigured && supabase) {
-      await supabase.auth.signOut();
-    } else {
-      logoutLocalAccount();
+    try {
+      if (isSupabaseConfigured && supabase) {
+        await supabase.auth.signOut();
+      } else {
+        logoutLocalAccount();
+      }
+    } catch {
+      // Clear local session regardless of remote sign-out network errors
     }
     setUser(null);
     setIsAdmin(false);
@@ -572,12 +689,18 @@ export function AppProvider({ children }) {
   function updateProfile(patch) {
     setProfile((prev) => ({ ...prev, ...patch }));
     if (isSupabaseConfigured && supabase && user) {
-      supabase.from("profiles").upsert({
-        id: user.id,
-        display_name: patch.displayName ?? profile.displayName,
-        target_exam_slug: patch.targetExamSlug ?? profile.targetExamSlug,
-        preferred_language: patch.preferredLanguage ?? profile.preferredLanguage
-      });
+      supabase
+        .from("profiles")
+        .upsert({
+          id: user.id,
+          display_name: patch.displayName ?? profile.displayName,
+          target_exam_slug: patch.targetExamSlug ?? profile.targetExamSlug,
+          preferred_language: patch.preferredLanguage ?? profile.preferredLanguage
+        })
+        .then(({ error }) => {
+          if (error) notify("Saved locally (cloud sync pending).", "info");
+        })
+        .catch(() => {});
     } else if (user?.isLocal) {
       updateLocalAccountProfile(user.id, patch);
     }
@@ -601,6 +724,12 @@ export function AppProvider({ children }) {
   function upsertQuestion(q) {
     if (!canUseAdmin()) return false;
     const item = { ...q, id: q.id?.trim() || `q_${Date.now()}` };
+    const newStem = normalizeQuestionStem(item.question);
+    const dupText = questions.find((x) => x.id !== item.id && normalizeQuestionStem(x.question) === newStem);
+    if (dupText) {
+      notify(`Duplicate question prevented (matches existing ID: ${dupText.id}).`, "error");
+      return false;
+    }
     setQuestions((prev) => {
       const idx = prev.findIndex((x) => x.id === item.id);
       if (idx >= 0) {
@@ -762,6 +891,9 @@ export function AppProvider({ children }) {
     dashboardStats,
     toast,
     notify,
+    syncStatus,
+    dataError,
+    retryRemoteSync,
     printSheet,
     exportAsPdf,
     saveDraft,

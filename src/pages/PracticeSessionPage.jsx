@@ -17,11 +17,23 @@ import {
 import { SeoHead } from "../components/SeoHead";
 import { EmptyState } from "../components/StatusViews";
 import { useApp } from "../store/AppContext";
+import { getLocalizedLabel, getLocalizedQuestion } from "../utils/bilingual";
 import { getFastLogicForQuestion } from "../utils/fastLogic";
 import { LETTERS } from "../utils/quizEngine";
 
+function readPracticeState(key) {
+  try {
+    const raw = sessionStorage.getItem(key);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
 export function PracticeSessionPage() {
   const {
+    lang,
+    exams,
     publishedQuestions,
     subjects,
     topics,
@@ -46,15 +58,43 @@ export function PracticeSessionPage() {
   const [difficultyFilter, setDifficultyFilter] = useState(diffParam);
   const [keyword, setKeyword] = useState(keywordParam);
 
+  const sessionStorageKey = `railprep_practice_${modeParam}_${examParam}_${subjectParam}_${topicParam}_${yearParam}`;
+  const [index, setIndex] = useState(() => readPracticeState(sessionStorageKey)?.index || 0);
+  const [selectedMap, setSelectedMap] = useState(() => readPracticeState(sessionStorageKey)?.selectedMap || {});
+  const [submittedMap, setSubmittedMap] = useState(() => readPracticeState(sessionStorageKey)?.submittedMap || {});
+  const [skippedMap, setSkippedMap] = useState(() => readPracticeState(sessionStorageKey)?.skippedMap || {});
+  const [showAiHint, setShowAiHint] = useState(false);
+  const [reportModalOpen, setReportModalOpen] = useState(false);
+  const [reportReason, setReportReason] = useState("Wrong answer / typo");
+  const [reportDetails, setReportDetails] = useState("");
+  const [finished, setFinished] = useState(() => Boolean(readPracticeState(sessionStorageKey)?.finished));
+
   useEffect(() => {
     setDifficultyFilter(diffParam);
     setKeyword(keywordParam);
-    setIndex(0);
-    setFinished(false);
-  }, [examParam, subjectParam, topicParam, diffParam, keywordParam, yearParam, modeParam]);
+    const saved = readPracticeState(sessionStorageKey);
+    setIndex(saved?.index || 0);
+    setSelectedMap(saved?.selectedMap || {});
+    setSubmittedMap(saved?.submittedMap || {});
+    setSkippedMap(saved?.skippedMap || {});
+    setFinished(Boolean(saved?.finished));
+    setShowAiHint(false);
+  }, [sessionStorageKey, diffParam, keywordParam]);
 
-  const sessionQuestions = useMemo(() => {
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(
+        sessionStorageKey,
+        JSON.stringify({ index, selectedMap, submittedMap, skippedMap, finished })
+      );
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [sessionStorageKey, index, selectedMap, submittedMap, skippedMap, finished]);
+
+  const { sessionQuestions, usingCrossExamFallback } = useMemo(() => {
     let list = publishedQuestions;
+    let fallbackBanner = false;
     if (modeParam === "pyq") {
       list = list.filter((q) => q.sourceType === "pyq" && q.sourceVerified === true);
       if (yearParam) {
@@ -77,7 +117,13 @@ export function PracticeSessionPage() {
     }
 
     if (examParam) {
-      list = list.filter((q) => !q.examSlug || q.examSlug === examParam || examParam.startsWith("rrb"));
+      const exactExamList = list.filter((q) => q.examSlug === examParam);
+      if (exactExamList.length > 0) {
+        list = exactExamList;
+      } else if (!examParam.startsWith("rrb") && list.length > 0) {
+        // Core Maths, Reasoning, GK & English aptitude practice works across SSC/Banking/Police/UPSC
+        fallbackBanner = true;
+      }
     }
     if (subjectParam) {
       list = list.filter(
@@ -94,28 +140,23 @@ export function PracticeSessionPage() {
     }
     if (keyword.trim()) {
       const kw = keyword.trim().toLowerCase();
-      list = list.filter(
-        (q) =>
+      list = list.filter((q) => {
+        const localized = getLocalizedQuestion(q, "bi");
+        return (
           q.question.toLowerCase().includes(kw) ||
+          (localized?.question || "").toLowerCase().includes(kw) ||
           (q.explanation || "").toLowerCase().includes(kw) ||
+          (localized?.explanation || "").toLowerCase().includes(kw) ||
           (q.topicSlug || "").toLowerCase().includes(kw)
-      );
+        );
+      });
     }
-    return list;
+    return { sessionQuestions: list, usingCrossExamFallback: fallbackBanner };
   }, [publishedQuestions, modeParam, yearParam, wrongQuestionIds, bookmarks, examParam, subjectParam, topicParam, difficultyFilter, keyword]);
 
-  const [index, setIndex] = useState(0);
-  const [selectedMap, setSelectedMap] = useState({});
-  const [submittedMap, setSubmittedMap] = useState({});
-  const [skippedMap, setSkippedMap] = useState({});
-  const [showAiHint, setShowAiHint] = useState(false);
-  const [reportModalOpen, setReportModalOpen] = useState(false);
-  const [reportReason, setReportReason] = useState("Wrong answer / typo");
-  const [reportDetails, setReportDetails] = useState("");
-  const [finished, setFinished] = useState(false);
-
   const safeIdx = Math.min(index, Math.max(0, sessionQuestions.length - 1));
-  const currentQ = sessionQuestions[safeIdx];
+  const rawCurrentQ = sessionQuestions[safeIdx];
+  const currentQ = useMemo(() => getLocalizedQuestion(rawCurrentQ, lang), [rawCurrentQ, lang]);
 
   const stats = useMemo(() => {
     let attempted = 0;
@@ -190,8 +231,11 @@ export function PracticeSessionPage() {
     setFinished(false);
   }
 
-  const subjectLabel = subjects.find((s) => s.slug === currentQ?.subjectSlug)?.nameEn || currentQ?.legacySubject;
-  const topicLabel = topics.find((t) => t.slug === currentQ?.topicSlug)?.nameEn || currentQ?.topicSlug;
+  const subObj = subjects.find((s) => s.slug === currentQ?.subjectSlug);
+  const topObj = topics.find((t) => t.slug === currentQ?.topicSlug);
+  const subjectLabel = subObj ? getLocalizedLabel(subObj, lang) : currentQ?.legacySubject;
+  const topicLabel = topObj ? getLocalizedLabel(topObj, lang) : currentQ?.topicSlug;
+  const examObj = exams.find((e) => e.slug === examParam);
   const fastLogic = getFastLogicForQuestion(currentQ);
 
   return (
@@ -201,6 +245,12 @@ export function PracticeSessionPage() {
         description="Practice chapter-wise and subject-wise MCQs with instant answer verification, detailed explanations, bookmarking, and difficulty filters."
         canonicalPath="/practice/session"
       />
+
+      {usingCrossExamFallback && examObj && (
+        <div className="rounded-2xl border border-blue-200 bg-blue-50 px-4 py-2.5 text-xs text-blue-900 dark:border-blue-900 dark:bg-blue-950/40 dark:text-blue-200">
+          Showing core Quantitative, Reasoning, General Awareness &amp; English MCQs matching <strong>{getLocalizedLabel(examObj, lang)}</strong> syllabus.
+        </div>
+      )}
 
       {/* Filter Bar */}
       <div className="saas-card p-4 flex flex-wrap items-center justify-between gap-3">

@@ -13,6 +13,7 @@ import {
 import { SeoHead } from "../components/SeoHead";
 import { ErrorBanner } from "../components/StatusViews";
 import { useApp } from "../store/AppContext";
+import { getLocalizedLabel, getLocalizedQuestion } from "../utils/bilingual";
 import { LETTERS, buildShuffledOptions } from "../utils/quizEngine";
 
 function formatClock(sec) {
@@ -24,6 +25,8 @@ function formatClock(sec) {
 
 export function MockTestRunnerPage() {
   const {
+    lang,
+    subjects,
     sets,
     publishedQuestions,
     wrongQuestionIds,
@@ -52,10 +55,10 @@ export function MockTestRunnerPage() {
   const negParam = params.get("neg") !== "0";
 
   const draftKey = useMemo(() => {
-    if (setParam) return `set_${setParam}`;
+    if (setParam) return `set_${setParam.trim()}`;
     if (setSlugParam) return `slug_${setSlugParam}`;
-    return `${modeParam}_${examParam}_${subjectParam}_${topicParam}_${diffParam}_${yearParam}_${countParam}`;
-  }, [setParam, setSlugParam, modeParam, examParam, subjectParam, topicParam, diffParam, yearParam, countParam]);
+    return `${modeParam}_${examParam}_${subjectParam}_${topicParam}_${diffParam}_${yearParam}_${countParam}_${shuffleParam ? 1 : 0}_${negParam ? 1 : 0}`;
+  }, [setParam, setSlugParam, modeParam, examParam, subjectParam, topicParam, diffParam, yearParam, countParam, shuffleParam, negParam]);
 
   // Resolve target set or dynamic question pool
   const resolvedConfig = useMemo(() => {
@@ -69,14 +72,18 @@ export function MockTestRunnerPage() {
       if (!foundSet) {
         return { error: `Practice Set ${setParam} was not found.` };
       }
-      const qs = foundSet.questionIds.map((id) => qMap.get(id)).filter(Boolean);
+      const uniqueIds = Array.from(new Set(foundSet.questionIds || []));
+      const qs = uniqueIds.map((id) => qMap.get(id)).filter(Boolean);
+      if (!qs.length) {
+        return { error: `No published questions are available in Practice Set ${setParam}.` };
+      }
       return {
         title: foundSet.title,
         setNumber: foundSet.legacySetNumber,
         examSlug: foundSet.examSlug || "rrb-ntpc-cbt-1",
-        durationSec: foundSet.durationMinutes * 60,
-        positiveMarks: foundSet.positiveMarks ?? 1,
-        negativeMarks: foundSet.negativeMarks ?? 1 / 3,
+        durationSec: Math.max(60, (Number(foundSet.durationMinutes) || 15) * 60),
+        positiveMarks: Number(foundSet.positiveMarks ?? 1),
+        negativeMarks: Number(foundSet.negativeMarks ?? 1 / 3),
         questions: qs
       };
     }
@@ -84,14 +91,19 @@ export function MockTestRunnerPage() {
     if (setSlugParam) {
       const foundSet = sets.find((s) => s.slug === setSlugParam);
       if (!foundSet) return { error: `Practice set "${setSlugParam}" was not found.` };
+      const uniqueIds = Array.from(new Set(foundSet.questionIds || []));
+      const qs = uniqueIds.map((id) => qMap.get(id)).filter(Boolean);
+      if (!qs.length) {
+        return { error: `No published questions are available in "${foundSet.title}".` };
+      }
       return {
         title: foundSet.title,
         setNumber: foundSet.legacySetNumber ?? null,
         examSlug: foundSet.examSlug || "rrb-ntpc-cbt-1",
-        durationSec: foundSet.durationMinutes * 60,
-        positiveMarks: foundSet.positiveMarks ?? 1,
-        negativeMarks: foundSet.negativeMarks ?? 1 / 3,
-        questions: foundSet.questionIds.map((id) => qMap.get(id)).filter(Boolean)
+        durationSec: Math.max(60, (Number(foundSet.durationMinutes) || 15) * 60),
+        positiveMarks: Number(foundSet.positiveMarks ?? 1),
+        negativeMarks: Number(foundSet.negativeMarks ?? 1 / 3),
+        questions: qs
       };
     }
 
@@ -99,7 +111,8 @@ export function MockTestRunnerPage() {
     if (modeParam === "pyq") {
       pool = pool.filter((q) => q.sourceType === "pyq" && q.sourceVerified === true);
       if (examParam && examParam !== "all") {
-        pool = pool.filter((q) => !q.examSlug || q.examSlug === examParam);
+        const examMatched = pool.filter((q) => q.examSlug === examParam);
+        if (examMatched.length > 0) pool = examMatched;
       }
       if (yearParam !== "all") pool = pool.filter((q) => String(q.pyqYear) === yearParam);
       if (subjectParam !== "all") pool = pool.filter((q) => q.subjectSlug === subjectParam);
@@ -115,6 +128,12 @@ export function MockTestRunnerPage() {
       }
       pool = Array.from(new Map(picked.map((q) => [q.id, q])).values());
     } else {
+      if (examParam && examParam !== "all") {
+        const examSpecific = pool.filter((q) => q.examSlug === examParam);
+        if (examSpecific.length >= Math.min(5, countParam)) {
+          pool = examSpecific;
+        }
+      }
       if (subjectParam !== "all") pool = pool.filter((q) => q.subjectSlug === subjectParam);
       if (topicParam !== "all") pool = pool.filter((q) => q.topicSlug === topicParam);
       if (diffParam !== "all") pool = pool.filter((q) => q.difficulty === diffParam);
@@ -141,7 +160,7 @@ export function MockTestRunnerPage() {
           ? "Wrong Answer Retry Test"
           : modeParam === "pyq"
           ? `PYQ Timed Test${yearParam !== "all" ? ` (${yearParam})` : ""}`
-          : `${examParam.toUpperCase()} Custom Mock Test`,
+          : `${examParam.toUpperCase()} Mock Test`,
       setNumber: null,
       examSlug: examParam,
       durationSec: minParam * 60,
@@ -158,9 +177,20 @@ export function MockTestRunnerPage() {
   const [restoredNotice, setRestoredNotice] = useState(false);
   const submittedRef = useRef(false);
   const qStartRef = useRef(Date.now());
+  const sessionKeyRef = useRef("");
+  const finalizeSubmitRef = useRef(null);
+
+  const configSignature = resolvedConfig.error
+    ? `err:${resolvedConfig.error}`
+    : `${draftKey}:${resolvedConfig.questions.length}:${shuffleParam ? 1 : 0}`;
 
   useEffect(() => {
-    if (resolvedConfig.error) return;
+    if (resolvedConfig.error || !resolvedConfig.questions?.length) {
+      setSessionState(null);
+      return;
+    }
+    if (sessionKeyRef.current === configSignature && sessionState) return;
+    sessionKeyRef.current = configSignature;
     submittedRef.current = false;
 
     const existing = drafts[draftKey];
@@ -173,7 +203,8 @@ export function MockTestRunnerPage() {
       existing.questionIds.every((id) => qMap.has(id)) &&
       existing.expiresAt > Date.now()
     ) {
-      setSessionState(existing);
+      const clampedIdx = Math.max(0, Math.min(existing.currentIndex || 0, existing.questionIds.length - 1));
+      setSessionState({ ...existing, currentIndex: clampedIdx });
       setRemainingSec(Math.max(0, Math.ceil((existing.expiresAt - Date.now()) / 1000)));
       setRestoredNotice(true);
       qStartRef.current = Date.now();
@@ -205,7 +236,7 @@ export function MockTestRunnerPage() {
     setRestoredNotice(false);
     saveDraft(draftKey, fresh);
     qStartRef.current = now;
-  }, [draftKey, resolvedConfig.error]);
+  }, [configSignature]);
 
   // Persist draft whenever sessionState updates
   useEffect(() => {
@@ -214,19 +245,20 @@ export function MockTestRunnerPage() {
     }
   }, [sessionState, draftKey]);
 
-  // Wall-clock timer
+  // Wall-clock timer (depends only on expiresAt so answer clicks do not reset interval)
+  const expiresAtTs = sessionState?.expiresAt || 0;
   useEffect(() => {
-    if (!sessionState || submittedRef.current) return;
+    if (!expiresAtTs || submittedRef.current) return;
     const interval = setInterval(() => {
-      const left = Math.max(0, Math.ceil((sessionState.expiresAt - Date.now()) / 1000));
+      const left = Math.max(0, Math.ceil((expiresAtTs - Date.now()) / 1000));
       setRemainingSec(left);
       if (left <= 0 && !submittedRef.current) {
         clearInterval(interval);
-        handleFinalizeSubmit();
+        finalizeSubmitRef.current?.();
       }
     }, 500);
     return () => clearInterval(interval);
-  }, [sessionState]);
+  }, [expiresAtTs]);
 
   // Warn before accidentally closing tab with unsaved active test
   useEffect(() => {
@@ -280,8 +312,21 @@ export function MockTestRunnerPage() {
 
   const qMap = new Map(resolvedConfig.questions.map((q) => [q.id, q]));
   const orderedQuestions = sessionState.questionIds.map((id) => qMap.get(id)).filter(Boolean);
-  const currentQ = orderedQuestions[sessionState.currentIndex];
-  if (!currentQ) return null;
+  const safeIndex = Math.max(0, Math.min(sessionState.currentIndex || 0, Math.max(0, orderedQuestions.length - 1)));
+  const rawCurrentQ = orderedQuestions[safeIndex];
+  if (!rawCurrentQ) {
+    return (
+      <div className="space-y-4">
+        <ErrorBanner
+          message="Questions for this test session could not be loaded."
+          action={<Link to="/mock-tests" className="btn-primary !py-1.5 !text-xs">All Mock Tests</Link>}
+        />
+      </div>
+    );
+  }
+  const currentQ = getLocalizedQuestion(rawCurrentQ, lang);
+  const currentSubjectObj = subjects.find((s) => s.slug === currentQ.subjectSlug);
+  const subjectDisplay = currentSubjectObj ? getLocalizedLabel(currentSubjectObj, lang) : currentQ.legacySubject;
 
   const optionOrder = sessionState.optionOrders?.[currentQ.id] || [0, 1, 2, 3];
   const displayOptions = optionOrder.map((origIdx) => currentQ.options[origIdx]);
@@ -392,9 +437,10 @@ export function MockTestRunnerPage() {
     });
 
     if (res.ok) {
-      navigate(`/results?attempt=${encodeURIComponent(res.result.attemptId)}`);
+      navigate(`/results?attempt=${encodeURIComponent(res.result.attemptId)}`, { replace: true });
     }
   }
+  finalizeSubmitRef.current = handleFinalizeSubmit;
 
   // Summary counts for modal & legend
   const counts = orderedQuestions.reduce(
@@ -460,11 +506,11 @@ export function MockTestRunnerPage() {
         <section className="saas-card min-w-0 p-4 sm:p-6 lg:col-span-8 space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3 dark:border-slate-800">
             <span className="text-sm font-bold text-blue-700 dark:text-blue-400">
-              Question {sessionState.currentIndex + 1} of {orderedQuestions.length}
+              Question {safeIndex + 1} of {orderedQuestions.length}
             </span>
             <div className="flex items-center gap-2">
               <span className="rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
-                {currentQ.legacySubject}
+                {subjectDisplay}
               </span>
               <button
                 type="button"
@@ -517,8 +563,8 @@ export function MockTestRunnerPage() {
             <div className="grid grid-cols-2 sm:flex gap-2">
               <button
                 type="button"
-                disabled={sessionState.currentIndex === 0}
-                onClick={() => goToIndex(sessionState.currentIndex - 1)}
+                disabled={safeIndex === 0}
+                onClick={() => goToIndex(safeIndex - 1)}
                 className="btn-secondary !py-2 !px-3"
               >
                 <ArrowLeft className="h-4 w-4" /> Previous
@@ -533,10 +579,10 @@ export function MockTestRunnerPage() {
                 <Flag className="h-4 w-4" />
                 {sessionState.markedMap[currentQ.id] ? "Unmark" : "Review"}
               </button>
-              {sessionState.currentIndex < orderedQuestions.length - 1 ? (
+              {safeIndex < orderedQuestions.length - 1 ? (
                 <button
                   type="button"
-                  onClick={() => goToIndex(sessionState.currentIndex + 1)}
+                  onClick={() => goToIndex(safeIndex + 1)}
                   className="btn-primary !py-2 !px-3"
                 >
                   Next <ArrowRight className="h-4 w-4" />
@@ -574,7 +620,7 @@ export function MockTestRunnerPage() {
               const hasAns = sessionState.answerMap[q.id] !== undefined && sessionState.answerMap[q.id] !== null;
               const isMark = Boolean(sessionState.markedMap[q.id]);
               const isVis = Boolean(sessionState.visitedMap[q.id]);
-              const isCur = idx === sessionState.currentIndex;
+              const isCur = idx === safeIndex;
 
               let cls = "border-slate-300 bg-white text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200";
               if (isMark && hasAns) cls = "border-emerald-400 border-2 bg-purple-600 text-white";

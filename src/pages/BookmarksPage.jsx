@@ -4,11 +4,13 @@ import { Bookmark, CheckCircle2, FileDown, HelpCircle, Play, RotateCcw, Trash2, 
 import { SeoHead } from "../components/SeoHead";
 import { EmptyState } from "../components/StatusViews";
 import { useApp } from "../store/AppContext";
+import { getLocalizedQuestion } from "../utils/bilingual";
 import { buildQuestionSetPdfPayload } from "../utils/pdfExport";
 import { LETTERS } from "../utils/quizEngine";
 
 export function BookmarksPage() {
   const {
+    lang,
     questions,
     bookmarks,
     wrongQuestionIds,
@@ -65,7 +67,8 @@ export function BookmarksPage() {
                     title: tab === "wrong" ? "Wrong Answer Revision Notebook" : "Saved Questions Revision Sheet",
                     subtitle: `${displayedItems.length} Questions with Answer Key & Explanations`,
                     questions: displayedItems.map((d) => d.question),
-                    includeAnswers: true
+                    includeAnswers: true,
+                    lang
                   })
                 )
               }
@@ -138,7 +141,8 @@ export function BookmarksPage() {
         />
       ) : (
         <div className="space-y-4">
-          {displayedItems.map(({ question: q, tag, collectionName }) => {
+          {displayedItems.map(({ question: rawQ, tag, collectionName }) => {
+            const q = getLocalizedQuestion(rawQ, lang);
             const rev = revisions[q.id];
             const revealed = Boolean(revealedIds[q.id]);
             return (

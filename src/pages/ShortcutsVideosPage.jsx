@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { ArrowRight, ExternalLink, FileDown, PlayCircle, Sparkles, Video, Zap } from "lucide-react";
 import { SeoHead } from "../components/SeoHead";
@@ -8,12 +8,26 @@ import { buildShortcutsPdfPayload } from "../utils/pdfExport";
 
 export function ShortcutsVideosPage() {
   const { videos, exportAsPdf } = useApp();
-  const [params] = useSearchParams();
-  const initialSubject = params.get("subject") || "all";
-  const initialTab = params.get("view") === "videos" ? "videos" : "all";
+  const [params, setParams] = useSearchParams();
+  const urlSubject = params.get("subject") || "all";
+  const urlTab = params.get("view") === "videos" ? "videos" : params.get("view") === "shortcuts" ? "shortcuts" : "all";
 
-  const [viewMode, setViewMode] = useState(initialTab);
-  const [subjectFilter, setSubjectFilter] = useState(initialSubject);
+  const [viewMode, setViewMode] = useState(urlTab);
+  const [subjectFilter, setSubjectFilter] = useState(urlSubject);
+
+  useEffect(() => {
+    setViewMode(urlTab);
+    setSubjectFilter(urlSubject);
+  }, [urlTab, urlSubject]);
+
+  function updateFilters(nextView, nextSubject) {
+    setViewMode(nextView);
+    setSubjectFilter(nextSubject);
+    const next = new URLSearchParams();
+    if (nextSubject !== "all") next.set("subject", nextSubject);
+    if (nextView !== "all") next.set("view", nextView);
+    setParams(next, { replace: true });
+  }
 
   const visibleShortcutGroups =
     subjectFilter === "all"
@@ -55,7 +69,7 @@ export function ShortcutsVideosPage() {
             <button
               key={t.id}
               type="button"
-              onClick={() => setViewMode(t.id)}
+              onClick={() => updateFilters(t.id, subjectFilter)}
               className={`rounded-xl px-4 py-2 text-xs font-bold transition ${
                 viewMode === t.id
                   ? "bg-white text-blue-900 shadow-sm"
@@ -86,7 +100,7 @@ export function ShortcutsVideosPage() {
           <button
             key={sub.id}
             type="button"
-            onClick={() => setSubjectFilter(sub.id)}
+            onClick={() => updateFilters(viewMode, sub.id)}
             className={`rounded-full px-4 py-1.5 text-xs font-bold transition ${
               subjectFilter === sub.id
                 ? "bg-blue-700 text-white"
