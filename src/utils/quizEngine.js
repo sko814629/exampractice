@@ -4,6 +4,18 @@
 
 export const LETTERS = ["A", "B", "C", "D"];
 
+export function roundMarks(value) {
+  const rounded = Number(Number(value || 0).toFixed(2));
+  return Object.is(rounded, -0) || rounded === 0 ? 0 : rounded;
+}
+
+export function formatMarksLabel(value) {
+  const num = Number(value || 0);
+  if (Math.abs(num - 1 / 3) < 0.005) return "0.33 (1/3)";
+  if (Math.abs(num - 2 / 3) < 0.005) return "0.67 (2/3)";
+  return String(roundMarks(num)).replace(/\.00$/, "");
+}
+
 export function normalizeQuestionStem(text) {
   return String(text || "")
     .replace(/^\s*(?:Q\.?\s*|प्रश्न\s*)?\d+\s*[\.\):\-]\s*/u, "")
@@ -134,7 +146,21 @@ export function verifyAndGradeAttempt({
     return { ok: false, error: "No questions assigned to this attempt." };
   }
 
-  const assignedMap = new Map(assignedQuestions.map((q) => [q.id, q]));
+  const dedupedAssigned = [];
+  const seenAssigned = new Set();
+  for (const q of assignedQuestions) {
+    if (q && q.id && !seenAssigned.has(q.id)) {
+      seenAssigned.add(q.id);
+      dedupedAssigned.push(q);
+    }
+  }
+  if (!dedupedAssigned.length) {
+    return { ok: false, error: "No valid questions assigned to this attempt." };
+  }
+
+  const posMarks = Math.max(0, Number(positiveMarks ?? 1));
+  const negMarks = Math.max(0, Number(negativeMarks ?? 0));
+  const assignedMap = new Map(dedupedAssigned.map((q) => [q.id, q]));
   for (const qId of Object.keys(answerMap)) {
     if (!assignedMap.has(qId)) {
       return { ok: false, error: `Answer submitted for unassigned question (${qId}).` };
@@ -152,15 +178,15 @@ export function verifyAndGradeAttempt({
   const topicStats = {};
   const reviewItems = [];
 
-  assignedQuestions.forEach((q, idx) => {
-    const order = optionOrders?.[q.id] || [0, 1, 2, 3];
+  dedupedAssigned.forEach((q, idx) => {
+    const order = Array.isArray(optionOrders?.[q.id]) && optionOrders[q.id].length === 4 ? optionOrders[q.id] : [0, 1, 2, 3];
     const displaySelection = answerMap[q.id] ?? null;
     const originalSelection = displaySelection === null ? null : order[displaySelection];
     const subjectKey = q.legacySubject || q.subjectSlug || "General";
     const topicKey = q.topicSlug || "general";
 
     if (!sectionStats[subjectKey]) {
-      sectionStats[subjectKey] = { total: 0, correct: 0, wrong: 0, skipped: 0, score: 0 };
+      sectionStats[subjectKey] = { total: 0, attempted: 0, correct: 0, wrong: 0, skipped: 0, score: 0 };
     }
     if (!topicStats[topicKey]) {
       topicStats[topicKey] = { total: 0, correct: 0, wrong: 0, skipped: 0 };
@@ -176,14 +202,16 @@ export function verifyAndGradeAttempt({
       topicStats[topicKey].skipped += 1;
     } else if (originalSelection === q.answer) {
       correct += 1;
+      sectionStats[subjectKey].attempted += 1;
       sectionStats[subjectKey].correct += 1;
-      sectionStats[subjectKey].score += positiveMarks;
+      sectionStats[subjectKey].score += posMarks;
       topicStats[topicKey].correct += 1;
       status = "correct";
     } else {
       wrong += 1;
+      sectionStats[subjectKey].attempted += 1;
       sectionStats[subjectKey].wrong += 1;
-      sectionStats[subjectKey].score -= negativeMarks;
+      sectionStats[subjectKey].score -= negMarks;
       topicStats[topicKey].wrong += 1;
       status = "wrong";
     }
@@ -201,8 +229,12 @@ export function verifyAndGradeAttempt({
     });
   });
 
-  const rawScore = Number((correct * positiveMarks - wrong * negativeMarks).toFixed(2));
-  const maxScore = Number((assignedQuestions.length * positiveMarks).toFixed(2));
+  Object.values(sectionStats).forEach((sec) => {
+    sec.score = roundMarks(sec.score);
+  });
+
+  const rawScore = roundMarks(correct * posMarks - wrong * negMarks);
+  const maxScore = roundMarks(dedupedAssigned.length * posMarks);
   const attempted = correct + wrong;
   const accuracy = attempted > 0 ? Number(((correct / attempted) * 100).toFixed(1)) : 0;
   const clampedTime = Math.max(0, Math.min(durationSeconds || 36000, Math.round(Number(timeTakenSec) || 0)));
@@ -215,12 +247,14 @@ export function verifyAndGradeAttempt({
       mode,
       setNumber,
       examSlug,
-      totalQuestions: assignedQuestions.length,
+      totalQuestions: dedupedAssigned.length,
+      attempted,
+      unanswered: skipped,
       correct,
       wrong,
       skipped,
-      positiveMarks,
-      negativeMarks,
+      positiveMarks: posMarks,
+      negativeMarks: negMarks,
       score: rawScore,
       formattedScore: String(rawScore).replace(/\.00$/, ""),
       maxScore,

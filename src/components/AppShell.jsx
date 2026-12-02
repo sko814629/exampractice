@@ -428,7 +428,7 @@ export function AppShell({ children }) {
       {toast && (
         <div
           role="status"
-          className={`fixed bottom-5 right-5 z-50 rounded-xl px-4 py-3 text-sm font-semibold text-white shadow-lg ${
+          className={`pointer-events-none fixed bottom-5 right-5 z-50 rounded-xl px-4 py-3 text-sm font-semibold text-white shadow-lg ${
             toast.type === "error"
               ? "bg-red-600"
               : toast.type === "success"

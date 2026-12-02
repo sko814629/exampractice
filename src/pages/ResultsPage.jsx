@@ -8,7 +8,7 @@ import { useApp } from "../store/AppContext";
 import { getLocalizedQuestion } from "../utils/bilingual";
 import { getFastLogicForQuestion } from "../utils/fastLogic";
 import { buildResultPdfPayload } from "../utils/pdfExport";
-import { LETTERS } from "../utils/quizEngine";
+import { LETTERS, formatMarksLabel } from "../utils/quizEngine";
 
 function fmtDuration(sec) {
   const m = Math.floor(sec / 60);
@@ -66,8 +66,7 @@ export function ResultsPage() {
             <span className="text-xs font-bold uppercase tracking-wider text-blue-200">Verified Scorecard</span>
             <h1 className="mt-1 text-xl font-extrabold sm:text-3xl">{currentResult.title}</h1>
             <p className="mt-1 text-xs text-blue-100">
-              Positive (+{currentResult.positiveMarks} × {currentResult.correct}) &bull; Negative (-
-              {Number(currentResult.negativeMarks).toFixed(2)} × {currentResult.wrong})
+              Total: {currentResult.totalQuestions} &bull; Attempted: {currentResult.attempted ?? (currentResult.correct + currentResult.wrong)} &bull; Unanswered: {currentResult.unanswered ?? currentResult.skipped} &bull; Positive (+{currentResult.positiveMarks} × {currentResult.correct}) &bull; Negative (-{formatMarksLabel(currentResult.negativeMarks)} × {currentResult.wrong})
             </p>
           </div>
           <div className="text-left sm:text-right">
@@ -106,13 +105,14 @@ export function ResultsPage() {
       </section>
 
       {/* KPI Grid */}
-      <section className="grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-5">
+      <section className="grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-3 lg:grid-cols-6">
         {[
+          ["Total Questions", currentResult.totalQuestions, "text-slate-900 dark:text-white", ""],
+          ["Attempted", currentResult.attempted ?? (currentResult.correct + currentResult.wrong), "text-blue-700 dark:text-blue-400", ""],
           ["Correct", currentResult.correct, "text-emerald-600", ""],
           ["Wrong", currentResult.wrong, "text-red-600", ""],
-          ["Skipped", currentResult.skipped, "text-amber-600", ""],
-          ["Accuracy", `${currentResult.accuracy}%`, "text-blue-700 dark:text-blue-400", ""],
-          ["Time Taken", fmtDuration(currentResult.timeTakenSec), "text-slate-900 dark:text-white", "col-span-2 sm:col-span-1"]
+          ["Unanswered", currentResult.unanswered ?? currentResult.skipped, "text-amber-600", ""],
+          ["Accuracy / Time", `${currentResult.accuracy}% • ${fmtDuration(currentResult.timeTakenSec)}`, "text-purple-700 dark:text-purple-400 text-lg sm:text-xl", ""]
         ].map(([lbl, val, cls, extra]) => (
           <div key={lbl} className={`saas-card p-4 text-center ${extra}`}>
             <div className={`text-2xl font-extrabold ${cls}`}>{val}</div>
@@ -147,8 +147,10 @@ export function ResultsPage() {
               <tr className="border-b border-slate-200 text-left text-xs text-slate-500 dark:border-slate-800">
                 <th className="py-2 pr-3">Subject</th>
                 <th className="py-2 px-2">Total</th>
+                <th className="py-2 px-2">Attempted</th>
                 <th className="py-2 px-2">Correct</th>
                 <th className="py-2 px-2">Wrong</th>
+                <th className="py-2 px-2">Skipped</th>
                 <th className="py-2 pl-2">Score</th>
               </tr>
             </thead>
@@ -157,9 +159,11 @@ export function ResultsPage() {
                 <tr key={sub} className="border-b border-slate-100 dark:border-slate-800/60">
                   <td className="py-2.5 pr-3 font-semibold">{sub}</td>
                   <td className="py-2.5 px-2">{s.total}</td>
+                  <td className="py-2.5 px-2">{s.attempted ?? (s.correct + s.wrong)}</td>
                   <td className="py-2.5 px-2 text-emerald-600 font-semibold">{s.correct}</td>
                   <td className="py-2.5 px-2 text-red-600 font-semibold">{s.wrong}</td>
-                  <td className="py-2.5 pl-2 font-bold">{s.score.toFixed(2).replace(/\.00$/, "")}</td>
+                  <td className="py-2.5 px-2 text-amber-600 font-semibold">{s.skipped}</td>
+                  <td className="py-2.5 pl-2 font-bold">{Number(s.score).toFixed(2).replace(/\.00$/, "")}</td>
                 </tr>
               ))}
             </tbody>
@@ -172,18 +176,23 @@ export function ResultsPage() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-xl font-extrabold">Detailed Answer Key &amp; Explanations</h2>
           <div className="flex flex-wrap gap-2">
-            {["all", "wrong", "correct", "skipped"].map((f) => (
+            {[
+              { id: "all", label: `All (${currentResult.totalQuestions})` },
+              { id: "wrong", label: `Wrong (${currentResult.wrong})` },
+              { id: "correct", label: `Correct (${currentResult.correct})` },
+              { id: "skipped", label: `Unanswered (${currentResult.skipped})` }
+            ].map((f) => (
               <button
-                key={f}
+                key={f.id}
                 type="button"
-                onClick={() => setFilter(f)}
-                className={`rounded-full px-3.5 py-1.5 text-xs font-bold capitalize ${
-                  filter === f
+                onClick={() => setFilter(f.id)}
+                className={`rounded-full px-3.5 py-1.5 text-xs font-bold ${
+                  filter === f.id
                     ? "bg-blue-700 text-white"
                     : "border border-slate-200 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
                 }`}
               >
-                {f}
+                {f.label}
               </button>
             ))}
           </div>
@@ -193,7 +202,7 @@ export function ResultsPage() {
           {filteredItems.map((item) => {
             const q = getLocalizedQuestion(item.question, lang);
             const order = item.optionOrder || [0, 1, 2, 3];
-            const localizedDisplayOpts = order.map((origIdx) => q.options[origIdx] ?? item.displayOptions[origIdx] ?? "");
+            const localizedDisplayOpts = order.map((origIdx, displayIdx) => q.options[origIdx] ?? item.displayOptions[displayIdx] ?? "");
             return (
               <article key={q.id} className="saas-card p-5 space-y-2.5">
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs">

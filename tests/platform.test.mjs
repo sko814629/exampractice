@@ -306,4 +306,40 @@ await (async () => {
   }
 })();
 
+test("13. Negative marking precision, total/attempted/unanswered counts, and duplicate-ID safety", () => {
+  // 1 correct (+1) + 3 wrong (-1/3 each) + 1 skipped + duplicate question entry ignored
+  const qs = [
+    seedJson.questions[0],
+    seedJson.questions[0], // intentional duplicate ID
+    seedJson.questions[1],
+    seedJson.questions[2],
+    seedJson.questions[3],
+    seedJson.questions[4]
+  ];
+  const answerMap = {
+    [seedJson.questions[0].id]: seedJson.questions[0].answer,
+    [seedJson.questions[1].id]: (seedJson.questions[1].answer + 1) % 4,
+    [seedJson.questions[2].id]: (seedJson.questions[2].answer + 1) % 4,
+    [seedJson.questions[3].id]: (seedJson.questions[3].answer + 1) % 4
+  };
+  const graded = verifyAndGradeAttempt({
+    attemptId: "precision-1",
+    title: "Precision Check",
+    mode: "set",
+    assignedQuestions: qs,
+    answerMap,
+    positiveMarks: 1,
+    negativeMarks: 1 / 3
+  });
+  assert.strictEqual(graded.ok, true);
+  assert.strictEqual(graded.result.totalQuestions, 5);
+  assert.strictEqual(graded.result.attempted, 4);
+  assert.strictEqual(graded.result.unanswered, 1);
+  assert.strictEqual(graded.result.skipped, 1);
+  assert.strictEqual(graded.result.score, 0);
+  assert.strictEqual(graded.result.formattedScore, "0");
+  assert.strictEqual(graded.result.sectionStats.Maths.score, 0);
+  assert.strictEqual(Object.is(graded.result.score, -0), false);
+});
+
 console.log(`\nAll ${passed} platform tests passed.`);

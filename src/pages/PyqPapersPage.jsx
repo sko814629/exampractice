@@ -270,7 +270,7 @@ export function PyqPapersPage() {
             <div className="space-y-4">
               {filteredQuestions.map((q, idx) => {
                 const chosen = selectedMap[q.id];
-                const revealed = Boolean(revealedMap[q.id]) || chosen !== undefined;
+                const revealed = Boolean(revealedMap[q.id]);
                 return (
                   <article key={q.id} className="saas-card p-5 space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
@@ -303,7 +303,19 @@ export function PyqPapersPage() {
                         </button>
                         <button
                           type="button"
-                          onClick={() => setRevealedMap((p) => ({ ...p, [q.id]: !p[q.id] }))}
+                          onClick={() =>
+                            setRevealedMap((p) => {
+                              const next = !p[q.id];
+                              if (!next) {
+                                setSelectedMap((s) => {
+                                  const copy = { ...s };
+                                  delete copy[q.id];
+                                  return copy;
+                                });
+                              }
+                              return { ...p, [q.id]: next };
+                            })
+                          }
                           className="btn-secondary !py-1 !px-2.5 !text-xs"
                         >
                           <Eye className="h-3 w-3" /> {revealed ? "Hide Answer" : "Show Answer"}
@@ -322,8 +334,11 @@ export function PyqPapersPage() {
                           <button
                             key={optIdx}
                             type="button"
-                            onClick={() => setSelectedMap((p) => ({ ...p, [q.id]: optIdx }))}
-                            className={`flex items-center justify-between gap-2 rounded-xl border p-2.5 text-left text-xs sm:text-sm transition ${
+                            onClick={() => {
+                              setSelectedMap((p) => ({ ...p, [q.id]: optIdx }));
+                              setRevealedMap((p) => ({ ...p, [q.id]: true }));
+                            }}
+                            className={`flex cursor-pointer items-center justify-between gap-2 rounded-xl border p-2.5 text-left text-xs sm:text-sm transition ${
                               isRight
                                 ? "border-emerald-500 bg-emerald-50 text-emerald-950 font-semibold dark:bg-emerald-950/50 dark:text-emerald-100"
                                 : isWrong

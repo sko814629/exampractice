@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import {
   ArrowLeft,
@@ -68,6 +68,8 @@ export function PracticeSessionPage() {
   const [reportReason, setReportReason] = useState("Wrong answer / typo");
   const [reportDetails, setReportDetails] = useState("");
   const [finished, setFinished] = useState(() => Boolean(readPracticeState(sessionStorageKey)?.finished));
+  const [isFinishing, setIsFinishing] = useState(false);
+  const finishedLockRef = useRef(false);
 
   useEffect(() => {
     setDifficultyFilter(diffParam);
@@ -77,7 +79,10 @@ export function PracticeSessionPage() {
     setSelectedMap(saved?.selectedMap || {});
     setSubmittedMap(saved?.submittedMap || {});
     setSkippedMap(saved?.skippedMap || {});
-    setFinished(Boolean(saved?.finished));
+    const wasFinished = Boolean(saved?.finished);
+    setFinished(wasFinished);
+    setIsFinishing(false);
+    finishedLockRef.current = wasFinished;
     setShowAiHint(false);
   }, [sessionStorageKey, diffParam, keywordParam]);
 
@@ -204,6 +209,9 @@ export function PracticeSessionPage() {
   }
 
   function handleFinishPractice() {
+    if (finishedLockRef.current || isFinishing || finished) return;
+    finishedLockRef.current = true;
+    setIsFinishing(true);
     if (stats.attempted > 0) {
       submitAttempt({
         title: `Practice Session (${subjectParam || topicParam || modeParam})`,
@@ -223,6 +231,8 @@ export function PracticeSessionPage() {
   }
 
   function handleReset() {
+    finishedLockRef.current = false;
+    setIsFinishing(false);
     setIndex(0);
     setSelectedMap({});
     setSubmittedMap({});
@@ -276,15 +286,18 @@ export function PracticeSessionPage() {
           </select>
         </div>
 
-        <div className="flex items-center gap-3 text-xs font-semibold">
+        <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
+          <span className="rounded-lg bg-slate-100 px-2.5 py-1 text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+            Total: {sessionQuestions.length}
+          </span>
           <span className="rounded-lg bg-emerald-50 px-2.5 py-1 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
             Attempted: {stats.attempted}
           </span>
-          <span className="rounded-lg bg-slate-100 px-2.5 py-1 text-slate-700 dark:bg-slate-800 dark:text-slate-300">
-            Remaining: {stats.unanswered}
+          <span className="rounded-lg bg-amber-50 px-2.5 py-1 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300">
+            Unanswered: {stats.unanswered}
           </span>
           <span className="rounded-lg bg-blue-50 px-2.5 py-1 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300">
-            Accuracy: {stats.accuracy}%
+            Score: {stats.correct}/{sessionQuestions.length} ({stats.accuracy}%)
           </span>
         </div>
       </div>
@@ -309,20 +322,24 @@ export function PracticeSessionPage() {
       ) : finished ? (
         <div className="saas-card p-8 text-center space-y-5">
           <h1 className="text-2xl font-extrabold">Practice Session Complete!</h1>
-          <div className="mx-auto grid max-w-xl grid-cols-2 gap-4 sm:grid-cols-4">
+          <div className="mx-auto grid max-w-2xl grid-cols-2 gap-3 sm:grid-cols-5">
             <div className="rounded-2xl bg-slate-50 p-4 dark:bg-slate-800">
+              <div className="text-2xl font-extrabold text-slate-900 dark:text-white">{sessionQuestions.length}</div>
+              <div className="text-xs text-slate-500">Total Qs</div>
+            </div>
+            <div className="rounded-2xl bg-blue-50 p-4 dark:bg-blue-950/50">
               <div className="text-2xl font-extrabold text-blue-700 dark:text-blue-400">{stats.attempted}</div>
               <div className="text-xs text-slate-500">Attempted</div>
             </div>
+            <div className="rounded-2xl bg-amber-50 p-4 dark:bg-amber-950/50">
+              <div className="text-2xl font-extrabold text-amber-700 dark:text-amber-400">{stats.unanswered}</div>
+              <div className="text-xs text-slate-500">Unanswered</div>
+            </div>
             <div className="rounded-2xl bg-emerald-50 p-4 dark:bg-emerald-950/50">
-              <div className="text-2xl font-extrabold text-emerald-700 dark:text-emerald-400">{stats.correct}</div>
-              <div className="text-xs text-slate-500">Correct</div>
+              <div className="text-2xl font-extrabold text-emerald-700 dark:text-emerald-400">{stats.correct}/{sessionQuestions.length}</div>
+              <div className="text-xs text-slate-500">Final Score ({stats.wrong} wrong)</div>
             </div>
-            <div className="rounded-2xl bg-red-50 p-4 dark:bg-red-950/50">
-              <div className="text-2xl font-extrabold text-red-700 dark:text-red-400">{stats.wrong}</div>
-              <div className="text-xs text-slate-500">Incorrect</div>
-            </div>
-            <div className="rounded-2xl bg-purple-50 p-4 dark:bg-purple-950/50">
+            <div className="col-span-2 sm:col-span-1 rounded-2xl bg-purple-50 p-4 dark:bg-purple-950/50">
               <div className="text-2xl font-extrabold text-purple-700 dark:text-purple-400">{stats.accuracy}%</div>
               <div className="text-xs text-slate-500">Accuracy</div>
             </div>
@@ -432,7 +449,7 @@ export function PracticeSessionPage() {
                   type="button"
                   disabled={isSubmitted}
                   onClick={() => handleSelectOption(optIdx)}
-                  className={`flex w-full items-center justify-between gap-3 rounded-xl border-2 p-3.5 text-left text-sm transition ${style}`}
+                  className={`flex w-full cursor-pointer items-center justify-between gap-3 rounded-xl border-2 p-3.5 text-left text-sm transition ${style}`}
                 >
                   <span className="flex items-center gap-3">
                     <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-slate-300 bg-white text-xs font-bold text-slate-800 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100">
@@ -481,6 +498,9 @@ export function PracticeSessionPage() {
                     </button>
                   ) : null}
                 </div>
+              </div>
+              <div className="text-sm text-emerald-800 dark:text-emerald-300 font-semibold">
+                Correct Answer: {LETTERS[currentQ.answer]}) {currentQ.options[currentQ.answer]}
               </div>
               <p className="text-sm text-slate-700 dark:text-slate-300">
                 <strong>Explanation:</strong> {currentQ.explanation}
@@ -535,7 +555,7 @@ export function PracticeSessionPage() {
             </div>
 
             <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2">
-              {!submittedMap[currentQ.id] ? (
+              {!submittedMap[currentQ.id] && (
                 <button
                   type="button"
                   disabled={selectedMap[currentQ.id] === undefined}
@@ -544,18 +564,24 @@ export function PracticeSessionPage() {
                 >
                   Submit Answer
                 </button>
-              ) : safeIdx < sessionQuestions.length - 1 ? (
+              )}
+              {safeIdx < sessionQuestions.length - 1 && (
                 <button
                   type="button"
                   onClick={() => { setIndex(safeIdx + 1); setShowAiHint(false); }}
-                  className="btn-primary !py-2"
+                  className={submittedMap[currentQ.id] ? "btn-primary !py-2" : "btn-secondary !py-2"}
                 >
-                  Next Question <ArrowRight className="h-4 w-4" />
+                  Next <ArrowRight className="h-4 w-4" />
                 </button>
-              ) : null}
+              )}
 
-              <button type="button" onClick={handleFinishPractice} className="btn-accent !py-2">
-                Finish Session
+              <button
+                type="button"
+                disabled={isFinishing}
+                onClick={handleFinishPractice}
+                className="btn-accent !py-2"
+              >
+                {isFinishing ? "Saving..." : "Finish Session"}
               </button>
             </div>
           </div>

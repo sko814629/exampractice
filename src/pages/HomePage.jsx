@@ -267,7 +267,7 @@ export function HomePage() {
                   type="button"
                   disabled={qotdSubmitted}
                   onClick={() => setQotdSelection(idx)}
-                  className={`flex items-center gap-3 rounded-xl border p-3 text-left text-sm transition ${
+                  className={`flex cursor-pointer items-center gap-3 rounded-xl border p-3 text-left text-sm transition ${
                     isRight
                       ? "border-emerald-500 bg-emerald-50 text-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-200"
                       : isWrongSel
@@ -296,8 +296,13 @@ export function HomePage() {
               Check Answer
             </button>
             {qotdSubmitted && (
-              <div className="flex-1 rounded-xl bg-slate-100 p-3 text-xs text-slate-700 dark:bg-slate-800 dark:text-slate-300">
-                <strong>Explanation:</strong> {qotd.explanation}
+              <div className="flex-1 rounded-xl bg-slate-100 p-3 text-xs text-slate-700 space-y-1 dark:bg-slate-800 dark:text-slate-300">
+                <div className="font-bold text-emerald-700 dark:text-emerald-400">
+                  Correct Answer: {LETTERS[qotd.answer]}) {qotd.options[qotd.answer]}
+                </div>
+                <div>
+                  <strong>Explanation:</strong> {qotd.explanation}
+                </div>
               </div>
             )}
           </div>

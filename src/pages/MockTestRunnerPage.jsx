@@ -14,7 +14,7 @@ import { SeoHead } from "../components/SeoHead";
 import { ErrorBanner } from "../components/StatusViews";
 import { useApp } from "../store/AppContext";
 import { getLocalizedLabel, getLocalizedQuestion } from "../utils/bilingual";
-import { LETTERS, buildShuffledOptions } from "../utils/quizEngine";
+import { LETTERS, buildShuffledOptions, formatMarksLabel } from "../utils/quizEngine";
 
 function formatClock(sec) {
   const s = Math.max(0, sec);
@@ -26,6 +26,7 @@ function formatClock(sec) {
 export function MockTestRunnerPage() {
   const {
     lang,
+    exams,
     subjects,
     sets,
     publishedQuestions,
@@ -152,6 +153,10 @@ export function MockTestRunnerPage() {
       }
     }
 
+    const examObj = exams.find((e) => e.slug === examParam);
+    const examPos = Number(examObj?.positiveMarks ?? 1);
+    const examNeg = negParam ? Number(examObj?.negativeMarks ?? 1 / 3) : 0;
+
     return {
       title:
         modeParam === "daily"
@@ -160,21 +165,23 @@ export function MockTestRunnerPage() {
           ? "Wrong Answer Retry Test"
           : modeParam === "pyq"
           ? `PYQ Timed Test${yearParam !== "all" ? ` (${yearParam})` : ""}`
-          : `${examParam.toUpperCase()} Mock Test`,
+          : `${examObj ? examObj.nameEn : examParam.toUpperCase()} Mock Test`,
       setNumber: null,
       examSlug: examParam,
       durationSec: minParam * 60,
-      positiveMarks: 1,
-      negativeMarks: negParam ? 1 / 3 : 0,
+      positiveMarks: examPos,
+      negativeMarks: examNeg,
       questions: copy.slice(0, Math.min(countParam, copy.length))
     };
-  }, [sets, publishedQuestions, wrongQuestionIds, setParam, setSlugParam, modeParam, examParam, subjectParam, topicParam, diffParam, yearParam, countParam, minParam, negParam]);
+  }, [exams, sets, publishedQuestions, wrongQuestionIds, setParam, setSlugParam, modeParam, examParam, subjectParam, topicParam, diffParam, yearParam, countParam, minParam, negParam]);
 
   // Initialize or restore draft
   const [sessionState, setSessionState] = useState(null);
   const [remainingSec, setRemainingSec] = useState(0);
   const [modalOpen, setModalOpen] = useState(false);
   const [restoredNotice, setRestoredNotice] = useState(false);
+  const [expiredDraft, setExpiredDraft] = useState(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const submittedRef = useRef(false);
   const qStartRef = useRef(Date.now());
   const sessionKeyRef = useRef("");
@@ -192,6 +199,9 @@ export function MockTestRunnerPage() {
     if (sessionKeyRef.current === configSignature && sessionState) return;
     sessionKeyRef.current = configSignature;
     submittedRef.current = false;
+    setIsSubmitting(false);
+    setModalOpen(false);
+    setExpiredDraft(null);
 
     const existing = drafts[draftKey];
     const qMap = new Map(resolvedConfig.questions.map((q) => [q.id, q]));
@@ -200,15 +210,24 @@ export function MockTestRunnerPage() {
       existing &&
       Array.isArray(existing.questionIds) &&
       existing.questionIds.length > 0 &&
-      existing.questionIds.every((id) => qMap.has(id)) &&
-      existing.expiresAt > Date.now()
+      existing.questionIds.every((id) => qMap.has(id))
     ) {
-      const clampedIdx = Math.max(0, Math.min(existing.currentIndex || 0, existing.questionIds.length - 1));
-      setSessionState({ ...existing, currentIndex: clampedIdx });
-      setRemainingSec(Math.max(0, Math.ceil((existing.expiresAt - Date.now()) / 1000)));
-      setRestoredNotice(true);
-      qStartRef.current = Date.now();
-      return;
+      if (existing.expiresAt > Date.now()) {
+        const clampedIdx = Math.max(0, Math.min(existing.currentIndex || 0, existing.questionIds.length - 1));
+        setSessionState({ ...existing, currentIndex: clampedIdx });
+        setRemainingSec(Math.max(0, Math.ceil((existing.expiresAt - Date.now()) / 1000)));
+        setRestoredNotice(true);
+        qStartRef.current = Date.now();
+        return;
+      }
+      // If timer expired while tab was away and answers exist, let student submit or restart cleanly
+      if (Object.keys(existing.answerMap || {}).length > 0) {
+        setSessionState(existing);
+        setRemainingSec(0);
+        setExpiredDraft(existing);
+        setRestoredNotice(false);
+        return;
+      }
     }
 
     const questionIds = resolvedConfig.questions.map((q) => q.id);
@@ -245,20 +264,25 @@ export function MockTestRunnerPage() {
     }
   }, [sessionState, draftKey]);
 
-  // Wall-clock timer (depends only on expiresAt so answer clicks do not reset interval)
+  // Wall-clock timer (depends only on expiresAt + ticks immediately + handles tab visibility wakeup)
   const expiresAtTs = sessionState?.expiresAt || 0;
   useEffect(() => {
-    if (!expiresAtTs || submittedRef.current) return;
-    const interval = setInterval(() => {
+    if (!expiresAtTs || submittedRef.current || expiredDraft) return;
+    function syncTimer() {
       const left = Math.max(0, Math.ceil((expiresAtTs - Date.now()) / 1000));
       setRemainingSec(left);
       if (left <= 0 && !submittedRef.current) {
-        clearInterval(interval);
         finalizeSubmitRef.current?.();
       }
-    }, 500);
-    return () => clearInterval(interval);
-  }, [expiresAtTs]);
+    }
+    syncTimer();
+    const interval = setInterval(syncTimer, 500);
+    document.addEventListener("visibilitychange", syncTimer);
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener("visibilitychange", syncTimer);
+    };
+  }, [expiresAtTs, expiredDraft]);
 
   // Warn before accidentally closing tab with unsaved active test
   useEffect(() => {
@@ -272,10 +296,11 @@ export function MockTestRunnerPage() {
     return () => window.removeEventListener("beforeunload", onBeforeUnload);
   }, [sessionState]);
 
-  // Keyboard shortcuts (1-4 select, N next, P prev, M mark)
+  // Keyboard shortcuts (1-4 select, N next, P prev, M mark; ignore Ctrl/Meta shortcuts)
   useEffect(() => {
     function onKey(e) {
-      if (!sessionState || modalOpen) return;
+      if (!sessionState || modalOpen || submittedRef.current || isSubmitting || expiredDraft) return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
       if (["INPUT", "TEXTAREA", "SELECT"].includes(e.target?.tagName)) return;
       if (["1", "2", "3", "4"].includes(e.key)) {
         selectOption(Number(e.key) - 1);
@@ -289,7 +314,7 @@ export function MockTestRunnerPage() {
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [sessionState, modalOpen]);
+  }, [sessionState, modalOpen, isSubmitting, expiredDraft]);
 
   if (resolvedConfig.error) {
     return (
@@ -332,7 +357,9 @@ export function MockTestRunnerPage() {
   const displayOptions = optionOrder.map((origIdx) => currentQ.options[origIdx]);
 
   function recordTimeForCurrent(prevState) {
-    const curQId = prevState.questionIds[prevState.currentIndex];
+    const idx = Math.max(0, Math.min(prevState.currentIndex || 0, prevState.questionIds.length - 1));
+    const curQId = prevState.questionIds[idx];
+    if (!curQId) return prevState.timeSpentMap || {};
     const delta = Math.max(0, Math.round((Date.now() - qStartRef.current) / 1000));
     qStartRef.current = Date.now();
     return {
@@ -342,8 +369,9 @@ export function MockTestRunnerPage() {
   }
 
   function goToIndex(nextIdx) {
-    if (nextIdx < 0 || nextIdx >= orderedQuestions.length) return;
+    if (submittedRef.current) return;
     setSessionState((prev) => {
+      if (!prev || nextIdx < 0 || nextIdx >= prev.questionIds.length) return prev;
       const nextTimeMap = recordTimeForCurrent(prev);
       const nextQId = prev.questionIds[nextIdx];
       return {
@@ -356,29 +384,46 @@ export function MockTestRunnerPage() {
   }
 
   function selectOption(optDisplayIdx) {
-    setSessionState((prev) => ({
-      ...prev,
-      answerMap: { ...prev.answerMap, [currentQ.id]: optDisplayIdx }
-    }));
+    if (submittedRef.current) return;
+    setSessionState((prev) => {
+      if (!prev) return prev;
+      const curIdx = Math.max(0, Math.min(prev.currentIndex || 0, prev.questionIds.length - 1));
+      const activeQId = prev.questionIds[curIdx];
+      if (!activeQId) return prev;
+      return {
+        ...prev,
+        answerMap: { ...prev.answerMap, [activeQId]: optDisplayIdx }
+      };
+    });
   }
 
   function clearResponse() {
+    if (submittedRef.current) return;
     setSessionState((prev) => {
+      if (!prev) return prev;
+      const curIdx = Math.max(0, Math.min(prev.currentIndex || 0, prev.questionIds.length - 1));
+      const activeQId = prev.questionIds[curIdx];
+      if (!activeQId) return prev;
       const nextAns = { ...prev.answerMap };
-      delete nextAns[currentQ.id];
+      delete nextAns[activeQId];
       const nextMark = { ...prev.markedMap };
-      delete nextMark[currentQ.id];
+      delete nextMark[activeQId];
       return { ...prev, answerMap: nextAns, markedMap: nextMark };
     });
   }
 
   function toggleMark() {
+    if (submittedRef.current) return;
     setSessionState((prev) => {
-      const nowMarked = !prev.markedMap[currentQ.id];
-      const nextMark = { ...prev.markedMap, [currentQ.id]: nowMarked };
-      if (nowMarked && prev.currentIndex < orderedQuestions.length - 1) {
+      if (!prev) return prev;
+      const curIdx = Math.max(0, Math.min(prev.currentIndex || 0, prev.questionIds.length - 1));
+      const activeQId = prev.questionIds[curIdx];
+      if (!activeQId) return prev;
+      const nowMarked = !prev.markedMap[activeQId];
+      const nextMark = { ...prev.markedMap, [activeQId]: nowMarked };
+      if (nowMarked && curIdx < prev.questionIds.length - 1) {
         const nextTimeMap = recordTimeForCurrent(prev);
-        const nextIdx = prev.currentIndex + 1;
+        const nextIdx = curIdx + 1;
         return {
           ...prev,
           markedMap: nextMark,
@@ -391,14 +436,24 @@ export function MockTestRunnerPage() {
     });
   }
 
-  function handleRestartFresh() {
-    if (!window.confirm("Discard saved progress and start a fresh timer?")) return;
+  function handleRestartFresh(skipConfirm = false) {
+    if (!skipConfirm && !window.confirm("Discard saved progress and start a fresh timer?")) return;
     clearDraft(draftKey);
+    submittedRef.current = false;
+    setIsSubmitting(false);
+    setExpiredDraft(null);
     const now = Date.now();
     const questionIds = resolvedConfig.questions.map((q) => q.id);
+    const optionOrders = {};
+    resolvedConfig.questions.forEach((q) => {
+      optionOrders[q.id] = buildShuffledOptions(q.options, shuffleParam).optionOrder;
+    });
     const fresh = {
-      ...sessionState,
       attemptId: crypto.randomUUID ? crypto.randomUUID() : `att_${now}`,
+      title: resolvedConfig.title,
+      resumePath: `/test?${params.toString()}`,
+      questionIds,
+      optionOrders,
       answerMap: {},
       visitedMap: { [questionIds[0]]: true },
       markedMap: {},
@@ -414,8 +469,10 @@ export function MockTestRunnerPage() {
   }
 
   function handleFinalizeSubmit() {
-    if (submittedRef.current) return;
+    if (submittedRef.current || isSubmitting || !sessionState) return;
     submittedRef.current = true;
+    setIsSubmitting(true);
+    setModalOpen(false);
     const finalTimeMap = recordTimeForCurrent(sessionState);
     const elapsed = Math.round((Date.now() - sessionState.startedAt) / 1000);
 
@@ -438,6 +495,9 @@ export function MockTestRunnerPage() {
 
     if (res.ok) {
       navigate(`/results?attempt=${encodeURIComponent(res.result.attemptId)}`, { replace: true });
+    } else {
+      submittedRef.current = false;
+      setIsSubmitting(false);
     }
   }
   finalizeSubmitRef.current = handleFinalizeSubmit;
@@ -456,6 +516,7 @@ export function MockTestRunnerPage() {
     },
     { answered: 0, notAnswered: 0, marked: 0, notVisited: 0 }
   );
+  const unansweredCount = orderedQuestions.length - counts.answered;
 
   return (
     <div className="space-y-4">
@@ -466,10 +527,26 @@ export function MockTestRunnerPage() {
         noIndex
       />
 
-      {restoredNotice && (
+      {expiredDraft && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs text-amber-950 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-200">
+          <span>
+            Your previous test timer ended while away ({counts.answered} answered). Submit those answers now or start fresh.
+          </span>
+          <div className="flex gap-2">
+            <button type="button" onClick={handleFinalizeSubmit} disabled={isSubmitting} className="btn-primary !py-1.5 !px-3 !text-xs">
+              {isSubmitting ? "Submitting..." : "Submit Saved Answers"}
+            </button>
+            <button type="button" onClick={() => handleRestartFresh(true)} className="btn-secondary !py-1.5 !px-3 !text-xs">
+              <RotateCcw className="h-3.5 w-3.5" /> Start Fresh
+            </button>
+          </div>
+        </div>
+      )}
+
+      {restoredNotice && !expiredDraft && (
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs text-emerald-900 dark:border-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-200">
           <span>Saved progress restored — your answers, review marks, and remaining time were recovered.</span>
-          <button type="button" onClick={handleRestartFresh} className="btn-secondary !py-1 !px-2.5 !text-xs">
+          <button type="button" onClick={() => handleRestartFresh(false)} className="btn-secondary !py-1 !px-2.5 !text-xs">
             <RotateCcw className="h-3.5 w-3.5" /> Restart Fresh
           </button>
         </div>
@@ -480,7 +557,7 @@ export function MockTestRunnerPage() {
         <div className="min-w-0">
           <h1 className="text-sm font-extrabold sm:text-lg truncate">{resolvedConfig.title}</h1>
           <p className="text-[11px] sm:text-xs text-slate-500">
-            {orderedQuestions.length} Qs &bull; +{resolvedConfig.positiveMarks} / -{resolvedConfig.negativeMarks.toFixed(2)}
+            {orderedQuestions.length} Qs &bull; +{resolvedConfig.positiveMarks} / -{formatMarksLabel(resolvedConfig.negativeMarks)}
             <span className="hidden sm:inline"> &bull; Shortcuts: 1-4, N, P, M</span>
           </p>
         </div>
@@ -495,8 +572,13 @@ export function MockTestRunnerPage() {
             <Clock className="h-4 w-4" />
             <span>{formatClock(remainingSec)}</span>
           </div>
-          <button type="button" onClick={() => setModalOpen(true)} className="btn-primary !py-2 !px-3.5 !text-xs sm:!text-sm">
-            Submit Test
+          <button
+            type="button"
+            disabled={isSubmitting}
+            onClick={() => setModalOpen(true)}
+            className="btn-primary !py-2 !px-3.5 !text-xs sm:!text-sm"
+          >
+            {isSubmitting ? "Submitting..." : "Submit Test"}
           </button>
         </div>
       </section>
@@ -536,9 +618,10 @@ export function MockTestRunnerPage() {
                 <button
                   key={idx}
                   type="button"
+                  disabled={isSubmitting}
                   aria-pressed={selected}
                   onClick={() => selectOption(idx)}
-                  className={`flex w-full items-center gap-3 rounded-xl border-2 p-3.5 text-left text-sm transition ${
+                  className={`flex w-full cursor-pointer items-center gap-3 rounded-xl border-2 p-3.5 text-left text-sm transition ${
                     selected
                       ? "border-blue-600 bg-blue-50 font-semibold dark:bg-blue-950/60"
                       : "border-slate-200 bg-slate-50/70 hover:border-blue-400 dark:border-slate-700 dark:bg-slate-800/60"
@@ -577,7 +660,7 @@ export function MockTestRunnerPage() {
             <div className="grid grid-cols-2 sm:flex gap-2">
               <button type="button" onClick={toggleMark} className="btn-accent !py-2 !px-3">
                 <Flag className="h-4 w-4" />
-                {sessionState.markedMap[currentQ.id] ? "Unmark" : "Review"}
+                {sessionState.markedMap[currentQ.id] ? "Unmark Review" : "Mark & Next"}
               </button>
               {safeIndex < orderedQuestions.length - 1 ? (
                 <button
@@ -588,7 +671,7 @@ export function MockTestRunnerPage() {
                   Next <ArrowRight className="h-4 w-4" />
                 </button>
               ) : (
-                <button type="button" onClick={() => setModalOpen(true)} className="btn-primary !bg-emerald-600 hover:!bg-emerald-700 !py-2 !px-3">
+                <button type="button" disabled={isSubmitting} onClick={() => setModalOpen(true)} className="btn-primary !bg-emerald-600 hover:!bg-emerald-700 !py-2 !px-3">
                   <CheckCircle2 className="h-4 w-4" /> Submit
                 </button>
               )}
@@ -644,8 +727,8 @@ export function MockTestRunnerPage() {
             })}
           </div>
 
-          <button type="button" onClick={() => setModalOpen(true)} className="btn-primary w-full">
-            Final Submit Test
+          <button type="button" disabled={isSubmitting} onClick={() => setModalOpen(true)} className="btn-primary w-full">
+            {isSubmitting ? "Submitting..." : "Final Submit Test"}
           </button>
         </aside>
       </div>
@@ -656,7 +739,7 @@ export function MockTestRunnerPage() {
           className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4"
           role="dialog"
           aria-modal="true"
-          onClick={(e) => { if (e.target === e.currentTarget) setModalOpen(false); }}
+          onClick={(e) => { if (e.target === e.currentTarget && !isSubmitting) setModalOpen(false); }}
         >
           <div className="saas-card w-full max-w-md p-6 space-y-4">
             <h2 className="text-lg font-extrabold">Submit Test Confirmation</h2>
@@ -664,14 +747,16 @@ export function MockTestRunnerPage() {
               Kya aap test submit karna chahte hain? Verify your attempt summary below:
             </p>
             <ul className="space-y-1.5 text-sm rounded-xl bg-slate-50 p-4 dark:bg-slate-800">
-              <li className="flex justify-between"><span>Answered:</span> <strong>{counts.answered}</strong></li>
-              <li className="flex justify-between"><span>Not Answered (Visited):</span> <strong>{counts.notAnswered}</strong></li>
-              <li className="flex justify-between"><span>Not Visited:</span> <strong>{counts.notVisited}</strong></li>
-              <li className="flex justify-between"><span>Marked for Review:</span> <strong>{counts.marked}</strong></li>
+              <li className="flex justify-between"><span>Total Questions:</span> <strong>{orderedQuestions.length}</strong></li>
+              <li className="flex justify-between"><span>Attempted (Answered):</span> <strong className="text-emerald-600">{counts.answered}</strong></li>
+              <li className="flex justify-between"><span>Unanswered ({counts.notAnswered} skipped, {counts.notVisited} not visited):</span> <strong className="text-amber-600">{unansweredCount}</strong></li>
+              <li className="flex justify-between"><span>Marked for Review:</span> <strong className="text-purple-600">{counts.marked}</strong></li>
             </ul>
             <div className="flex justify-end gap-2">
-              <button type="button" onClick={() => setModalOpen(false)} className="btn-secondary">Back to Test</button>
-              <button type="button" onClick={handleFinalizeSubmit} className="btn-primary">Yes, Submit Now</button>
+              <button type="button" disabled={isSubmitting} onClick={() => setModalOpen(false)} className="btn-secondary">Back to Test</button>
+              <button type="button" disabled={isSubmitting} onClick={handleFinalizeSubmit} className="btn-primary">
+                {isSubmitting ? "Submitting..." : "Yes, Submit Now"}
+              </button>
             </div>
           </div>
         </div>
