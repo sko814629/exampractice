@@ -2,6 +2,13 @@ import React, { createContext, useContext, useEffect, useMemo, useState } from "
 import legacyData from "../data/legacyQuestions.json";
 import { DEFAULT_EXAMS, DEFAULT_SUBJECTS, DEFAULT_TOPICS } from "../data/catalog";
 import { isSupabaseConfigured, supabase } from "../lib/supabase";
+import {
+  getLocalSession,
+  loginLocalAccount,
+  logoutLocalAccount,
+  registerLocalAccount,
+  updateLocalAccountProfile
+} from "../utils/localAuth";
 import { computeStudyStreak, verifyAndGradeAttempt } from "../utils/quizEngine";
 
 const AppContext = createContext(null);
@@ -51,6 +58,10 @@ function makeUuid() {
   return "id_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 9);
 }
 
+function userScopedKey(baseKey, userId) {
+  return userId ? `${baseKey}_u_${userId}` : baseKey;
+}
+
 export function AppProvider({ children }) {
   const [darkMode, setDarkMode] = useState(() => Boolean(readStorage(KEYS.DARK, false)));
   const [lang, setLang] = useState(() => readStorage(KEYS.LANG, "bi"));
@@ -69,23 +80,42 @@ export function AppProvider({ children }) {
   const [announcements, setAnnouncements] = useState(() => readStorage(KEYS.ANNOUNCEMENTS, []));
   const [reports, setReports] = useState(() => readStorage(KEYS.REPORTS, []));
 
+  const initialLocalUser = !isSupabaseConfigured ? getLocalSession() : null;
+
   // User Auth & Profile
-  const [user, setUser] = useState(null);
+  const [user, setUser] = useState(initialLocalUser);
   const [isAdmin, setIsAdmin] = useState(false);
   const [authLoading, setAuthLoading] = useState(isSupabaseConfigured);
-  const [profile, setProfile] = useState(() =>
-    readStorage(KEYS.GUEST_PROFILE, {
+  const [profile, setProfile] = useState(() => {
+    if (initialLocalUser) {
+      return {
+        displayName: initialLocalUser.displayName || initialLocalUser.email,
+        targetExamSlug: initialLocalUser.targetExamSlug || "rrb-ntpc-cbt-1",
+        preferredLanguage: initialLocalUser.preferredLanguage || "bi"
+      };
+    }
+    return readStorage(KEYS.GUEST_PROFILE, {
       displayName: "Guest Aspirant",
       targetExamSlug: "rrb-ntpc-cbt-1",
       preferredLanguage: "bi"
-    })
-  );
+    });
+  });
 
-  // Student Progress & Smart Revision State
-  const [rawAttempts, setRawAttempts] = useState(() => readStorage(KEYS.ATTEMPTS, []));
-  const [bookmarks, setBookmarks] = useState(() => readStorage(KEYS.BOOKMARKS, []));
-  const [revisions, setRevisions] = useState(() => readStorage(KEYS.REVISIONS, {}));
-  const [drafts, setDrafts] = useState(() => readStorage(KEYS.DRAFTS, {}));
+  const activeUid = user?.id || null;
+
+  // Student Progress & Smart Revision State (scoped per user when signed in)
+  const [rawAttempts, setRawAttempts] = useState(() =>
+    readStorage(userScopedKey(KEYS.ATTEMPTS, initialLocalUser?.id), [])
+  );
+  const [bookmarks, setBookmarks] = useState(() =>
+    readStorage(userScopedKey(KEYS.BOOKMARKS, initialLocalUser?.id), [])
+  );
+  const [revisions, setRevisions] = useState(() =>
+    readStorage(userScopedKey(KEYS.REVISIONS, initialLocalUser?.id), {})
+  );
+  const [drafts, setDrafts] = useState(() =>
+    readStorage(userScopedKey(KEYS.DRAFTS, initialLocalUser?.id), {})
+  );
   const [toast, setToast] = useState(null);
 
   useEffect(() => {
@@ -105,11 +135,13 @@ export function AppProvider({ children }) {
   useEffect(() => { writeStorage(KEYS.PYQ_PAPERS, pyqPapers); }, [pyqPapers]);
   useEffect(() => { writeStorage(KEYS.ANNOUNCEMENTS, announcements); }, [announcements]);
   useEffect(() => { writeStorage(KEYS.REPORTS, reports); }, [reports]);
-  useEffect(() => { writeStorage(KEYS.ATTEMPTS, rawAttempts); }, [rawAttempts]);
-  useEffect(() => { writeStorage(KEYS.BOOKMARKS, bookmarks); }, [bookmarks]);
-  useEffect(() => { writeStorage(KEYS.REVISIONS, revisions); }, [revisions]);
-  useEffect(() => { writeStorage(KEYS.DRAFTS, drafts); }, [drafts]);
-  useEffect(() => { writeStorage(KEYS.GUEST_PROFILE, profile); }, [profile]);
+  useEffect(() => { writeStorage(userScopedKey(KEYS.ATTEMPTS, activeUid), rawAttempts); }, [rawAttempts, activeUid]);
+  useEffect(() => { writeStorage(userScopedKey(KEYS.BOOKMARKS, activeUid), bookmarks); }, [bookmarks, activeUid]);
+  useEffect(() => { writeStorage(userScopedKey(KEYS.REVISIONS, activeUid), revisions); }, [revisions, activeUid]);
+  useEffect(() => { writeStorage(userScopedKey(KEYS.DRAFTS, activeUid), drafts); }, [drafts, activeUid]);
+  useEffect(() => {
+    if (!activeUid) writeStorage(KEYS.GUEST_PROFILE, profile);
+  }, [profile, activeUid]);
 
   // Hydrate Supabase Auth & Role if configured
   useEffect(() => {
@@ -440,11 +472,45 @@ export function AppProvider({ children }) {
     notify("Question report submitted for admin review.", "success");
   }
 
-  // Auth Actions
+  function loadUserProgressIntoState(uid, carryGuestOnNewSignup = false) {
+    const savedAttempts = readStorage(userScopedKey(KEYS.ATTEMPTS, uid), null);
+    const savedBookmarks = readStorage(userScopedKey(KEYS.BOOKMARKS, uid), null);
+    const savedRevisions = readStorage(userScopedKey(KEYS.REVISIONS, uid), null);
+    const savedDrafts = readStorage(userScopedKey(KEYS.DRAFTS, uid), null);
+
+    if (carryGuestOnNewSignup) {
+      const guestAttempts = readStorage(KEYS.ATTEMPTS, []);
+      const guestBookmarks = readStorage(KEYS.BOOKMARKS, []);
+      const guestRevisions = readStorage(KEYS.REVISIONS, {});
+      setRawAttempts(savedAttempts ?? guestAttempts);
+      setBookmarks(savedBookmarks ?? guestBookmarks);
+      setRevisions(savedRevisions ?? guestRevisions);
+      setDrafts(savedDrafts ?? {});
+    } else {
+      setRawAttempts(savedAttempts ?? []);
+      setBookmarks(savedBookmarks ?? []);
+      setRevisions(savedRevisions ?? {});
+      setDrafts(savedDrafts ?? {});
+    }
+  }
+
+  // Auth Actions (Supabase when configured, local salted-SHA256 student accounts otherwise)
   async function signIn(email, password) {
     if (!isSupabaseConfigured || !supabase) {
-      return { ok: false, error: "Supabase Auth is not configured in .env.local yet. You can continue using full Guest Practice mode." };
+      const res = await loginLocalAccount({ email, password });
+      if (!res.ok) return res;
+      setUser(res.user);
+      setIsAdmin(false);
+      setProfile({
+        displayName: res.user.displayName,
+        targetExamSlug: res.user.targetExamSlug || "rrb-ntpc-cbt-1",
+        preferredLanguage: res.user.preferredLanguage || "bi"
+      });
+      loadUserProgressIntoState(res.user.id, false);
+      notify(`Welcome back, ${res.user.displayName}!`, "success");
+      return res;
     }
+
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) return { ok: false, error: error.message };
     notify("Signed in successfully!", "success");
@@ -453,8 +519,20 @@ export function AppProvider({ children }) {
 
   async function signUp(email, password, displayName) {
     if (!isSupabaseConfigured || !supabase) {
-      return { ok: false, error: "Supabase Auth is not configured in .env.local yet. Guest Practice works without registration." };
+      const res = await registerLocalAccount({ email, password, displayName });
+      if (!res.ok) return res;
+      setUser(res.user);
+      setIsAdmin(false);
+      setProfile({
+        displayName: res.user.displayName,
+        targetExamSlug: res.user.targetExamSlug || "rrb-ntpc-cbt-1",
+        preferredLanguage: res.user.preferredLanguage || "bi"
+      });
+      loadUserProgressIntoState(res.user.id, true);
+      notify("Student account created successfully!", "success");
+      return res;
     }
+
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
@@ -471,9 +549,19 @@ export function AppProvider({ children }) {
   async function signOut() {
     if (isSupabaseConfigured && supabase) {
       await supabase.auth.signOut();
+    } else {
+      logoutLocalAccount();
     }
     setUser(null);
     setIsAdmin(false);
+    setProfile(
+      readStorage(KEYS.GUEST_PROFILE, {
+        displayName: "Guest Aspirant",
+        targetExamSlug: "rrb-ntpc-cbt-1",
+        preferredLanguage: "bi"
+      })
+    );
+    loadUserProgressIntoState(null, false);
     notify("Signed out.", "info");
   }
 
@@ -486,14 +574,21 @@ export function AppProvider({ children }) {
         target_exam_slug: patch.targetExamSlug ?? profile.targetExamSlug,
         preferred_language: patch.preferredLanguage ?? profile.preferredLanguage
       });
+    } else if (user?.isLocal) {
+      updateLocalAccountProfile(user.id, patch);
     }
     notify("Profile updated.", "success");
   }
 
-  // Admin Operations (protected by server-verified isAdmin when Supabase is connected)
+  // Admin Operations (protected by server-verified isAdmin when Supabase is connected;
+  // also rejects signed-in student accounts in local mode)
   function canUseAdmin() {
     if (isSupabaseConfigured && !isAdmin) {
       notify("Access denied: Server-verified admin role required.", "error");
+      return false;
+    }
+    if (!isSupabaseConfigured && user && !isAdmin) {
+      notify("Access denied: Student accounts cannot access Admin Panel.", "error");
       return false;
     }
     return true;

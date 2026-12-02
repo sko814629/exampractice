@@ -1,6 +1,8 @@
 import { useEffect } from "react";
 
-const SITE_URL = import.meta.env.VITE_SITE_URL || "https://rrbpracticeset.netlify.app";
+const SITE_URL =
+  import.meta.env.VITE_SITE_URL ||
+  (typeof window !== "undefined" ? window.location.origin : "https://exampractice.sk0814629.workers.dev");
 
 function upsertMeta(attr, key, content) {
   if (!content) return;

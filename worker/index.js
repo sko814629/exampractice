@@ -484,6 +484,10 @@ async function handle(request, env) {
   const path = url.pathname.replace(/\/+$/, "") || "/";
   const method = request.method.toUpperCase();
 
+  if (!path.startsWith("/api/")) {
+    if (env.ASSETS) return env.ASSETS.fetch(request);
+  }
+
   if (method === "OPTIONS") {
     const origin = request.headers.get("Origin");
     if (origin && !isAllowedOrigin(origin, request, env)) return json({ error: "Origin is not allowed." }, 403, request, env);

@@ -100,15 +100,15 @@ export function AdminPage() {
   const totalPages = Math.max(1, Math.ceil(filteredQuestions.length / PAGE_SIZE));
   const pagedQuestions = filteredQuestions.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
-  // Enforce server-verified admin role when Supabase is connected
-  if (isSupabaseConfigured && !isAdmin) {
+  // Enforce admin role when Supabase is connected, and block signed-in student accounts locally
+  if ((isSupabaseConfigured && !isAdmin) || (!isSupabaseConfigured && user && !isAdmin)) {
     return (
       <div className="space-y-4">
         <SeoHead title="Admin Panel - Access Denied" description="Admin privileges required." canonicalPath="/admin" noIndex />
         <ErrorBanner
           message={
             user
-              ? "Access Denied: Your account does not have an admin role in `admin_roles`."
+              ? "Access Denied: Student accounts do not have Admin permissions."
               : "Authentication Required: Sign in with a verified admin account to access the Admin Panel."
           }
           action={

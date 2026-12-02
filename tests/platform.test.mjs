@@ -9,6 +9,13 @@ import {
   validateQuestionCollection,
   verifyAndGradeAttempt
 } from "../src/utils/quizEngine.js";
+import {
+  getLocalSession,
+  loginLocalAccount,
+  logoutLocalAccount,
+  registerLocalAccount,
+  updateLocalAccountProfile
+} from "../src/utils/localAuth.js";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 
@@ -175,5 +182,51 @@ test("7. SQL schema, seed file, SVG logo, and SEO public files exist", () => {
   const sqlSeed = fs.readFileSync(path.join(ROOT, "supabase", "seed", "002_seed_existing_75_questions.sql"), "utf8");
   assert.ok(sqlSeed.includes("s1q1") && sqlSeed.includes("s3q30"), "SQL seed contains first and last legacy IDs");
 });
+
+await (async () => {
+  const mem = new Map();
+  const storage = {
+    getItem: (k) => (mem.has(k) ? mem.get(k) : null),
+    setItem: (k, v) => mem.set(k, String(v)),
+    removeItem: (k) => mem.delete(k)
+  };
+
+  try {
+    const reg = await registerLocalAccount(
+      { email: "Student@Example.com", password: "password123", displayName: "Sunil Kumar" },
+      storage
+    );
+    assert.strictEqual(reg.ok, true);
+    assert.strictEqual(reg.user.email, "student@example.com");
+    assert.strictEqual(reg.user.role, "student");
+    assert.strictEqual(getLocalSession(storage)?.email, "student@example.com");
+
+    const dup = await registerLocalAccount(
+      { email: "student@example.com", password: "password123", displayName: "Dup" },
+      storage
+    );
+    assert.strictEqual(dup.ok, false);
+
+    const badPass = await loginLocalAccount({ email: "student@example.com", password: "wrong" }, storage);
+    assert.strictEqual(badPass.ok, false);
+
+    logoutLocalAccount(storage);
+    assert.strictEqual(getLocalSession(storage), null);
+
+    const goodLogin = await loginLocalAccount({ email: "student@example.com", password: "password123" }, storage);
+    assert.strictEqual(goodLogin.ok, true);
+    assert.strictEqual(goodLogin.user.displayName, "Sunil Kumar");
+
+    updateLocalAccountProfile(goodLogin.user.id, { targetExamSlug: "rrb-group-d" }, storage);
+    assert.strictEqual(getLocalSession(storage)?.targetExamSlug, "rrb-group-d");
+
+    passed++;
+    console.log("PASS: 8. Local student registration, login, duplicate/password checks, and session isolation work");
+  } catch (err) {
+    console.error("FAIL: 8. Local student auth test");
+    console.error(err);
+    process.exitCode = 1;
+  }
+})();
 
 console.log(`\nAll ${passed} platform tests passed.`);

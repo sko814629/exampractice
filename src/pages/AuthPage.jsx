@@ -21,6 +21,11 @@ export function AuthPage() {
     e.preventDefault();
     setError("");
 
+    if (mode === "register" && !displayName.trim()) {
+      setError("Please enter your full name.");
+      return;
+    }
+
     if (!email.includes("@") || password.length < 6) {
       setError("Please enter a valid email and a password of at least 6 characters.");
       return;
@@ -59,9 +64,9 @@ export function AuthPage() {
         </div>
 
         {!isSupabaseConfigured && (
-          <div className="rounded-xl border border-blue-200 bg-blue-50 p-3 text-xs text-blue-900 dark:border-blue-900 dark:bg-blue-950/50 dark:text-blue-200">
+          <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-900 dark:border-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-200">
             <ShieldCheck className="inline h-4 w-4 mr-1" />
-            Supabase `.env.local` is not configured yet. You can continue using all tests and dashboards immediately via <strong>Guest Access</strong> below.
+            <strong>Instant Local Account Mode:</strong> Create your student account or sign in right away. Your dashboard, attempts, and bookmarks are saved separately for your account (add Supabase keys in <code>.env.local</code> anytime for cloud sync).
           </div>
         )}
 
