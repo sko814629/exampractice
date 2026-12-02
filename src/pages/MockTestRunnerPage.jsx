@@ -205,7 +205,9 @@ export function MockTestRunnerPage() {
     setExpiredDraft(null);
 
     const existing = drafts[draftKey];
-    const qMap = new Map(resolvedConfig.questions.map((q) => [q.id, q]));
+    const isFixedSet = setParam !== null || Boolean(setSlugParam);
+    const restorePool = isFixedSet ? resolvedConfig.questions : publishedQuestions;
+    const qMap = new Map(restorePool.map((q) => [q.id, q]));
 
     if (
       existing &&
@@ -336,7 +338,8 @@ export function MockTestRunnerPage() {
 
   if (!sessionState) return <LoadingSkeleton count={3} />;
 
-  const qMap = new Map(resolvedConfig.questions.map((q) => [q.id, q]));
+  const isFixedSet = setParam !== null || Boolean(setSlugParam);
+  const qMap = new Map((isFixedSet ? resolvedConfig.questions : publishedQuestions).map((q) => [q.id, q]));
   const orderedQuestions = sessionState.questionIds.map((id) => qMap.get(id)).filter(Boolean);
   const safeIndex = Math.max(0, Math.min(sessionState.currentIndex || 0, Math.max(0, orderedQuestions.length - 1)));
   const rawCurrentQ = orderedQuestions[safeIndex];

@@ -218,6 +218,13 @@ export function AppProvider({ children }) {
         setSyncStatus("ready");
         return;
       }
+      if (res.ok && res.source === "worker-api") {
+        if (Array.isArray(res.workerExams) && res.workerExams.length) {
+          setExams((prev) => mergeBySlug(prev, res.workerExams));
+        }
+        setSyncStatus("ready");
+        return;
+      }
       if (!res.ok && res.error) {
         setDataError(res.error);
         setSyncStatus("fallback");

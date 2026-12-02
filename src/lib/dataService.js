@@ -106,5 +106,18 @@ export async function syncRemoteQuestionBank() {
   if (!examsRes.ok || !Array.isArray(examsRes.data?.exams)) {
     return { ok: false, source: "worker-api", error: examsRes.error || "Invalid exams payload." };
   }
-  return { ok: true, source: "worker-api", workerExams: examsRes.data.exams };
+  const exams = examsRes.data.exams
+    .filter((e) => e && e.slug && e.name)
+    .map((e) => ({
+      slug: String(e.slug),
+      nameEn: String(e.name),
+      nameHi: "",
+      category: "Railway",
+      durationMinutes: 90,
+      totalQuestions: 100,
+      positiveMarks: 1,
+      negativeMarks: 1 / 3,
+      description: String(e.description || "")
+    }));
+  return { ok: true, source: "worker-api", workerExams: exams };
 }

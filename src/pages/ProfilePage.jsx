@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Save, User } from "lucide-react";
 import { SeoHead } from "../components/SeoHead";
@@ -9,6 +9,11 @@ export function ProfilePage() {
   const { user, isAdmin, authLoading, profile, updateProfile, exams, lang, setLang, darkMode, setDarkMode, dashboardStats } = useApp();
   const [displayName, setDisplayName] = useState(profile.displayName || "");
   const [targetExamSlug, setTargetExamSlug] = useState(profile.targetExamSlug || "rrb-ntpc-cbt-1");
+
+  useEffect(() => {
+    setDisplayName(profile.displayName || "");
+    setTargetExamSlug(profile.targetExamSlug || "rrb-ntpc-cbt-1");
+  }, [profile.displayName, profile.targetExamSlug]);
 
   function handleSave(e) {
     e.preventDefault();

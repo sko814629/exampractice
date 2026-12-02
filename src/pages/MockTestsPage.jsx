@@ -8,7 +8,7 @@ import { buildQuestionSetPdfPayload } from "../utils/pdfExport";
 import { clampInt } from "../utils/validators";
 
 export function MockTestsPage() {
-  const { lang, exams, subjects, topics, sets, publishedQuestions, drafts, exportAsPdf } = useApp();
+  const { lang, exams, subjects, topics, sets, publishedQuestions, drafts, exportAsPdf, notify } = useApp();
   const [params] = useSearchParams();
   const navigate = useNavigate();
 
@@ -111,6 +111,10 @@ export function MockTestsPage() {
                   onClick={() => {
                     const qMap = new Map(publishedQuestions.map((q) => [q.id, q]));
                     const qs = s.questionIds.map((id) => qMap.get(id)).filter(Boolean);
+                    if (!qs.length) {
+                      notify("No published questions available to export in this set.", "error");
+                      return;
+                    }
                     exportAsPdf(
                       buildQuestionSetPdfPayload({
                         title: s.title,

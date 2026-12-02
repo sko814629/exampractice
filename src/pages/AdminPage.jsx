@@ -174,8 +174,9 @@ export function AdminPage() {
       setFormErrors(errs);
       return;
     }
-    upsertQuestion(candidate);
-    setEditingQ(null);
+    if (upsertQuestion(candidate)) {
+      setEditingQ(null);
+    }
   }
 
   function handleCsvFile(e) {
@@ -433,15 +434,25 @@ export function AdminPage() {
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              if (!newExam.nameEn) return;
-              upsertExam({
-                ...newExam,
-                slug: newExam.slug || newExam.nameEn.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
-                positiveMarks: 1,
-                negativeMarks: 1 / 3,
-                description: `${newExam.nameEn} practice & mock tests.`
-              });
-              setNewExam({ slug: "", nameEn: "", category: "Railway", durationMinutes: 90, totalQuestions: 100 });
+              if (!newExam.nameEn.trim()) return;
+              const cleanSlug =
+                newExam.slug.trim() ||
+                newExam.nameEn.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") ||
+                `exam-${Date.now()}`;
+              if (
+                upsertExam({
+                  ...newExam,
+                  nameEn: newExam.nameEn.trim(),
+                  slug: cleanSlug,
+                  durationMinutes: clampInt(newExam.durationMinutes, 1, 300, 90),
+                  totalQuestions: clampInt(newExam.totalQuestions, 1, 300, 100),
+                  positiveMarks: 1,
+                  negativeMarks: 1 / 3,
+                  description: `${newExam.nameEn.trim()} practice & mock tests.`
+                })
+              ) {
+                setNewExam({ slug: "", nameEn: "", category: "Railway", durationMinutes: 90, totalQuestions: 100 });
+              }
             }}
             className="saas-card p-5 space-y-3"
           >
@@ -458,14 +469,21 @@ export function AdminPage() {
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              if (!newSubject.nameEn) return;
-              upsertSubject({
-                slug: newSubject.slug || newSubject.nameEn.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
-                nameEn: newSubject.nameEn,
-                nameHi: newSubject.nameHi,
-                color: "#1D4ED8"
-              });
-              setNewSubject({ slug: "", nameEn: "", nameHi: "" });
+              if (!newSubject.nameEn.trim()) return;
+              const cleanSlug =
+                newSubject.slug.trim() ||
+                newSubject.nameEn.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") ||
+                `subject-${Date.now()}`;
+              if (
+                upsertSubject({
+                  slug: cleanSlug,
+                  nameEn: newSubject.nameEn.trim(),
+                  nameHi: newSubject.nameHi.trim(),
+                  color: "#1D4ED8"
+                })
+              ) {
+                setNewSubject({ slug: "", nameEn: "", nameHi: "" });
+              }
             }}
             className="saas-card p-5 space-y-3"
           >
@@ -478,14 +496,21 @@ export function AdminPage() {
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              if (!newTopic.nameEn) return;
-              upsertTopic({
-                slug: newTopic.slug || newTopic.nameEn.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
-                subjectSlug: newTopic.subjectSlug,
-                nameEn: newTopic.nameEn,
-                nameHi: newTopic.nameHi
-              });
-              setNewTopic({ slug: "", subjectSlug: subjects[0]?.slug || "mathematics", nameEn: "", nameHi: "" });
+              if (!newTopic.nameEn.trim()) return;
+              const cleanSlug =
+                newTopic.slug.trim() ||
+                newTopic.nameEn.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") ||
+                `topic-${Date.now()}`;
+              if (
+                upsertTopic({
+                  slug: cleanSlug,
+                  subjectSlug: newTopic.subjectSlug,
+                  nameEn: newTopic.nameEn.trim(),
+                  nameHi: newTopic.nameHi.trim()
+                })
+              ) {
+                setNewTopic({ slug: "", subjectSlug: subjects[0]?.slug || "mathematics", nameEn: "", nameHi: "" });
+              }
             }}
             className="saas-card p-5 space-y-3"
           >
@@ -511,20 +536,27 @@ export function AdminPage() {
               const published = questions.filter((q) => q.isPublished !== false);
               const matchingExam = published.filter((q) => q.examSlug === newSet.examSlug);
               const chosen = (matchingExam.length >= 10 ? matchingExam : published).slice(0, 15);
-              upsertSet({
-                slug: newSet.slug || newSet.title.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
-                legacySetNumber: nextSetNumber,
-                examSlug: newSet.examSlug,
-                setType: "full_mock",
-                title: newSet.title.trim(),
-                subtitle: `${clampInt(newSet.durationMinutes, 1, 240, 30)} Minutes`,
-                description: "Admin-configured mock test set.",
-                durationMinutes: clampInt(newSet.durationMinutes, 1, 240, 30),
-                positiveMarks: clampFloat(newSet.positiveMarks, 0, 10, 1),
-                negativeMarks: clampFloat(newSet.negativeMarks, 0, 10, 0.3333),
-                questionIds: chosen.map((q) => q.id)
-              });
-              setNewSet({ slug: "", title: "", examSlug: "rrb-ntpc-cbt-1", durationMinutes: 30, positiveMarks: 1, negativeMarks: 0.3333 });
+              const cleanSlug =
+                newSet.slug.trim() ||
+                newSet.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") ||
+                `set-${nextSetNumber}`;
+              if (
+                upsertSet({
+                  slug: cleanSlug,
+                  legacySetNumber: nextSetNumber,
+                  examSlug: newSet.examSlug,
+                  setType: "full_mock",
+                  title: newSet.title.trim(),
+                  subtitle: `${clampInt(newSet.durationMinutes, 1, 240, 30)} Minutes`,
+                  description: "Admin-configured mock test set.",
+                  durationMinutes: clampInt(newSet.durationMinutes, 1, 240, 30),
+                  positiveMarks: clampFloat(newSet.positiveMarks, 0, 10, 1),
+                  negativeMarks: clampFloat(newSet.negativeMarks, 0, 10, 0.3333),
+                  questionIds: chosen.map((q) => q.id)
+                })
+              ) {
+                setNewSet({ slug: "", title: "", examSlug: "rrb-ntpc-cbt-1", durationMinutes: 30, positiveMarks: 1, negativeMarks: 0.3333 });
+              }
             }}
             className="saas-card p-5 space-y-3"
           >
@@ -550,8 +582,9 @@ export function AdminPage() {
                 return;
               }
               const safeYear = clampInt(newPyq.year, 1950, new Date().getFullYear(), 2022);
-              addPyqPaper({ ...newPyq, title: newPyq.title.trim(), sourceNote: newPyq.sourceNote.trim(), year: safeYear });
-              setNewPyq({ title: "", examSlug: "rrb-ntpc-cbt-1", year: 2022, shift: "Shift 1", subjectSlug: "", sourceNote: "", pdfUrl: "" });
+              if (addPyqPaper({ ...newPyq, title: newPyq.title.trim(), sourceNote: newPyq.sourceNote.trim(), year: safeYear })) {
+                setNewPyq({ title: "", examSlug: "rrb-ntpc-cbt-1", year: 2022, shift: "Shift 1", subjectSlug: "", sourceNote: "", pdfUrl: "" });
+              }
             }}
             className="saas-card p-5 space-y-3"
           >
@@ -580,8 +613,9 @@ export function AdminPage() {
                   notify("Please enter a valid YouTube video URL (youtube.com/watch?v=... or youtu.be/...).", "error");
                   return;
                 }
-                addVideoLesson({ ...newVideo, youtubeId: ytId });
-                setNewVideo({ title: "", subjectGroup: "mathematics", url: "", teacher: "" });
+                if (addVideoLesson({ ...newVideo, youtubeId: ytId })) {
+                  setNewVideo({ title: "", subjectGroup: "mathematics", url: "", teacher: "" });
+                }
               }}
               className="grid gap-3 grid-cols-1 md:grid-cols-2 xl:grid-cols-4"
             >
@@ -638,9 +672,10 @@ export function AdminPage() {
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              if (!newAnnouncement.title || !newAnnouncement.body) return;
-              addAnnouncement(newAnnouncement);
-              setNewAnnouncement({ title: "", body: "" });
+              if (!newAnnouncement.title.trim() || !newAnnouncement.body.trim()) return;
+              if (addAnnouncement({ title: newAnnouncement.title.trim(), body: newAnnouncement.body.trim() })) {
+                setNewAnnouncement({ title: "", body: "" });
+              }
             }}
             className="saas-card p-5 space-y-3"
           >

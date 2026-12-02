@@ -71,6 +71,7 @@ export function PracticeSessionPage() {
   const [finished, setFinished] = useState(() => Boolean(readPracticeState(sessionStorageKey)?.finished));
   const [isFinishing, setIsFinishing] = useState(false);
   const finishedLockRef = useRef(false);
+  const loadedKeyRef = useRef(sessionStorageKey);
 
   useEffect(() => {
     setDifficultyFilter(diffParam);
@@ -85,9 +86,11 @@ export function PracticeSessionPage() {
     setIsFinishing(false);
     finishedLockRef.current = wasFinished;
     setShowAiHint(false);
+    loadedKeyRef.current = sessionStorageKey;
   }, [sessionStorageKey, diffParam, keywordParam]);
 
   useEffect(() => {
+    if (loadedKeyRef.current !== sessionStorageKey) return;
     try {
       sessionStorage.setItem(
         sessionStorageKey,
