@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://rrbpracticeset.netlify.app/sitemap.xml
+Sitemap: https://exampractice.sk0814629.workers.dev/sitemap.xml

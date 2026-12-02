@@ -1,0 +1,74 @@
+import { useEffect } from "react";
+
+const SITE_URL = import.meta.env.VITE_SITE_URL || "https://rrbpracticeset.netlify.app";
+
+function upsertMeta(attr, key, content) {
+  if (!content) return;
+  let el = document.head.querySelector(`meta[${attr}="${key}"]`);
+  if (!el) {
+    el = document.createElement("meta");
+    el.setAttribute(attr, key);
+    document.head.appendChild(el);
+  }
+  el.setAttribute("content", content);
+}
+
+export function SeoHead({
+  title,
+  description,
+  keywords,
+  canonicalPath = "/",
+  noIndex = false,
+  structuredData = null
+}) {
+  useEffect(() => {
+    const fullTitle = title
+      ? `${title} | RailPrep Pro - RRB Practice Set`
+      : "RailPrep Pro — Free RRB NTPC, Group D & Govt Exam MCQ Practice Platform";
+    document.title = fullTitle;
+
+    upsertMeta("name", "description", description);
+    if (keywords) upsertMeta("name", "keywords", keywords);
+    upsertMeta("name", "robots", noIndex ? "noindex, nofollow" : "index, follow");
+
+    const normalizedPath = canonicalPath.startsWith("/") ? canonicalPath : `/${canonicalPath}`;
+    const canonicalUrl = `${SITE_URL.replace(/\/$/, "")}${normalizedPath}`;
+
+    let canonical = document.head.querySelector('link[rel="canonical"]');
+    if (!canonical) {
+      canonical = document.createElement("link");
+      canonical.setAttribute("rel", "canonical");
+      document.head.appendChild(canonical);
+    }
+    canonical.setAttribute("href", canonicalUrl);
+
+    upsertMeta("property", "og:title", fullTitle);
+    upsertMeta("property", "og:description", description);
+    upsertMeta("property", "og:url", canonicalUrl);
+    upsertMeta("property", "og:type", "website");
+
+    const scriptId = "railprep-jsonld";
+    let ldEl = document.getElementById(scriptId);
+    const defaultSchema = {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      name: "RailPrep Pro - RRB Practice Set",
+      url: SITE_URL,
+      potentialAction: {
+        "@type": "SearchAction",
+        target: `${SITE_URL}/practice/topics?q={search_term_string}`,
+        "query-input": "required name=search_term_string"
+      }
+    };
+    const payload = structuredData || defaultSchema;
+    if (!ldEl) {
+      ldEl = document.createElement("script");
+      ldEl.id = scriptId;
+      ldEl.type = "application/ld+json";
+      document.head.appendChild(ldEl);
+    }
+    ldEl.textContent = JSON.stringify(payload);
+  }, [title, description, keywords, canonicalPath, noIndex, structuredData]);
+
+  return null;
+}

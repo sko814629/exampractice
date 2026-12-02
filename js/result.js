@@ -1,150 +1,301 @@
 /* =========================================================
-   RRB NTPC CBT-1 Result & Answer Key Calculator (Browser-Only)
-   Negative Marking: +1 Correct, -1/3 Wrong, 0 Skipped
+   RRB NTPC CBT-1 Result, Verification & Complete History
+   - Never trusts browser-saved scores or tampered payloads
+   - Re-validates answers & question IDs via RRBAttemptService
+   - Displays complete test attempt history
    ========================================================= */
 (function () {
-  document.addEventListener("DOMContentLoaded", function () {
-    var sets = window.RRB_PRACTICE_SETS;
-    var container = document.getElementById("resultRoot");
-    var emptyState = document.getElementById("resultEmpty");
-    if (!sets || !container) return;
+  if (window.__rrbResultInitialized) return;
+  window.__rrbResultInitialized = true;
 
-    var payload = null;
-    try {
-      var hash = window.location.hash || "";
-      if (hash.indexOf("#data=") === 0) {
-        payload = JSON.parse(decodeURIComponent(hash.slice(6)));
-      } else {
-        var raw = localStorage.getItem("rrb_latest_result");
-        if (raw) payload = JSON.parse(raw);
-      }
-    } catch (e) {
-      payload = null;
+  function showError(errorEl, message, actions) {
+    if (!errorEl) return;
+    errorEl.innerHTML = "";
+    var span = document.createElement("span");
+    span.textContent = message;
+    errorEl.appendChild(span);
+
+    if (Array.isArray(actions) && actions.length > 0) {
+      var wrap = document.createElement("div");
+      wrap.className = "state-banner-actions";
+      actions.forEach(function (act) {
+        if (act.href) {
+          var a = document.createElement("a");
+          a.href = act.href;
+          a.className = act.className || "btn btn-outline btn-sm";
+          a.textContent = act.label;
+          wrap.appendChild(a);
+        } else if (typeof act.onClick === "function") {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = act.className || "btn btn-outline btn-sm";
+          btn.textContent = act.label;
+          btn.addEventListener("click", act.onClick);
+          wrap.appendChild(btn);
+        }
+      });
+      errorEl.appendChild(wrap);
     }
 
-    if (!payload || !sets[payload.setId] || !Array.isArray(payload.answers)) {
-      if (emptyState) emptyState.style.display = "block";
-      container.style.display = "none";
+    errorEl.style.display = "flex";
+  }
+
+  function formatDuration(sec) {
+    var safeSec = Math.max(0, parseInt(sec || 0, 10) || 0);
+    var mins = Math.floor(safeSec / 60);
+    var secs = safeSec % 60;
+    return mins + "m " + (secs < 10 ? "0" : "") + secs + "s";
+  }
+
+  function formatDateTime(isoStr) {
+    if (!isoStr) return "";
+    var dt = new Date(isoStr);
+    if (isNaN(dt.getTime())) return "";
+    try {
+      return dt.toLocaleString("en-IN", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+    } catch (e) {
+      return dt.toISOString().slice(0, 16).replace("T", " ");
+    }
+  }
+
+  function setText(id, text) {
+    var el = document.getElementById(id);
+    if (el) el.textContent = text;
+  }
+
+  function renderHistorySection(historyList, activeAttemptId) {
+    var sectionEl = document.getElementById("historySection");
+    var listEl = document.getElementById("attemptHistoryList");
+    if (!sectionEl || !listEl) return;
+
+    if (!Array.isArray(historyList) || historyList.length === 0) {
+      sectionEl.style.display = "none";
       return;
     }
 
-    var currentSet = sets[payload.setId];
-    var questions = currentSet.questions;
-    var userAnswers = payload.answers;
-    var totalQ = questions.length;
-    var letters = ["A", "B", "C", "D"];
+    listEl.innerHTML = "";
+    historyList.forEach(function (item) {
+      var row = document.createElement("div");
+      row.className = "history-item" + (item.attemptId === activeAttemptId ? " is-active" : "");
 
-    var correct = 0;
-    var wrong = 0;
-    var skipped = 0;
-    var sectionStats = {};
+      var infoDiv = document.createElement("div");
+      var titleEl = document.createElement("strong");
+      titleEl.textContent = item.setTitle;
+      infoDiv.appendChild(titleEl);
 
-    var reviewItems = questions.map(function (q, idx) {
-      if (!sectionStats[q.subject]) {
-        sectionStats[q.subject] = { total: 0, correct: 0, wrong: 0, skipped: 0, score: 0 };
-      }
-      var sec = sectionStats[q.subject];
-      sec.total += 1;
+      var metaEl = document.createElement("div");
+      metaEl.className = "history-meta";
+      var dateText = formatDateTime(item.submittedAt);
+      metaEl.textContent =
+        "Score: " + item.formattedScore + " / " + item.totalQuestions +
+        " | Accuracy: " + item.accuracy + "%" +
+        " | Time: " + formatDuration(item.timeTakenSec) +
+        (dateText ? " | " + dateText : "");
+      infoDiv.appendChild(metaEl);
 
-      var ua = userAnswers[idx];
-      var status = "skipped";
-      if (ua === null || ua === undefined) {
-        skipped += 1;
-        sec.skipped += 1;
-      } else if (ua === q.answer) {
-        correct += 1;
-        sec.correct += 1;
-        sec.score += 1;
-        status = "correct";
+      var actionDiv = document.createElement("div");
+      if (item.attemptId === activeAttemptId) {
+        var badge = document.createElement("span");
+        badge.className = "badge badge-correct";
+        badge.textContent = "Viewing";
+        actionDiv.appendChild(badge);
       } else {
-        wrong += 1;
-        sec.wrong += 1;
-        sec.score -= 1 / 3;
-        status = "wrong";
+        var viewLink = document.createElement("a");
+        viewLink.href = "result.html?attempt=" + encodeURIComponent(item.attemptId);
+        viewLink.className = "btn btn-outline btn-sm";
+        viewLink.textContent = "View Result";
+        actionDiv.appendChild(viewLink);
       }
 
-      return {
-        index: idx + 1,
-        question: q,
-        userAnswer: ua,
-        status: status
-      };
+      row.appendChild(infoDiv);
+      row.appendChild(actionDiv);
+      listEl.appendChild(row);
     });
 
-    var rawScore = correct - wrong / 3;
-    var formattedScore = rawScore.toFixed(2).replace(/\.00$/, "");
-    var attempted = correct + wrong;
-    var accuracy = attempted > 0 ? ((correct / attempted) * 100).toFixed(1) : "0.0";
+    sectionEl.style.display = "block";
+  }
 
-    var timeSec = Math.max(0, parseInt(payload.timeTakenSec || 0, 10));
-    var mins = Math.floor(timeSec / 60);
-    var secs = timeSec % 60;
-    var timeFormatted = mins + "m " + (secs < 10 ? "0" : "") + secs + "s";
+  function initResultPage() {
+    var sets = window.RRB_PRACTICE_SETS;
+    var validator = window.RRBValidator;
+    var attemptService = window.RRBAttemptService;
 
-    // Save set history for Home page cards
-    try {
-      var history = JSON.parse(localStorage.getItem("rrb_set_history") || "{}");
-      history[String(currentSet.id)] = {
-        score: formattedScore,
-        total: totalQ,
-        accuracy: accuracy
-      };
-      localStorage.setItem("rrb_set_history", JSON.stringify(history));
-    } catch (e) {
-      // Ignore storage errors
+    var container = document.getElementById("resultRoot");
+    var emptyState = document.getElementById("resultEmpty");
+    var errorEl = document.getElementById("resultError");
+
+    if (!container) return;
+
+    if (!sets || !validator || !attemptService) {
+      container.style.display = "none";
+      if (emptyState) emptyState.style.display = "none";
+      showError(
+        errorEl,
+        "Question data failed to load. Please refresh or return to Home.",
+        [{ label: "Go to Home", href: "index.html", className: "btn btn-primary btn-sm" }]
+      );
+      return;
     }
 
-    // Populate summary banner & stats
-    document.getElementById("resSetTitle").textContent = currentSet.title + " - Result";
-    document.getElementById("resScoreBig").textContent = formattedScore + " / " + totalQ;
-    document.getElementById("resNegNote").textContent =
-      "Positive (+1 × " + correct + ") = " + correct +
-      " | Negative (-1/3 × " + wrong + ") = -" + (wrong / 3).toFixed(2);
+    var bankCheck = validator.validateQuestionBank(sets);
+    if (!bankCheck.valid) {
+      container.style.display = "none";
+      if (emptyState) emptyState.style.display = "none";
+      showError(
+        errorEl,
+        "Question bank error: " + bankCheck.errors[0],
+        [{ label: "Go to Home", href: "index.html", className: "btn btn-primary btn-sm" }]
+      );
+      return;
+    }
 
-    document.getElementById("statCorrect").textContent = String(correct);
-    document.getElementById("statWrong").textContent = String(wrong);
-    document.getElementById("statSkipped").textContent = String(skipped);
-    document.getElementById("statAccuracy").textContent = accuracy + "%";
-    document.getElementById("statTime").textContent = timeFormatted;
+    var params = new URLSearchParams(window.location.search);
+    var requestedAttemptId = params.get("attempt");
+    var hashPayload = null;
+    var hashParseFailed = false;
 
-    // Action buttons (Retake & Next Set)
+    try {
+      var hash = window.location.hash || "";
+      if (hash.indexOf("#data=") === 0) {
+        hashPayload = JSON.parse(decodeURIComponent(hash.slice(6)));
+      }
+    } catch (e) {
+      hashParseFailed = true;
+    }
+
+    var verifiedOutcome = null;
+    var notFoundError = null;
+
+    if (requestedAttemptId) {
+      verifiedOutcome = attemptService.findAttemptInHistory(requestedAttemptId, sets);
+      if (!verifiedOutcome) {
+        var latestSub = attemptService.readLatestSubmission();
+        if (latestSub && latestSub.attemptId === requestedAttemptId) {
+          verifiedOutcome = attemptService.verifyAndGradeSubmission(latestSub, sets);
+        }
+      }
+      if (!verifiedOutcome) {
+        notFoundError = "Requested test attempt was not found in your saved history.";
+      }
+    } else if (hashParseFailed) {
+      notFoundError = "Invalid result link data.";
+    } else if (hashPayload) {
+      verifiedOutcome = attemptService.verifyAndGradeSubmission(hashPayload, sets);
+    } else {
+      var latest = attemptService.readLatestSubmission();
+      if (latest) {
+        verifiedOutcome = attemptService.verifyAndGradeSubmission(latest, sets);
+      }
+    }
+
+    if (notFoundError || (verifiedOutcome && !verifiedOutcome.ok)) {
+      container.style.display = "none";
+      if (emptyState) emptyState.style.display = "none";
+      var errMsg = notFoundError || verifiedOutcome.error;
+      showError(
+        errorEl,
+        errMsg,
+        [
+          { label: "Start Practice Set 1", href: "test.html?set=1", className: "btn btn-primary btn-sm" },
+          { label: "Go to Home", href: "index.html", className: "btn btn-outline btn-sm" }
+        ]
+      );
+      var existingHistory = attemptService.getVerifiedAttemptHistory(sets);
+      renderHistorySection(existingHistory, null);
+      return;
+    }
+
+    if (!verifiedOutcome) {
+      var fallbackHistory = attemptService.getVerifiedAttemptHistory(sets);
+      if (fallbackHistory.length > 0) {
+        verifiedOutcome = { ok: true, result: fallbackHistory[0] };
+      } else {
+        container.style.display = "none";
+        if (emptyState) emptyState.style.display = "block";
+        renderHistorySection([], null);
+        return;
+      }
+    }
+
+    var result = verifiedOutcome.result;
+    attemptService.recordAttemptInHistory(result);
+    var fullHistory = attemptService.getVerifiedAttemptHistory(sets);
+
+    if (errorEl) errorEl.style.display = "none";
+    if (emptyState) emptyState.style.display = "none";
+    container.style.display = "";
+
+    var letters = ["A", "B", "C", "D"];
+
+    setText("resSetTitle", result.setTitle + " - Result");
+    setText("resScoreBig", result.formattedScore + " / " + result.totalQuestions);
+    setText(
+      "resNegNote",
+      "Positive (+1 × " + result.correct + ") = " + result.correct +
+      " | Negative (-1/3 × " + result.wrong + ") = -" + (result.wrong / 3).toFixed(2)
+    );
+
+    setText("statCorrect", String(result.correct));
+    setText("statWrong", String(result.wrong));
+    setText("statSkipped", String(result.skipped));
+    setText("statAccuracy", result.accuracy + "%");
+    setText("statTime", formatDuration(result.timeTakenSec));
+
     var retakeBtn = document.getElementById("retakeBtn");
-    retakeBtn.href = "test.html?set=" + currentSet.id;
+    if (retakeBtn) {
+      retakeBtn.href = "test.html?set=" + encodeURIComponent(result.setId);
+    }
 
     var nextSetBtn = document.getElementById("nextSetBtn");
-    var nextId = currentSet.id < 3 ? currentSet.id + 1 : 1;
-    nextSetBtn.href = "test.html?set=" + nextId;
-    nextSetBtn.textContent = "Try Practice Set " + nextId + " →";
+    if (nextSetBtn) {
+      var setKeys = Object.keys(sets);
+      var currentIdx = setKeys.indexOf(String(result.setId));
+      var nextKey = setKeys.length > 0
+        ? setKeys[(currentIdx + 1) % setKeys.length]
+        : "1";
+      nextSetBtn.href = "test.html?set=" + encodeURIComponent(nextKey);
+      nextSetBtn.textContent = "Try Practice Set " + nextKey + " →";
+    }
 
     // Section-wise table
     var secBody = document.getElementById("sectionTableBody");
-    secBody.innerHTML = "";
-    Object.keys(sectionStats).forEach(function (subName) {
-      var s = sectionStats[subName];
-      var tr = document.createElement("tr");
-      var cells = [
-        subName,
-        String(s.total),
-        String(s.correct),
-        String(s.wrong),
-        String(s.skipped),
-        s.score.toFixed(2).replace(/\.00$/, "")
-      ];
-      cells.forEach(function (val) {
-        var td = document.createElement("td");
-        td.textContent = val;
-        tr.appendChild(td);
+    if (secBody) {
+      secBody.innerHTML = "";
+      Object.keys(result.sectionStats).forEach(function (subName) {
+        var s = result.sectionStats[subName];
+        var tr = document.createElement("tr");
+        var cells = [
+          subName,
+          String(s.total),
+          String(s.correct),
+          String(s.wrong),
+          String(s.skipped),
+          s.score.toFixed(2).replace(/\.00$/, "")
+        ];
+        cells.forEach(function (val) {
+          var td = document.createElement("td");
+          td.textContent = val;
+          tr.appendChild(td);
+        });
+        secBody.appendChild(tr);
       });
-      secBody.appendChild(tr);
-    });
+    }
 
     // Answer Key Renderer
     var answerKeyWrap = document.getElementById("answerKeyList");
     var currentFilter = "all";
 
     function renderAnswerKey() {
+      if (!answerKeyWrap) return;
       answerKeyWrap.innerHTML = "";
-      var filtered = reviewItems.filter(function (item) {
+
+      var filtered = result.reviewItems.filter(function (item) {
         return currentFilter === "all" || item.status === currentFilter;
       });
 
@@ -188,12 +339,11 @@
         var ansRow = document.createElement("p");
         ansRow.style.cssText = "margin:4px 0;font-size:0.95rem;";
         var yourAnsText =
-          item.userAnswer !== null && item.userAnswer !== undefined
+          item.userAnswer !== null && item.userAnswer !== undefined && letters[item.userAnswer]
             ? letters[item.userAnswer] + ") " + q.options[item.userAnswer]
             : "Not Answered (छोड़ा गया)";
         var rightAnsText = letters[q.answer] + ") " + q.options[q.answer];
 
-        ansRow.innerHTML = "";
         var strongYour = document.createElement("strong");
         strongYour.textContent = "Your Answer (आपका उत्तर): ";
         var spanYour = document.createElement("span");
@@ -231,17 +381,28 @@
       });
     }
 
-    document.querySelectorAll("[data-filter]").forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        currentFilter = btn.getAttribute("data-filter");
-        document.querySelectorAll("[data-filter]").forEach(function (b) {
+    var filterBar = document.querySelector(".filter-bar");
+    if (filterBar && !filterBar.dataset.bound) {
+      filterBar.dataset.bound = "true";
+      filterBar.addEventListener("click", function (event) {
+        var btn = event.target.closest("[data-filter]");
+        if (!btn || !filterBar.contains(btn)) return;
+        currentFilter = btn.getAttribute("data-filter") || "all";
+        filterBar.querySelectorAll("[data-filter]").forEach(function (b) {
           b.classList.remove("active");
         });
         btn.classList.add("active");
         renderAnswerKey();
       });
-    });
+    }
 
     renderAnswerKey();
-  });
+    renderHistorySection(fullHistory, result.attemptId);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initResultPage, { once: true });
+  } else {
+    initResultPage();
+  }
 })();

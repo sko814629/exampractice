@@ -1,0 +1,14 @@
+name = "rrb-practice-api-dev"
+main = "worker/index.js"
+compatibility_date = "2026-12-02"
+workers_dev = true
+
+[vars]
+ALLOWED_ORIGINS = "https://exampractice.sk0814629.workers.dev"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "rrb-practice-dev"
+# Replace this all-zero development placeholder after creating the D1 database.
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"

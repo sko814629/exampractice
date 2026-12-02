@@ -4,16 +4,15 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Free RRB NTPC Mock Test - Online CBT-1 Practice Test | RRB Practice Set</title>
-  <meta name="description" content="Attempt free RRB NTPC CBT-1 practice test online with live timer, question palette, Maths, Reasoning, and General Awareness questions in Hindi and English.">
-  <meta name="keywords" content="RRB NTPC mock test free, RRB NTPC practice set, RRB CBT-1 practice questions, railway exam practice set Hindi">
+  <meta name="description" content="Take a free timed RRB NTPC CBT-1 mock test with Maths, Reasoning and General Awareness questions, a question palette, negative marking and instant answers.">
   <meta name="robots" content="index, follow">
-  <link rel="canonical" href="https://rrbpracticeset.netlify.app/test.html">
+  <link rel="canonical" href="https://exampractice.sk0814629.workers.dev/test.html">
 
   <!-- Open Graph Tags -->
   <meta property="og:title" content="Free RRB NTPC Mock Test - Interactive CBT-1 Practice">
-  <meta property="og:description" content="Solve RRB CBT-1 practice questions one by one with timer, question palette, and instant score calculation.">
+  <meta property="og:description" content="Take a free timed RRB NTPC CBT-1 mock test with a question palette, negative marking and instant answers.">
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://rrbpracticeset.netlify.app/test.html">
+  <meta property="og:url" content="https://exampractice.sk0814629.workers.dev/test.html">
   <meta property="og:site_name" content="RRB Practice Set - Free RRB NTPC Mock Test">
 
   <link rel="stylesheet" href="css/style.css">
@@ -24,7 +23,7 @@
        <a href="index.html" class="brand">
         <!-- <span class="brand-title">RRB Practice Set</span>
         <span class="brand-sub">Free RRB NTPC Mock Test (Hindi + English)</span> -->
-        <img src="./image/Designer (1).png" alt="">
+        <img src="./image/Designer (1).png" alt="RRB Practice Set">
       </a>
       <button id="navToggle" class="nav-toggle" type="button" aria-expanded="false" aria-controls="siteNav">
         Menu ☰
@@ -32,6 +31,7 @@
       <nav id="siteNav" class="site-nav" aria-label="Main Navigation">
         <a href="index.html">Home</a>
         <a href="test.html?set=1" class="active">Practice Test</a>
+        <a href="dashboard.html">My Progress</a>
         <a href="about-exam.html">About Exam</a>
         <a href="contact.html">About &amp; Contact</a>
       </nav>
@@ -58,6 +58,11 @@
       </div>
     </div>
 
+    <!-- Status / Error / Draft Recovery Banner -->
+    <div id="testStateBanner" class="state-banner" style="display:none;" role="status"></div>
+    <div id="testStatusLive" class="sr-only" aria-live="polite"></div>
+
+    <div id="testWorkspace">
     <!-- Sticky Test Header & Timer -->
     <section class="test-topbar" aria-label="Test Status Bar">
       <div>
@@ -65,7 +70,7 @@
         <p id="testSetSub" style="margin:0;font-size:0.86rem;color:var(--muted);">Loading test...</p>
       </div>
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-        <div id="testTimer" class="timer-box" aria-live="polite">Time Left: 15:00</div>
+        <div id="testTimer" class="timer-box">Time Left: 15:00</div>
         <button id="submitOpenBtn" type="button" class="btn btn-primary btn-sm">Submit Test</button>
       </div>
     </section>
@@ -128,7 +133,7 @@
 
           <div id="questionPalette" class="palette-grid"></div>
 
-          <button type="button" class="btn btn-primary" style="width:100%;" onclick="document.getElementById('submitOpenBtn').click();">
+          <button id="sidebarSubmitBtn" type="button" class="btn btn-primary" style="width:100%;">
             Final Submit Test ✓
           </button>
         </section>
@@ -140,6 +145,7 @@
           <!-- Paste Google AdSense sidebar ad code here -->
         </div>
       </aside>
+    </div>
     </div>
   </main>
 
@@ -160,6 +166,7 @@
       <div class="footer-links">
         <a href="index.html">Home</a>
         <a href="test.html?set=1">Practice Test</a>
+        <a href="dashboard.html">My Progress</a>
         <a href="about-exam.html">About Exam</a>
         <a href="contact.html">About &amp; Contact</a>
       </div>
@@ -170,6 +177,8 @@
   </footer>
 
   <script src="js/questions.js"></script>
+  <script src="js/validator.js"></script>
+  <script src="js/attempt-service.js"></script>
   <script src="js/common.js"></script>
   <script src="js/test.js"></script>
 </body>

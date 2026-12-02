@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Practice Progress | RRB Practice Set</title>
+  <meta name="description" content="Review your RRB NTPC practice attempts, accuracy, study time and subject progress. Your guest dashboard stays in this browser.">
+  <meta name="robots" content="noindex, follow">
+  <link rel="canonical" href="https://exampractice.sk0814629.workers.dev/dashboard.html">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand"><img src="./image/Designer (1).png" alt="RRB Practice Set"></a>
+      <button id="navToggle" class="nav-toggle" type="button" aria-expanded="false" aria-controls="siteNav">Menu ☰</button>
+      <nav id="siteNav" class="site-nav" aria-label="Main Navigation">
+        <a href="index.html">Home</a>
+        <a href="test.html?set=1">Practice Test</a>
+        <a href="dashboard.html" class="active" aria-current="page">My Progress</a>
+        <a href="about-exam.html">About Exam</a>
+        <a href="contact.html">About &amp; Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container dashboard-main">
+    <section class="dashboard-intro">
+      <div>
+        <span class="hero-badge">Your practice summary</span>
+        <h1>My Progress</h1>
+        <p>Track your mock tests, accuracy and study time as you prepare for RRB NTPC.</p>
+      </div>
+      <a class="btn btn-primary" href="test.html?set=1">Start a practice test</a>
+    </section>
+
+    <div class="privacy-note" role="note">
+      Your results are saved only in this browser. They are not sent to a server or shared with other people.
+    </div>
+
+    <section class="stats-grid dashboard-stats" aria-label="Overall practice summary">
+      <div class="stat-card"><span id="dashAttempts" class="stat-val">0</span><span class="stat-lbl">Tests completed</span></div>
+      <div class="stat-card"><span id="dashAccuracy" class="stat-val">0%</span><span class="stat-lbl">Overall accuracy</span></div>
+      <div class="stat-card"><span id="dashQuestions" class="stat-val">0</span><span class="stat-lbl">Questions attempted</span></div>
+      <div class="stat-card"><span id="dashTime" class="stat-val">0m</span><span class="stat-lbl">Practice time</span></div>
+      <div class="stat-card"><span id="dashStreak" class="stat-val">0 days</span><span class="stat-lbl">Practice streak</span></div>
+    </section>
+
+    <div class="dashboard-grid">
+      <section class="card" aria-labelledby="weekHeading">
+        <div class="dashboard-section-heading">
+          <div><span class="eyebrow">Consistency</span><h2 id="weekHeading">Last 7 days</h2></div>
+          <span id="weekTotal" class="q-subject">0 questions</span>
+        </div>
+        <div id="weekChart" class="week-chart" role="img" aria-label="Questions attempted each day during the last seven days"></div>
+      </section>
+
+      <section class="card" aria-labelledby="subjectHeading">
+        <div class="dashboard-section-heading">
+          <div><span class="eyebrow">Review your results</span><h2 id="subjectHeading">Subject progress</h2></div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Subject</th><th>Attempted</th><th>Accuracy</th></tr></thead>
+            <tbody id="subjectProgressBody"><tr><td colspan="3">Complete a practice test to see your subject summary.</td></tr></tbody>
+          </table>
+        </div>
+        <p id="focusSuggestion" class="focus-suggestion" hidden></p>
+      </section>
+    </div>
+
+    <section class="card" aria-labelledby="recentHeading">
+      <div class="dashboard-section-heading">
+        <div><span class="eyebrow">Your history</span><h2 id="recentHeading">Recent tests</h2></div>
+        <a href="result.html">Open latest result</a>
+      </div>
+      <div id="dashboardEmpty" class="dashboard-empty" hidden>
+        <h3>Your progress will show up here</h3>
+        <p>Complete a practice set to start tracking your scores and accuracy.</p>
+        <a href="test.html?set=1" class="btn btn-primary">Try Set 1</a>
+      </div>
+      <div id="recentAttempts" class="history-list"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="test.html?set=1">Practice Test</a>
+        <a href="dashboard.html" aria-current="page">My Progress</a>
+        <a href="about-exam.html">About Exam</a>
+        <a href="contact.html">About &amp; Contact</a>
+      </div>
+      <p style="margin:0;"><strong>Disclaimer:</strong> This is a free practice website, not an official RRB / Indian Railways website.</p>
+    </div>
+  </footer>
+
+  <script src="js/questions.js"></script>
+  <script src="js/validator.js"></script>
+  <script src="js/attempt-service.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>

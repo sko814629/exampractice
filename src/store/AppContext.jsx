@@ -1,0 +1,664 @@
+import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
+import legacyData from "../data/legacyQuestions.json";
+import { DEFAULT_EXAMS, DEFAULT_SUBJECTS, DEFAULT_TOPICS } from "../data/catalog";
+import { isSupabaseConfigured, supabase } from "../lib/supabase";
+import { computeStudyStreak, verifyAndGradeAttempt } from "../utils/quizEngine";
+
+const AppContext = createContext(null);
+
+const KEYS = {
+  DARK: "railprep_dark_v1",
+  LANG: "railprep_lang_v1",
+  QUESTIONS: "railprep_questions_v1",
+  EXAMS: "railprep_exams_v1",
+  SUBJECTS: "railprep_subjects_v1",
+  TOPICS: "railprep_topics_v1",
+  SETS: "railprep_sets_v1",
+  PYQ_PAPERS: "railprep_pyq_papers_v1",
+  ANNOUNCEMENTS: "railprep_announcements_v1",
+  REPORTS: "railprep_reports_v1",
+  ATTEMPTS: "railprep_attempts_v2",
+  BOOKMARKS: "railprep_bookmarks_v1",
+  REVISIONS: "railprep_revisions_v1",
+  DRAFTS: "railprep_drafts_v1",
+  GUEST_PROFILE: "railprep_guest_profile_v1",
+  LEGACY_SET_BADGES: "rrb_set_history"
+};
+
+function readStorage(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return fallback;
+    const parsed = JSON.parse(raw);
+    return parsed ?? fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function writeStorage(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // Ignore quota/private-mode storage errors
+  }
+}
+
+function makeUuid() {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return crypto.randomUUID();
+  }
+  return "id_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 9);
+}
+
+export function AppProvider({ children }) {
+  const [darkMode, setDarkMode] = useState(() => Boolean(readStorage(KEYS.DARK, false)));
+  const [lang, setLang] = useState(() => readStorage(KEYS.LANG, "bi"));
+
+  // Dynamic Catalog & Question Bank (Admin edits propagate immediately)
+  const [exams, setExams] = useState(() => readStorage(KEYS.EXAMS, DEFAULT_EXAMS));
+  const [subjects, setSubjects] = useState(() => readStorage(KEYS.SUBJECTS, DEFAULT_SUBJECTS));
+  const [topics, setTopics] = useState(() => readStorage(KEYS.TOPICS, DEFAULT_TOPICS));
+  const [sets, setSets] = useState(() => readStorage(KEYS.SETS, legacyData.sets));
+  const [questions, setQuestions] = useState(() => {
+    const stored = readStorage(KEYS.QUESTIONS, null);
+    if (Array.isArray(stored) && stored.length > 0) return stored;
+    return legacyData.questions;
+  });
+  const [pyqPapers, setPyqPapers] = useState(() => readStorage(KEYS.PYQ_PAPERS, []));
+  const [announcements, setAnnouncements] = useState(() => readStorage(KEYS.ANNOUNCEMENTS, []));
+  const [reports, setReports] = useState(() => readStorage(KEYS.REPORTS, []));
+
+  // User Auth & Profile
+  const [user, setUser] = useState(null);
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [authLoading, setAuthLoading] = useState(isSupabaseConfigured);
+  const [profile, setProfile] = useState(() =>
+    readStorage(KEYS.GUEST_PROFILE, {
+      displayName: "Guest Aspirant",
+      targetExamSlug: "rrb-ntpc-cbt-1",
+      preferredLanguage: "bi"
+    })
+  );
+
+  // Student Progress & Smart Revision State
+  const [rawAttempts, setRawAttempts] = useState(() => readStorage(KEYS.ATTEMPTS, []));
+  const [bookmarks, setBookmarks] = useState(() => readStorage(KEYS.BOOKMARKS, []));
+  const [revisions, setRevisions] = useState(() => readStorage(KEYS.REVISIONS, {}));
+  const [drafts, setDrafts] = useState(() => readStorage(KEYS.DRAFTS, {}));
+  const [toast, setToast] = useState(null);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark", darkMode);
+    writeStorage(KEYS.DARK, darkMode);
+  }, [darkMode]);
+
+  useEffect(() => {
+    writeStorage(KEYS.LANG, lang);
+  }, [lang]);
+
+  useEffect(() => { writeStorage(KEYS.EXAMS, exams); }, [exams]);
+  useEffect(() => { writeStorage(KEYS.SUBJECTS, subjects); }, [subjects]);
+  useEffect(() => { writeStorage(KEYS.TOPICS, topics); }, [topics]);
+  useEffect(() => { writeStorage(KEYS.SETS, sets); }, [sets]);
+  useEffect(() => { writeStorage(KEYS.QUESTIONS, questions); }, [questions]);
+  useEffect(() => { writeStorage(KEYS.PYQ_PAPERS, pyqPapers); }, [pyqPapers]);
+  useEffect(() => { writeStorage(KEYS.ANNOUNCEMENTS, announcements); }, [announcements]);
+  useEffect(() => { writeStorage(KEYS.REPORTS, reports); }, [reports]);
+  useEffect(() => { writeStorage(KEYS.ATTEMPTS, rawAttempts); }, [rawAttempts]);
+  useEffect(() => { writeStorage(KEYS.BOOKMARKS, bookmarks); }, [bookmarks]);
+  useEffect(() => { writeStorage(KEYS.REVISIONS, revisions); }, [revisions]);
+  useEffect(() => { writeStorage(KEYS.DRAFTS, drafts); }, [drafts]);
+  useEffect(() => { writeStorage(KEYS.GUEST_PROFILE, profile); }, [profile]);
+
+  // Hydrate Supabase Auth & Role if configured
+  useEffect(() => {
+    if (!isSupabaseConfigured || !supabase) {
+      setAuthLoading(false);
+      return;
+    }
+
+    let active = true;
+    async function syncSession(session) {
+      if (!active) return;
+      const currentUser = session?.user ?? null;
+      setUser(currentUser);
+
+      if (currentUser) {
+        const [{ data: roleData }, { data: profData }] = await Promise.all([
+          supabase.from("admin_roles").select("role").eq("user_id", currentUser.id).maybeSingle(),
+          supabase.from("profiles").select("*").eq("id", currentUser.id).maybeSingle()
+        ]);
+        if (!active) return;
+        setIsAdmin(Boolean(roleData && ["admin", "editor"].includes(roleData.role)));
+        if (profData) {
+          setProfile({
+            displayName: profData.display_name || currentUser.email,
+            targetExamSlug: profData.target_exam_slug || "rrb-ntpc-cbt-1",
+            preferredLanguage: profData.preferred_language || "bi"
+          });
+        }
+      } else {
+        setIsAdmin(false);
+      }
+      setAuthLoading(false);
+    }
+
+    supabase.auth.getSession().then(({ data }) => syncSession(data.session));
+    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => syncSession(session));
+    return () => {
+      active = false;
+      sub?.subscription?.unsubscribe();
+    };
+  }, []);
+
+  function notify(message, type = "info") {
+    setToast({ id: Date.now(), message, type });
+    setTimeout(() => {
+      setToast((prev) => (prev && Date.now() - prev.id >= 3800 ? null : prev));
+    }, 4000);
+  }
+
+  // Always re-verify stored attempts against current trusted question bank so localStorage score edits have zero effect
+  const verifiedAttempts = useMemo(() => {
+    const qMap = new Map(questions.map((q) => [q.id, q]));
+    const out = [];
+    for (const raw of rawAttempts) {
+      const assigned = (raw.questionIds || []).map((id) => qMap.get(id)).filter(Boolean);
+      if (!assigned.length) continue;
+      const graded = verifyAndGradeAttempt({
+        attemptId: raw.attemptId,
+        title: raw.title,
+        mode: raw.mode,
+        setNumber: raw.setNumber ?? null,
+        examSlug: raw.examSlug || "rrb-ntpc-cbt-1",
+        assignedQuestions: assigned,
+        optionOrders: raw.optionOrders || null,
+        answerMap: raw.answerMap || {},
+        timeSpentMap: raw.timeSpentMap || {},
+        positiveMarks: raw.positiveMarks ?? 1,
+        negativeMarks: raw.negativeMarks ?? 1 / 3,
+        durationSeconds: raw.durationSeconds ?? 1800,
+        timeTakenSec: raw.timeTakenSec ?? 0,
+        submittedAt: raw.submittedAt
+      });
+      if (graded.ok) out.push(graded.result);
+    }
+    return out;
+  }, [rawAttempts, questions]);
+
+  // Published questions for students
+  const publishedQuestions = useMemo(
+    () => questions.filter((q) => q.isPublished !== false),
+    [questions]
+  );
+
+  // Wrong answer notebook derived from real verified attempts
+  const wrongQuestionIds = useMemo(() => {
+    const ids = new Set();
+    for (const att of verifiedAttempts) {
+      for (const item of att.reviewItems) {
+        if (item.status === "wrong") ids.add(item.questionId);
+      }
+    }
+    return Array.from(ids);
+  }, [verifiedAttempts]);
+
+  // Dashboard metrics derived strictly from real attempts
+  const dashboardStats = useMemo(() => {
+    const totalTests = verifiedAttempts.length;
+    let totalQuestions = 0;
+    let totalCorrect = 0;
+    let totalWrong = 0;
+    let scoreSum = 0;
+    let highestScore = 0;
+    const subjectAgg = {};
+    const topicAgg = {};
+
+    for (const att of verifiedAttempts) {
+      totalQuestions += att.correct + att.wrong;
+      totalCorrect += att.correct;
+      totalWrong += att.wrong;
+      scoreSum += att.score;
+      if (att.score > highestScore) highestScore = att.score;
+
+      Object.entries(att.sectionStats || {}).forEach(([sub, s]) => {
+        if (!subjectAgg[sub]) subjectAgg[sub] = { subject: sub, correct: 0, wrong: 0, total: 0 };
+        subjectAgg[sub].correct += s.correct;
+        subjectAgg[sub].wrong += s.wrong;
+        subjectAgg[sub].total += s.total;
+      });
+
+      Object.entries(att.topicStats || {}).forEach(([tSlug, t]) => {
+        if (!topicAgg[tSlug]) topicAgg[tSlug] = { topicSlug: tSlug, correct: 0, wrong: 0, total: 0 };
+        topicAgg[tSlug].correct += t.correct;
+        topicAgg[tSlug].wrong += t.wrong;
+        topicAgg[tSlug].total += t.total;
+      });
+    }
+
+    const accuracy = totalQuestions > 0 ? Number(((totalCorrect / totalQuestions) * 100).toFixed(1)) : 0;
+    const averageScore = totalTests > 0 ? Number((scoreSum / totalTests).toFixed(2)) : 0;
+    const streak = computeStudyStreak(verifiedAttempts);
+
+    const subjectPerformance = Object.values(subjectAgg).map((s) => {
+      const att = s.correct + s.wrong;
+      return {
+        ...s,
+        accuracy: att > 0 ? Number(((s.correct / att) * 100).toFixed(1)) : 0
+      };
+    });
+
+    const topicPerformance = Object.values(topicAgg).map((t) => {
+      const att = t.correct + t.wrong;
+      return {
+        ...t,
+        accuracy: att > 0 ? Number(((t.correct / att) * 100).toFixed(1)) : 0
+      };
+    });
+
+    const weakTopics = topicPerformance
+      .filter((t) => t.correct + t.wrong > 0 && t.accuracy < 65)
+      .sort((a, b) => a.accuracy - b.accuracy);
+
+    const strongTopics = topicPerformance
+      .filter((t) => t.correct + t.wrong > 0 && t.accuracy >= 65)
+      .sort((a, b) => b.accuracy - a.accuracy);
+
+    // Weekly progress grouped by date (last 7 active/recent days)
+    const dayMap = new Map();
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date(Date.now() - i * 86400000).toISOString().slice(0, 10);
+      dayMap.set(d, { day: d.slice(5), attempted: 0, correct: 0, accuracy: 0 });
+    }
+    verifiedAttempts.forEach((att) => {
+      const d = String(att.submittedAt || "").slice(0, 10);
+      if (dayMap.has(d)) {
+        const entry = dayMap.get(d);
+        entry.attempted += att.correct + att.wrong;
+        entry.correct += att.correct;
+        entry.accuracy = entry.attempted > 0 ? Math.round((entry.correct / entry.attempted) * 100) : 0;
+      }
+    });
+
+    return {
+      totalTests,
+      totalQuestions,
+      totalCorrect,
+      totalWrong,
+      accuracy,
+      averageScore,
+      highestScore: totalTests > 0 ? Number(highestScore.toFixed(2)) : 0,
+      streak,
+      subjectPerformance,
+      topicPerformance,
+      weakTopics,
+      strongTopics,
+      weeklyProgress: Array.from(dayMap.values())
+    };
+  }, [verifiedAttempts]);
+
+  // Draft management
+  function saveDraft(draftKey, draftPayload) {
+    setDrafts((prev) => ({
+      ...prev,
+      [draftKey]: { ...draftPayload, updatedAt: Date.now() }
+    }));
+  }
+
+  function clearDraft(draftKey) {
+    setDrafts((prev) => {
+      const next = { ...prev };
+      delete next[draftKey];
+      return next;
+    });
+  }
+
+  // Submit & grade attempt
+  function submitAttempt({
+    attemptId = makeUuid(),
+    draftKey = null,
+    title,
+    mode = "mock",
+    setNumber = null,
+    examSlug = "rrb-ntpc-cbt-1",
+    assignedQuestions,
+    optionOrders = null,
+    answerMap = {},
+    timeSpentMap = {},
+    positiveMarks = 1,
+    negativeMarks = 1 / 3,
+    durationSeconds = 900,
+    timeTakenSec = 0
+  }) {
+    const graded = verifyAndGradeAttempt({
+      attemptId,
+      title,
+      mode,
+      setNumber,
+      examSlug,
+      assignedQuestions,
+      optionOrders,
+      answerMap,
+      timeSpentMap,
+      positiveMarks,
+      negativeMarks,
+      durationSeconds,
+      timeTakenSec,
+      submittedAt: new Date().toISOString()
+    });
+
+    if (!graded.ok) {
+      notify(graded.error, "error");
+      return graded;
+    }
+
+    // Store ONLY raw ungraded submission snapshot; score is always recomputed
+    const rawRecord = {
+      attemptId: graded.result.attemptId,
+      title,
+      mode,
+      setNumber,
+      examSlug,
+      questionIds: assignedQuestions.map((q) => q.id),
+      optionOrders,
+      answerMap,
+      timeSpentMap,
+      positiveMarks,
+      negativeMarks,
+      durationSeconds,
+      timeTakenSec: graded.result.timeTakenSec,
+      submittedAt: graded.result.submittedAt
+    };
+
+    setRawAttempts((prev) => {
+      const filtered = prev.filter((a) => a.attemptId !== rawRecord.attemptId);
+      return [rawRecord, ...filtered].slice(0, 150);
+    });
+
+    if (setNumber !== null && setNumber !== undefined) {
+      const badges = readStorage(KEYS.LEGACY_SET_BADGES, {});
+      badges[String(setNumber)] = {
+        score: graded.result.formattedScore,
+        total: graded.result.totalQuestions,
+        accuracy: String(graded.result.accuracy),
+        attemptId: graded.result.attemptId,
+        submittedAt: graded.result.submittedAt
+      };
+      writeStorage(KEYS.LEGACY_SET_BADGES, badges);
+    }
+
+    if (draftKey) clearDraft(draftKey);
+    notify("Test submitted and graded!", "success");
+    return graded;
+  }
+
+  // Bookmarks / Difficult / Collections / Revisions
+  function toggleBookmark(questionId, tag = "bookmark", collectionName = "General") {
+    setBookmarks((prev) => {
+      const exists = prev.find((b) => b.questionId === questionId && b.tag === tag);
+      if (exists) {
+        notify("Removed from saved list", "info");
+        return prev.filter((b) => !(b.questionId === questionId && b.tag === tag));
+      }
+      notify(tag === "difficult" ? "Saved to Difficult Questions" : "Question bookmarked", "success");
+      return [
+        { id: makeUuid(), questionId, tag, collectionName, createdAt: new Date().toISOString() },
+        ...prev
+      ];
+    });
+  }
+
+  function isBookmarked(questionId, tag = "bookmark") {
+    return bookmarks.some((b) => b.questionId === questionId && b.tag === tag);
+  }
+
+  function markRevised(questionId) {
+    setRevisions((prev) => {
+      const cur = prev[questionId] || { count: 0, lastRevisedAt: null };
+      return {
+        ...prev,
+        [questionId]: { count: cur.count + 1, lastRevisedAt: new Date().toISOString() }
+      };
+    });
+    notify("Marked as revised!", "success");
+  }
+
+  function reportQuestion(questionId, reason, details = "") {
+    setReports((prev) => [
+      {
+        id: makeUuid(),
+        questionId,
+        reason,
+        details,
+        status: "open",
+        reportedBy: user?.email || profile.displayName || "Guest",
+        createdAt: new Date().toISOString()
+      },
+      ...prev
+    ]);
+    notify("Question report submitted for admin review.", "success");
+  }
+
+  // Auth Actions
+  async function signIn(email, password) {
+    if (!isSupabaseConfigured || !supabase) {
+      return { ok: false, error: "Supabase Auth is not configured in .env.local yet. You can continue using full Guest Practice mode." };
+    }
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) return { ok: false, error: error.message };
+    notify("Signed in successfully!", "success");
+    return { ok: true, user: data.user };
+  }
+
+  async function signUp(email, password, displayName) {
+    if (!isSupabaseConfigured || !supabase) {
+      return { ok: false, error: "Supabase Auth is not configured in .env.local yet. Guest Practice works without registration." };
+    }
+    const { data, error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: { data: { display_name: displayName } }
+    });
+    if (error) return { ok: false, error: error.message };
+    if (data.user) {
+      await supabase.from("profiles").upsert({ id: data.user.id, display_name: displayName || email });
+    }
+    notify("Account created! Check your email if confirmation is enabled.", "success");
+    return { ok: true, user: data.user };
+  }
+
+  async function signOut() {
+    if (isSupabaseConfigured && supabase) {
+      await supabase.auth.signOut();
+    }
+    setUser(null);
+    setIsAdmin(false);
+    notify("Signed out.", "info");
+  }
+
+  function updateProfile(patch) {
+    setProfile((prev) => ({ ...prev, ...patch }));
+    if (isSupabaseConfigured && supabase && user) {
+      supabase.from("profiles").upsert({
+        id: user.id,
+        display_name: patch.displayName ?? profile.displayName,
+        target_exam_slug: patch.targetExamSlug ?? profile.targetExamSlug,
+        preferred_language: patch.preferredLanguage ?? profile.preferredLanguage
+      });
+    }
+    notify("Profile updated.", "success");
+  }
+
+  // Admin Operations (protected by server-verified isAdmin when Supabase is connected)
+  function canUseAdmin() {
+    if (isSupabaseConfigured && !isAdmin) {
+      notify("Access denied: Server-verified admin role required.", "error");
+      return false;
+    }
+    return true;
+  }
+
+  function upsertQuestion(q) {
+    if (!canUseAdmin()) return false;
+    const item = { ...q, id: q.id?.trim() || `q_${Date.now()}` };
+    setQuestions((prev) => {
+      const idx = prev.findIndex((x) => x.id === item.id);
+      if (idx >= 0) {
+        const copy = [...prev];
+        copy[idx] = { ...copy[idx], ...item };
+        return copy;
+      }
+      return [item, ...prev];
+    });
+    notify("Question saved & published to student bank.", "success");
+    return true;
+  }
+
+  function deleteQuestion(questionId) {
+    if (!canUseAdmin()) return false;
+    setQuestions((prev) => prev.filter((q) => q.id !== questionId));
+    notify("Question deleted.", "info");
+    return true;
+  }
+
+  function togglePublishQuestion(questionId) {
+    if (!canUseAdmin()) return false;
+    setQuestions((prev) =>
+      prev.map((q) => (q.id === questionId ? { ...q, isPublished: q.isPublished === false } : q))
+    );
+    notify("Question publish status updated.", "info");
+    return true;
+  }
+
+  function bulkImportQuestions(rows) {
+    if (!canUseAdmin()) return 0;
+    setQuestions((prev) => {
+      const map = new Map(prev.map((q) => [q.id, q]));
+      rows.forEach((r) => map.set(r.id, r));
+      return Array.from(map.values());
+    });
+    notify(`Imported ${rows.length} validated questions.`, "success");
+    return rows.length;
+  }
+
+  function upsertExam(exam) {
+    if (!canUseAdmin()) return false;
+    setExams((prev) => {
+      const exists = prev.some((e) => e.slug === exam.slug);
+      return exists ? prev.map((e) => (e.slug === exam.slug ? exam : e)) : [...prev, exam];
+    });
+    notify("Exam category saved.", "success");
+    return true;
+  }
+
+  function upsertSubject(subject) {
+    if (!canUseAdmin()) return false;
+    setSubjects((prev) => {
+      const exists = prev.some((s) => s.slug === subject.slug);
+      return exists ? prev.map((s) => (s.slug === subject.slug ? subject : s)) : [...prev, subject];
+    });
+    notify("Subject saved.", "success");
+    return true;
+  }
+
+  function upsertTopic(topic) {
+    if (!canUseAdmin()) return false;
+    setTopics((prev) => {
+      const exists = prev.some((t) => t.slug === topic.slug);
+      return exists ? prev.map((t) => (t.slug === topic.slug ? topic : t)) : [...prev, topic];
+    });
+    notify("Topic saved.", "success");
+    return true;
+  }
+
+  function upsertSet(practiceSet) {
+    if (!canUseAdmin()) return false;
+    setSets((prev) => {
+      const exists = prev.some((s) => s.slug === practiceSet.slug);
+      return exists ? prev.map((s) => (s.slug === practiceSet.slug ? practiceSet : s)) : [...prev, practiceSet];
+    });
+    notify("Practice / Mock set saved.", "success");
+    return true;
+  }
+
+  function addPyqPaper(paper) {
+    if (!canUseAdmin()) return false;
+    setPyqPapers((prev) => [{ ...paper, id: paper.id || makeUuid(), createdAt: new Date().toISOString() }, ...prev]);
+    notify("Verified previous-year paper added.", "success");
+    return true;
+  }
+
+  function addAnnouncement(item) {
+    if (!canUseAdmin()) return false;
+    setAnnouncements((prev) => [{ ...item, id: makeUuid(), createdAt: new Date().toISOString() }, ...prev]);
+    notify("Announcement published.", "success");
+    return true;
+  }
+
+  function resolveReport(reportId, status = "resolved") {
+    if (!canUseAdmin()) return false;
+    setReports((prev) => prev.map((r) => (r.id === reportId ? { ...r, status } : r)));
+    notify("Report status updated.", "info");
+    return true;
+  }
+
+  const value = {
+    darkMode,
+    setDarkMode,
+    lang,
+    setLang,
+    exams,
+    subjects,
+    topics,
+    sets,
+    questions,
+    publishedQuestions,
+    pyqPapers,
+    announcements,
+    reports,
+    user,
+    isAdmin,
+    authLoading,
+    profile,
+    isSupabaseConfigured,
+    attempts: verifiedAttempts,
+    bookmarks,
+    revisions,
+    wrongQuestionIds,
+    drafts,
+    dashboardStats,
+    toast,
+    notify,
+    saveDraft,
+    clearDraft,
+    submitAttempt,
+    toggleBookmark,
+    isBookmarked,
+    markRevised,
+    reportQuestion,
+    signIn,
+    signUp,
+    signOut,
+    updateProfile,
+    upsertQuestion,
+    deleteQuestion,
+    togglePublishQuestion,
+    bulkImportQuestions,
+    upsertExam,
+    upsertSubject,
+    upsertTopic,
+    upsertSet,
+    addPyqPaper,
+    addAnnouncement,
+    resolveReport
+  };
+
+  return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
+}
+
+export function useApp() {
+  const ctx = useContext(AppContext);
+  if (!ctx) throw new Error("useApp must be used inside AppProvider");
+  return ctx;
+}

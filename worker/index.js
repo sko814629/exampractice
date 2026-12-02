@@ -1,0 +1,565 @@
+const MAX_QUESTIONS_PER_PAGE = 50;
+const MAX_ATTEMPT_QUESTIONS = 100;
+const MAX_EXAM_SECONDS = 3 * 60 * 60;
+
+function json(data, status, request, env, extraHeaders) {
+  const headers = new Headers({
+    "Content-Type": "application/json; charset=utf-8",
+    "Cache-Control": "no-store",
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "no-referrer"
+  });
+  const origin = request.headers.get("Origin");
+  if (origin && isAllowedOrigin(origin, request, env)) {
+    headers.set("Access-Control-Allow-Origin", origin);
+    headers.set("Vary", "Origin");
+  }
+  if (extraHeaders) Object.keys(extraHeaders).forEach((key) => headers.set(key, extraHeaders[key]));
+  return new Response(JSON.stringify(data), { status: status || 200, headers });
+}
+
+function isAllowedOrigin(origin, request, env) {
+  const configured = String(env.ALLOWED_ORIGINS || "")
+    .split(",").map((value) => value.trim()).filter(Boolean);
+  return configured.includes(origin) || origin === new URL(request.url).origin;
+}
+
+function badRequest(message) {
+  const error = new Error(message);
+  error.status = 400;
+  return error;
+}
+
+function notFound(message) {
+  const error = new Error(message || "Not found.");
+  error.status = 404;
+  return error;
+}
+
+function unauthorized() {
+  const error = new Error("Unauthorized.");
+  error.status = 401;
+  return error;
+}
+
+async function readJson(request, maxBytes) {
+  const contentLength = Number(request.headers.get("Content-Length") || 0);
+  if (contentLength > (maxBytes || 65536)) throw badRequest("Request body is too large.");
+  let value;
+  try {
+    value = await request.json();
+  } catch (error) {
+    throw badRequest("Request body must be valid JSON.");
+  }
+  if (!value || typeof value !== "object" || Array.isArray(value)) throw badRequest("Request body must be a JSON object.");
+  return value;
+}
+
+function cleanText(value, maxLength) {
+  if (typeof value !== "string") return null;
+  const text = value.trim();
+  if (!text || text.length > maxLength) return null;
+  return text;
+}
+
+function toPublicQuestionRows(rows) {
+  const questions = [];
+  const byId = new Map();
+  rows.forEach((row) => {
+    let question = byId.get(row.id);
+    if (!question) {
+      question = {
+        id: row.id,
+        examId: row.exam_id,
+        subject: row.subject_name,
+        topic: row.topic_name,
+        difficulty: row.difficulty,
+        language: row.language,
+        questionEn: row.question_en,
+        questionHi: row.question_hi,
+        text: row.legacy_text,
+        options: []
+      };
+      byId.set(row.id, question);
+      questions.push(question);
+    }
+    if (row.option_index !== null && row.option_index !== undefined) {
+      question.options.push({
+        index: row.option_index,
+        en: row.option_en,
+        hi: row.option_hi,
+        text: row.option_legacy
+      });
+    }
+  });
+  questions.forEach((question) => question.options.sort((a, b) => a.index - b.index));
+  return questions;
+}
+
+async function questionRows(env, whereSql, bindings, limit, offset, orderSql) {
+  const sql = `SELECT q.id, q.exam_id, s.name AS subject_name, t.name AS topic_name,
+      q.question_en, q.question_hi, q.legacy_text, q.language, q.difficulty,
+      o.option_index, o.text_en AS option_en, o.text_hi AS option_hi, o.legacy_text AS option_legacy
+    FROM questions q
+    JOIN subjects s ON s.id = q.subject_id
+    LEFT JOIN topics t ON t.id = q.topic_id
+    LEFT JOIN question_options o ON o.question_id = q.id
+    WHERE ${whereSql}
+    ORDER BY ${orderSql}
+    LIMIT ? OFFSET ?`;
+  const result = await env.DB.prepare(sql).bind(...bindings, limit, offset).all();
+  return toPublicQuestionRows(result.results || []);
+}
+
+async function publicQuestions(request, env, url, examSlug) {
+  const exam = await env.DB.prepare("SELECT id FROM exams WHERE slug = ? AND status = 'active'").bind(examSlug).first();
+  if (!exam) throw notFound("Exam category is unavailable.");
+
+  const params = url.searchParams;
+  const page = Math.max(1, Math.min(10000, Number.parseInt(params.get("page") || "1", 10) || 1));
+  const limit = Math.max(1, Math.min(MAX_QUESTIONS_PER_PAGE, Number.parseInt(params.get("limit") || "20", 10) || 20));
+  const filters = ["q.exam_id = ?", "q.status = 'published'"];
+  const values = [exam.id];
+  ["subject", "topic", "difficulty"].forEach((key) => {
+    const value = cleanText(params.get(key) || "", 80);
+    if (!value) return;
+    const columns = { subject: "s.slug", topic: "t.slug", difficulty: "q.difficulty" };
+    filters.push(columns[key] + " = ?");
+    values.push(value.toLowerCase());
+  });
+  const offset = (page - 1) * limit;
+  const questions = await questionRows(env, filters.join(" AND "), values, limit, offset, "q.id ASC, o.option_index ASC");
+  return json({ exam: examSlug, page, limit, questions }, 200, request, env);
+}
+
+async function selectedQuestions(env, ids) {
+  if (!Array.isArray(ids) || ids.length === 0 || ids.length > MAX_ATTEMPT_QUESTIONS) return [];
+  const placeholders = ids.map(() => "?").join(",");
+  const result = await env.DB.prepare(`SELECT q.id, q.exam_id, s.name AS subject_name, t.name AS topic_name,
+      q.question_en, q.question_hi, q.legacy_text, q.language, q.difficulty,
+      o.option_index, o.text_en AS option_en, o.text_hi AS option_hi, o.legacy_text AS option_legacy
+    FROM questions q
+    JOIN subjects s ON s.id = q.subject_id
+    LEFT JOIN topics t ON t.id = q.topic_id
+    LEFT JOIN question_options o ON o.question_id = q.id
+    WHERE q.status = 'published' AND q.id IN (${placeholders})
+    ORDER BY q.id ASC, o.option_index ASC`).bind(...ids).all();
+  const ordered = toPublicQuestionRows(result.results || []);
+  const byId = new Map(ordered.map((question) => [question.id, question]));
+  return ids.map((id) => byId.get(id)).filter(Boolean);
+}
+
+async function hashToken(token) {
+  const bytes = new TextEncoder().encode(token);
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(digest), (value) => value.toString(16).padStart(2, "0")).join("");
+}
+
+function randomToken() {
+  const bytes = crypto.getRandomValues(new Uint8Array(32));
+  return Array.from(bytes, (value) => value.toString(16).padStart(2, "0")).join("");
+}
+
+async function authAttempt(request, env, attemptId) {
+  const match = /^Bearer ([a-f0-9]{64})$/.exec(request.headers.get("Authorization") || "");
+  if (!match) throw unauthorized();
+  const tokenHash = await hashToken(match[1]);
+  const attempt = await env.DB.prepare("SELECT * FROM attempts WHERE id = ? AND guest_token_hash = ?")
+    .bind(attemptId, tokenHash).first();
+  if (!attempt) throw unauthorized();
+  return attempt;
+}
+
+function isExpired(attempt) {
+  const started = Date.parse(attempt.started_at);
+  return !Number.isFinite(started) || Date.now() >= started + Number(attempt.time_limit_seconds) * 1000;
+}
+
+async function getAttemptQuestions(env, attemptId) {
+  const result = await env.DB.prepare("SELECT question_id FROM attempt_questions WHERE attempt_id = ? ORDER BY position")
+    .bind(attemptId).all();
+  return (result.results || []).map((row) => row.question_id);
+}
+
+async function createAttempt(request, env) {
+  const body = await readJson(request);
+  const examSlug = cleanText(body.examSlug, 80);
+  const exam = examSlug && await env.DB.prepare("SELECT id FROM exams WHERE slug = ? AND status = 'active'").bind(examSlug).first();
+  if (!exam) throw badRequest("Choose an active exam category.");
+
+  let questionIds = [];
+  let mockTestId = null;
+  let durationSeconds = Number(body.durationSeconds || 900);
+  let positiveMarks = Number(body.positiveMarks ?? 1);
+  let negativeMarks = Number(body.negativeMarks ?? (1 / 3));
+
+  if (body.mockTestId) {
+    const mockTest = await env.DB.prepare("SELECT * FROM mock_tests WHERE id = ? AND exam_id = ? AND status = 'published'")
+      .bind(String(body.mockTestId), exam.id).first();
+    if (!mockTest) throw notFound("Mock test is unavailable.");
+    const items = await env.DB.prepare("SELECT question_id FROM mock_test_items WHERE mock_test_id = ? ORDER BY position")
+      .bind(mockTest.id).all();
+    questionIds = (items.results || []).map((item) => item.question_id);
+    mockTestId = mockTest.id;
+    durationSeconds = mockTest.duration_seconds;
+    positiveMarks = mockTest.positive_marks;
+    negativeMarks = mockTest.negative_marks;
+  } else {
+    const count = Math.max(1, Math.min(MAX_ATTEMPT_QUESTIONS, Number.parseInt(body.questionCount || "15", 10) || 15));
+    const filters = ["q.exam_id = ?", "q.status = 'published'"];
+    const bindings = [exam.id];
+    const slugs = ["subjectSlug", "topicSlug", "difficulty"];
+    const columns = { subjectSlug: "s.slug", topicSlug: "t.slug", difficulty: "q.difficulty" };
+    slugs.forEach((key) => {
+      const value = cleanText(body[key] || "", 80);
+      if (!value) return;
+      filters.push(columns[key] + " = ?");
+      bindings.push(value.toLowerCase());
+    });
+    const excluded = Array.isArray(body.excludeQuestionIds)
+      ? body.excludeQuestionIds.filter((id) => typeof id === "string" && /^[a-zA-Z0-9_-]{1,80}$/.test(id)).slice(0, 200)
+      : [];
+    let excludeSql = "";
+    if (excluded.length) {
+      excludeSql = ` AND q.id NOT IN (${excluded.map(() => "?").join(",")})`;
+    }
+    const selectionSql = `SELECT q.id FROM questions q
+      JOIN subjects s ON s.id = q.subject_id
+      LEFT JOIN topics t ON t.id = q.topic_id
+      WHERE ${filters.join(" AND ")}${excludeSql} ORDER BY RANDOM() LIMIT ?`;
+    const selection = await env.DB.prepare(selectionSql).bind(...bindings, ...excluded, count).all();
+    questionIds = (selection.results || []).map((row) => row.id);
+    if (questionIds.length < count && excluded.length) {
+      const fallback = await env.DB.prepare(`SELECT q.id FROM questions q
+        JOIN subjects s ON s.id = q.subject_id
+        LEFT JOIN topics t ON t.id = q.topic_id
+        WHERE ${filters.join(" AND ")} ORDER BY RANDOM() LIMIT ?`).bind(...bindings, count).all();
+      questionIds = (fallback.results || []).map((row) => row.id);
+    }
+  }
+
+  if (questionIds.length === 0 || questionIds.length > MAX_ATTEMPT_QUESTIONS) {
+    throw badRequest("No available questions match this practice setup.");
+  }
+  if (!Number.isInteger(durationSeconds) || durationSeconds < 60 || durationSeconds > MAX_EXAM_SECONDS ||
+      !Number.isFinite(positiveMarks) || positiveMarks < 0 || positiveMarks > 10 ||
+      !Number.isFinite(negativeMarks) || negativeMarks < 0 || negativeMarks > 10) {
+    throw badRequest("The time or marking configuration is invalid.");
+  }
+
+  const questions = await selectedQuestions(env, questionIds);
+  if (questions.length !== questionIds.length) throw new Error("Question bank changed while creating attempt.");
+
+  const attemptId = crypto.randomUUID();
+  const token = randomToken();
+  const tokenHash = await hashToken(token);
+  const statements = [env.DB.prepare("INSERT INTO attempts (id, guest_token_hash, mock_test_id, exam_id, time_limit_seconds, positive_marks, negative_marks) VALUES (?, ?, ?, ?, ?, ?, ?)")
+    .bind(attemptId, tokenHash, mockTestId, exam.id, durationSeconds, positiveMarks, negativeMarks)];
+  questionIds.forEach((questionId, position) => {
+    statements.push(env.DB.prepare("INSERT INTO attempt_questions (attempt_id, question_id, position) VALUES (?, ?, ?)")
+      .bind(attemptId, questionId, position));
+  });
+  await env.DB.batch(statements);
+  return json({
+    attemptId,
+    accessToken: token,
+    durationSeconds,
+    positiveMarks,
+    negativeMarks,
+    questions
+  }, 201, request, env);
+}
+
+async function saveAttemptAnswers(request, env, attemptId) {
+  const attempt = await authAttempt(request, env, attemptId);
+  if (attempt.status !== "in_progress") throw badRequest("This attempt is already closed.");
+  if (isExpired(attempt)) {
+    await env.DB.prepare("UPDATE attempts SET status = 'expired' WHERE id = ? AND status = 'in_progress'").bind(attemptId).run();
+    const error = new Error("The test time has ended.");
+    error.status = 410;
+    throw error;
+  }
+  const body = await readJson(request);
+  if (!Array.isArray(body.answers) || body.answers.length > MAX_ATTEMPT_QUESTIONS) throw badRequest("Answers must be an array of up to 100 questions.");
+  const assigned = new Set(await getAttemptQuestions(env, attemptId));
+  const seen = new Set();
+  const valid = body.answers.map((item) => {
+    if (!item || typeof item.questionId !== "string" || !assigned.has(item.questionId) || seen.has(item.questionId)) {
+      throw badRequest("An answer refers to a question outside this attempt.");
+    }
+    seen.add(item.questionId);
+    const selected = item.selectedOptionIndex;
+    if (selected !== null && selected !== undefined && (!Number.isInteger(selected) || selected < 0 || selected > 3)) {
+      throw badRequest("Answer choices must be from 0 to 3, or null when skipped.");
+    }
+    return {
+      questionId: item.questionId,
+      selected: selected === undefined ? null : selected,
+      marked: item.markedForReview === true ? 1 : 0
+    };
+  });
+  const statements = valid.map((item) => env.DB.prepare(`INSERT INTO student_answers (attempt_id, question_id, selected_option_index, marked_for_review)
+    VALUES (?, ?, ?, ?) ON CONFLICT(attempt_id, question_id) DO UPDATE SET
+      selected_option_index = excluded.selected_option_index,
+      marked_for_review = excluded.marked_for_review,
+      answered_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now')`)
+    .bind(attemptId, item.questionId, item.selected, item.marked));
+  if (statements.length) await env.DB.batch(statements);
+  return json({ saved: valid.length }, 200, request, env);
+}
+
+async function submitAttempt(request, env, attemptId) {
+  let attempt = await authAttempt(request, env, attemptId);
+  if (attempt.status === "submitted") {
+    const prior = await env.DB.prepare("SELECT * FROM test_results WHERE attempt_id = ?").bind(attemptId).first();
+    if (!prior) throw new Error("Submitted attempt is missing its result.");
+    return json({ result: prior, alreadySubmitted: true }, 200, request, env);
+  }
+  if (attempt.status !== "in_progress") throw badRequest("This attempt cannot be submitted.");
+
+  const assignment = await env.DB.prepare(`SELECT aq.question_id, q.subject_id, s.name AS subject,
+      q.question_en, q.question_hi, q.legacy_text, q.language,
+      a.selected_option_index, a.marked_for_review,
+      answer.correct_option_index, answer.explanation_en, answer.explanation_hi, answer.legacy_explanation,
+      correct.text_en AS correct_en, correct.text_hi AS correct_hi, correct.legacy_text AS correct_legacy,
+      selected.text_en AS selected_en, selected.text_hi AS selected_hi, selected.legacy_text AS selected_legacy
+    FROM attempt_questions aq
+    JOIN questions q ON q.id = aq.question_id
+    JOIN subjects s ON s.id = q.subject_id
+    JOIN question_answers answer ON answer.question_id = q.id
+    LEFT JOIN question_options correct ON correct.question_id = q.id AND correct.option_index = answer.correct_option_index
+    LEFT JOIN student_answers a ON a.attempt_id = aq.attempt_id AND a.question_id = aq.question_id
+    LEFT JOIN question_options selected ON selected.question_id = q.id AND selected.option_index = a.selected_option_index
+    WHERE aq.attempt_id = ? ORDER BY aq.position`).bind(attemptId).all();
+  const rows = assignment.results || [];
+  if (!rows.length) throw notFound("Attempt questions were not found.");
+
+  let correctCount = 0;
+  let wrongCount = 0;
+  let skippedCount = 0;
+  const sectionStats = {};
+  const review = rows.map((row, index) => {
+    const selected = row.selected_option_index;
+    const correct = selected !== null && selected !== undefined && selected === row.correct_option_index;
+    const status = selected === null || selected === undefined ? "skipped" : correct ? "correct" : "wrong";
+    if (status === "correct") correctCount++;
+    else if (status === "wrong") wrongCount++;
+    else skippedCount++;
+    const subject = sectionStats[row.subject] || (sectionStats[row.subject] = { total: 0, correct: 0, wrong: 0, skipped: 0, score: 0 });
+    subject.total++;
+    subject[status]++;
+    subject.score += status === "correct" ? attempt.positive_marks : status === "wrong" ? -attempt.negative_marks : 0;
+    return {
+      index: index + 1,
+      questionId: row.question_id,
+      subject: row.subject,
+      status,
+      selectedOptionIndex: selected,
+      correctOptionIndex: row.correct_option_index,
+      markedForReview: Boolean(row.marked_for_review),
+      questionEn: row.question_en,
+      questionHi: row.question_hi,
+      question: row.legacy_text,
+      selectedOptionEn: row.selected_en,
+      selectedOptionHi: row.selected_hi,
+      selectedOption: row.selected_legacy,
+      correctOptionEn: row.correct_en,
+      correctOptionHi: row.correct_hi,
+      correctOption: row.correct_legacy,
+      explanationEn: row.explanation_en,
+      explanationHi: row.explanation_hi,
+      explanation: row.legacy_explanation
+    };
+  });
+  const total = rows.length;
+  const score = Math.round((correctCount * attempt.positive_marks - wrongCount * attempt.negative_marks) * 100) / 100;
+  const accuracy = correctCount + wrongCount ? Math.round(correctCount * 10000 / (correctCount + wrongCount)) / 100 : 0;
+  const started = Date.parse(attempt.started_at);
+  const timeTaken = Math.max(0, Math.min(Number(attempt.time_limit_seconds), Math.floor((Date.now() - started) / 1000)));
+  const submittedAt = new Date().toISOString();
+
+  await env.DB.batch([
+    env.DB.prepare(`UPDATE attempts SET status = 'submitted', submitted_at = ?, score = ?, correct_count = ?, wrong_count = ?, skipped_count = ?, accuracy = ?
+      WHERE id = ? AND status = 'in_progress'`).bind(submittedAt, score, correctCount, wrongCount, skippedCount, accuracy, attemptId),
+    env.DB.prepare(`INSERT OR IGNORE INTO test_results (attempt_id, score, correct_count, wrong_count, skipped_count, accuracy, time_taken_seconds, submitted_at)
+      SELECT ?, ?, ?, ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM attempts WHERE id = ? AND status = 'submitted')`)
+      .bind(attemptId, score, correctCount, wrongCount, skippedCount, accuracy, timeTaken, submittedAt, attemptId)
+  ]);
+  attempt = await env.DB.prepare("SELECT status FROM attempts WHERE id = ?").bind(attemptId).first();
+  const stored = await env.DB.prepare("SELECT * FROM test_results WHERE attempt_id = ?").bind(attemptId).first();
+  if (!attempt || attempt.status !== "submitted" || !stored) throw new Error("Could not finalize the test result.");
+
+  const result = { ...stored, total, timeTakenSeconds: stored.time_taken_seconds, sectionStats, review };
+  return json({ result }, 200, request, env);
+}
+
+async function adminAuthorized(request, env) {
+  if (!env.ADMIN_API_KEY) throw unauthorized();
+  const match = /^Bearer (.+)$/.exec(request.headers.get("Authorization") || "");
+  if (!match) throw unauthorized();
+  const [expected, received] = await Promise.all([hashToken(env.ADMIN_API_KEY), hashToken(match[1])]);
+  let diff = 0;
+  for (let index = 0; index < expected.length; index++) diff |= expected.charCodeAt(index) ^ received.charCodeAt(index);
+  if (diff !== 0) throw unauthorized();
+}
+
+async function createAdminQuestion(request, env) {
+  await adminAuthorized(request, env);
+  const body = await readJson(request, 32768);
+  const id = cleanText(body.id, 80) || crypto.randomUUID();
+  const examSlug = cleanText(body.examSlug, 80);
+  const subjectSlug = cleanText(body.subjectSlug, 80);
+  const questionEn = cleanText(body.questionEn, 8000);
+  const questionHi = cleanText(body.questionHi, 8000);
+  const legacyText = cleanText(body.legacyText, 8000);
+  const explanationEn = cleanText(body.explanationEn, 12000);
+  const explanationHi = cleanText(body.explanationHi, 12000);
+  const legacyExplanation = cleanText(body.legacyExplanation, 12000);
+  if (!examSlug || !subjectSlug || (!questionEn && !questionHi && !legacyText)) throw badRequest("Exam, subject, and question text are required.");
+  if (!Array.isArray(body.options) || body.options.length !== 4) throw badRequest("Each question must have exactly four options.");
+  if (!Number.isInteger(body.answer) || body.answer < 0 || body.answer > 3) throw badRequest("Correct answer must be from 0 to 3.");
+  if (!explanationEn && !explanationHi && !legacyExplanation) throw badRequest("Add an explanation before creating a question.");
+  const exam = await env.DB.prepare("SELECT id FROM exams WHERE slug = ?").bind(examSlug).first();
+  const subject = exam && await env.DB.prepare("SELECT id FROM subjects WHERE exam_id = ? AND slug = ?").bind(exam.id, subjectSlug).first();
+  if (!exam || !subject) throw badRequest("The selected exam or subject does not exist.");
+
+  const topicSlug = cleanText(body.topicSlug, 80);
+  const topic = topicSlug && await env.DB.prepare("SELECT id FROM topics WHERE subject_id = ? AND slug = ?").bind(subject.id, topicSlug).first();
+  if (topicSlug && !topic) throw badRequest("The selected topic does not exist.");
+  const previousYear = body.isPreviousYear === true;
+  const sourceName = cleanText(body.sourceName, 240);
+  const sourceUrl = cleanText(body.sourceUrl, 1000);
+  const examYear = Number(body.examYear);
+  const verified = body.sourceVerified === true;
+  if (previousYear && (!verified || !sourceName || !/^https:\/\//i.test(sourceUrl || "") || !Number.isInteger(examYear) || examYear < 1900 || examYear > new Date().getFullYear())) {
+    throw badRequest("Previous-year questions need a verified HTTPS source, source name, and valid year.");
+  }
+  const options = body.options.map((option) => {
+    const value = typeof option === "string" ? { legacyText: option } : option || {};
+    const en = cleanText(value.en, 2000);
+    const hi = cleanText(value.hi, 2000);
+    const legacy = cleanText(value.legacyText, 2000);
+    if (!en && !hi && !legacy) throw badRequest("All four answer options need text.");
+    return { en, hi, legacy };
+  });
+  const difficulty = ["easy", "medium", "hard"].includes(body.difficulty) ? body.difficulty : "unclassified";
+  const language = ["en", "hi", "bilingual", "legacy_mixed"].includes(body.language) ? body.language : (questionEn && questionHi ? "bilingual" : questionHi ? "hi" : "en");
+  const statements = [
+    env.DB.prepare(`INSERT INTO questions (id, exam_id, subject_id, topic_id, question_en, question_hi, legacy_text, language,
+      difficulty, source_name, source_url, exam_year, is_previous_year, is_source_verified, status)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'draft')`)
+      .bind(id, exam.id, subject.id, topic ? topic.id : null, questionEn, questionHi, legacyText, language,
+        difficulty, sourceName, sourceUrl, Number.isInteger(examYear) ? examYear : null, previousYear ? 1 : 0, verified ? 1 : 0)
+  ];
+  options.forEach((option, index) => statements.push(env.DB.prepare(`INSERT INTO question_options
+    (question_id, option_index, text_en, text_hi, legacy_text) VALUES (?, ?, ?, ?, ?)`)
+    .bind(id, index, option.en, option.hi, option.legacy)));
+  statements.push(env.DB.prepare(`INSERT INTO question_answers
+    (question_id, correct_option_index, explanation_en, explanation_hi, legacy_explanation) VALUES (?, ?, ?, ?, ?)`)
+    .bind(id, body.answer, explanationEn, explanationHi, legacyExplanation));
+  await env.DB.batch(statements);
+  return json({ id, status: "draft", message: "Question saved as a draft. Publish it after review." }, 201, request, env);
+}
+
+async function adminQuestionStatus(request, env, questionId, status) {
+  await adminAuthorized(request, env);
+  if (!["published", "archived"].includes(status)) throw badRequest("Status must be published or archived.");
+  if (status === "published") {
+    const ready = await env.DB.prepare(`SELECT q.id FROM questions q
+      JOIN question_answers a ON a.question_id = q.id
+      WHERE q.id = ?`)
+      .bind(questionId).first();
+    if (!ready) throw notFound("Question needs an answer and options before publishing.");
+    const optionCount = await env.DB.prepare("SELECT COUNT(*) AS total FROM question_options WHERE question_id = ?").bind(questionId).first();
+    if (!optionCount || optionCount.total !== 4) throw badRequest("Question must have exactly four options before publishing.");
+  }
+  const result = await env.DB.prepare("UPDATE questions SET status = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = ?")
+    .bind(status, questionId).run();
+  if (!result.meta || result.meta.changes === 0) throw notFound("Question not found.");
+  return json({ id: questionId, status }, 200, request, env);
+}
+
+async function handle(request, env) {
+  const url = new URL(request.url);
+  const path = url.pathname.replace(/\/+$/, "") || "/";
+  const method = request.method.toUpperCase();
+
+  if (method === "OPTIONS") {
+    const origin = request.headers.get("Origin");
+    if (origin && !isAllowedOrigin(origin, request, env)) return json({ error: "Origin is not allowed." }, 403, request, env);
+    return new Response(null, { status: 204, headers: {
+      "Access-Control-Allow-Origin": origin || url.origin,
+      "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+      "Access-Control-Allow-Headers": "Authorization, Content-Type",
+      "Access-Control-Max-Age": "600",
+      "Vary": "Origin"
+    } });
+  }
+  const origin = request.headers.get("Origin");
+  if (origin && !isAllowedOrigin(origin, request, env)) return json({ error: "Origin is not allowed." }, 403, request, env);
+
+  if (path === "/api/health" && method === "GET") {
+    if (!env.DB) return json({ status: "database_unavailable" }, 503, request, env);
+    await env.DB.prepare("SELECT 1 AS ok").first();
+    return json({ status: "ok" }, 200, request, env);
+  }
+
+  if (path === "/api/exams" && method === "GET") {
+    const result = await env.DB.prepare(`SELECT e.slug, e.name, e.description, e.status, e.sort_order,
+      COUNT(q.id) AS published_question_count
+      FROM exams e LEFT JOIN questions q ON q.exam_id = e.id AND q.status = 'published'
+      GROUP BY e.id ORDER BY e.sort_order, e.name`).all();
+    return json({ exams: result.results || [] }, 200, request, env);
+  }
+
+  const examQuestions = /^\/api\/exams\/([a-z0-9-]+)\/questions$/.exec(path);
+  if (examQuestions && method === "GET") return publicQuestions(request, env, url, examQuestions[1]);
+
+  if (path === "/api/attempts" && method === "POST") return createAttempt(request, env);
+  const attempt = /^\/api\/attempts\/([a-f0-9-]+)\/(answers|submit)$/.exec(path);
+  if (attempt && attempt[2] === "answers" && method === "POST") return saveAttemptAnswers(request, env, attempt[1]);
+  if (attempt && attempt[2] === "submit" && method === "POST") return submitAttempt(request, env, attempt[1]);
+
+  if (path === "/api/admin/questions" && method === "POST") return createAdminQuestion(request, env);
+  const publish = /^\/api\/admin\/questions\/([a-zA-Z0-9_-]+)\/(publish|archive)$/.exec(path);
+  if (publish && method === "POST") return adminQuestionStatus(request, env, publish[1], publish[2] === "publish" ? "published" : "archived");
+
+  throw notFound("API route not found.");
+}
+
+export default {
+  async fetch(request, env, ctx) {
+    try {
+      const url = new URL(request.url);
+      const cacheable = request.method === "GET" &&
+        (url.pathname === "/api/exams" || /^\/api\/exams\/[a-z0-9-]+\/questions$/.test(url.pathname));
+      const origin = request.headers.get("Origin") || "same-origin";
+      const cacheUrl = new URL(request.url);
+      cacheUrl.searchParams.set("__cache_origin", origin);
+      const cacheKey = new Request(cacheUrl.toString(), { method: "GET" });
+
+      if (cacheable && typeof caches !== "undefined" && caches.default) {
+        const cached = await caches.default.match(cacheKey);
+        if (cached) return cached;
+      }
+
+      const response = await handle(request, env);
+      if (cacheable && response.status === 200 && typeof caches !== "undefined" && caches.default) {
+        const headers = new Headers(response.headers);
+        headers.set("Cache-Control", "public, max-age=60, s-maxage=300, stale-while-revalidate=600");
+        const cacheResponse = new Response(response.body, { status: response.status, headers });
+        const put = caches.default.put(cacheKey, cacheResponse.clone());
+        if (ctx && typeof ctx.waitUntil === "function") ctx.waitUntil(put);
+        else await put;
+        return cacheResponse;
+      }
+      return response;
+    } catch (error) {
+      const status = Number.isInteger(error.status) ? error.status : 500;
+      if (status >= 500) console.error("RRB API request failed", error && error.name ? error.name : "Error");
+      return json({ error: status >= 500 ? "The request could not be completed." : error.message }, status, request, env);
+    }
+  }
+};
+
+export const __test = { toPublicQuestionRows, cleanText, isAllowedOrigin };

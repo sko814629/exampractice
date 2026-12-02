@@ -1,0 +1,625 @@
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Bookmark,
+  CheckCircle2,
+  Clock,
+  Eraser,
+  Flag,
+  RotateCcw
+} from "lucide-react";
+import { SeoHead } from "../components/SeoHead";
+import { ErrorBanner } from "../components/StatusViews";
+import { useApp } from "../store/AppContext";
+import { LETTERS, buildShuffledOptions } from "../utils/quizEngine";
+
+function formatClock(sec) {
+  const s = Math.max(0, sec);
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return `${m < 10 ? "0" : ""}${m}:${r < 10 ? "0" : ""}${r}`;
+}
+
+export function MockTestRunnerPage() {
+  const {
+    sets,
+    publishedQuestions,
+    wrongQuestionIds,
+    drafts,
+    saveDraft,
+    clearDraft,
+    submitAttempt,
+    toggleBookmark,
+    isBookmarked
+  } = useApp();
+
+  const [params] = useSearchParams();
+  const navigate = useNavigate();
+
+  const setParam = params.get("set");
+  const setSlugParam = params.get("setSlug");
+  const modeParam = params.get("mode") || (setParam || setSlugParam ? "set" : "random");
+  const examParam = params.get("exam") || "rrb-ntpc-cbt-1";
+  const subjectParam = params.get("subject") || "all";
+  const topicParam = params.get("topic") || "all";
+  const diffParam = params.get("difficulty") || "all";
+  const countParam = Math.max(1, parseInt(params.get("count") || "15", 10) || 15);
+  const minParam = Math.max(1, parseInt(params.get("minutes") || "15", 10) || 15);
+  const shuffleParam = params.get("shuffle") === "1";
+  const negParam = params.get("neg") !== "0";
+
+  const draftKey = useMemo(() => {
+    if (setParam) return `set_${setParam}`;
+    if (setSlugParam) return `slug_${setSlugParam}`;
+    return `${modeParam}_${examParam}_${subjectParam}_${topicParam}_${diffParam}_${countParam}`;
+  }, [setParam, setSlugParam, modeParam, examParam, subjectParam, topicParam, diffParam, countParam]);
+
+  // Resolve target set or dynamic question pool
+  const resolvedConfig = useMemo(() => {
+    const qMap = new Map(publishedQuestions.map((q) => [q.id, q]));
+
+    if (setParam !== null) {
+      if (!/^\d+$/.test(setParam.trim())) {
+        return { error: `Invalid practice set "${setParam}". Please choose a valid set.` };
+      }
+      const foundSet = sets.find((s) => String(s.legacySetNumber) === setParam.trim());
+      if (!foundSet) {
+        return { error: `Practice Set ${setParam} was not found.` };
+      }
+      const qs = foundSet.questionIds.map((id) => qMap.get(id)).filter(Boolean);
+      return {
+        title: foundSet.title,
+        setNumber: foundSet.legacySetNumber,
+        examSlug: foundSet.examSlug || "rrb-ntpc-cbt-1",
+        durationSec: foundSet.durationMinutes * 60,
+        positiveMarks: foundSet.positiveMarks ?? 1,
+        negativeMarks: foundSet.negativeMarks ?? 1 / 3,
+        questions: qs
+      };
+    }
+
+    if (setSlugParam) {
+      const foundSet = sets.find((s) => s.slug === setSlugParam);
+      if (!foundSet) return { error: `Practice set "${setSlugParam}" was not found.` };
+      return {
+        title: foundSet.title,
+        setNumber: foundSet.legacySetNumber ?? null,
+        examSlug: foundSet.examSlug || "rrb-ntpc-cbt-1",
+        durationSec: foundSet.durationMinutes * 60,
+        positiveMarks: foundSet.positiveMarks ?? 1,
+        negativeMarks: foundSet.negativeMarks ?? 1 / 3,
+        questions: foundSet.questionIds.map((id) => qMap.get(id)).filter(Boolean)
+      };
+    }
+
+    let pool = publishedQuestions;
+    if (modeParam === "wrong") {
+      const wSet = new Set(wrongQuestionIds);
+      pool = pool.filter((q) => wSet.has(q.id));
+    } else if (modeParam === "daily") {
+      const dayNum = Math.floor(Date.now() / 86400000);
+      const step = Math.max(1, Math.floor(pool.length / 10));
+      const picked = [];
+      for (let i = 0; i < Math.min(10, pool.length); i++) {
+        picked.push(pool[(dayNum + i * step) % pool.length]);
+      }
+      pool = Array.from(new Map(picked.map((q) => [q.id, q])).values());
+    } else {
+      if (subjectParam !== "all") pool = pool.filter((q) => q.subjectSlug === subjectParam);
+      if (topicParam !== "all") pool = pool.filter((q) => q.topicSlug === topicParam);
+      if (diffParam !== "all") pool = pool.filter((q) => q.difficulty === diffParam);
+    }
+
+    if (!pool.length) {
+      return { error: "No questions match the selected test filters." };
+    }
+
+    // Non-repeating shuffle for random/mock selection
+    const copy = [...pool];
+    if (modeParam === "random" || modeParam === "mock") {
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+    }
+
+    return {
+      title:
+        modeParam === "daily"
+          ? "Daily Challenge Timed Quiz"
+          : modeParam === "wrong"
+          ? "Wrong Answer Retry Test"
+          : `${examParam.toUpperCase()} Custom Mock Test`,
+      setNumber: null,
+      examSlug: examParam,
+      durationSec: minParam * 60,
+      positiveMarks: 1,
+      negativeMarks: negParam ? 1 / 3 : 0,
+      questions: copy.slice(0, Math.min(countParam, copy.length))
+    };
+  }, [sets, publishedQuestions, wrongQuestionIds, setParam, setSlugParam, modeParam, examParam, subjectParam, topicParam, diffParam, countParam, minParam, negParam]);
+
+  // Initialize or restore draft
+  const [sessionState, setSessionState] = useState(null);
+  const [remainingSec, setRemainingSec] = useState(0);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [restoredNotice, setRestoredNotice] = useState(false);
+  const submittedRef = useRef(false);
+  const qStartRef = useRef(Date.now());
+
+  useEffect(() => {
+    if (resolvedConfig.error) return;
+    submittedRef.current = false;
+
+    const existing = drafts[draftKey];
+    const qMap = new Map(resolvedConfig.questions.map((q) => [q.id, q]));
+
+    if (
+      existing &&
+      Array.isArray(existing.questionIds) &&
+      existing.questionIds.length > 0 &&
+      existing.questionIds.every((id) => qMap.has(id)) &&
+      existing.expiresAt > Date.now()
+    ) {
+      setSessionState(existing);
+      setRemainingSec(Math.max(0, Math.ceil((existing.expiresAt - Date.now()) / 1000)));
+      setRestoredNotice(true);
+      qStartRef.current = Date.now();
+      return;
+    }
+
+    const questionIds = resolvedConfig.questions.map((q) => q.id);
+    const optionOrders = {};
+    resolvedConfig.questions.forEach((q) => {
+      optionOrders[q.id] = buildShuffledOptions(q.options, shuffleParam).optionOrder;
+    });
+    const now = Date.now();
+    const fresh = {
+      attemptId: crypto.randomUUID ? crypto.randomUUID() : `att_${now}`,
+      title: resolvedConfig.title,
+      resumePath: `/test?${params.toString()}`,
+      questionIds,
+      optionOrders,
+      answerMap: {},
+      visitedMap: { [questionIds[0]]: true },
+      markedMap: {},
+      timeSpentMap: {},
+      currentIndex: 0,
+      startedAt: now,
+      expiresAt: now + resolvedConfig.durationSec * 1000
+    };
+    setSessionState(fresh);
+    setRemainingSec(resolvedConfig.durationSec);
+    setRestoredNotice(false);
+    saveDraft(draftKey, fresh);
+    qStartRef.current = now;
+  }, [draftKey, resolvedConfig.error]);
+
+  // Persist draft whenever sessionState updates
+  useEffect(() => {
+    if (sessionState && !submittedRef.current) {
+      saveDraft(draftKey, sessionState);
+    }
+  }, [sessionState, draftKey]);
+
+  // Wall-clock timer
+  useEffect(() => {
+    if (!sessionState || submittedRef.current) return;
+    const interval = setInterval(() => {
+      const left = Math.max(0, Math.ceil((sessionState.expiresAt - Date.now()) / 1000));
+      setRemainingSec(left);
+      if (left <= 0 && !submittedRef.current) {
+        clearInterval(interval);
+        handleFinalizeSubmit();
+      }
+    }, 500);
+    return () => clearInterval(interval);
+  }, [sessionState]);
+
+  // Warn before accidentally closing tab with unsaved active test
+  useEffect(() => {
+    function onBeforeUnload(e) {
+      if (!submittedRef.current && sessionState && Object.keys(sessionState.answerMap || {}).length > 0) {
+        e.preventDefault();
+        e.returnValue = "";
+      }
+    }
+    window.addEventListener("beforeunload", onBeforeUnload);
+    return () => window.removeEventListener("beforeunload", onBeforeUnload);
+  }, [sessionState]);
+
+  // Keyboard shortcuts (1-4 select, N next, P prev, M mark)
+  useEffect(() => {
+    function onKey(e) {
+      if (!sessionState || modalOpen) return;
+      if (["INPUT", "TEXTAREA", "SELECT"].includes(e.target?.tagName)) return;
+      if (["1", "2", "3", "4"].includes(e.key)) {
+        selectOption(Number(e.key) - 1);
+      } else if (e.key.toLowerCase() === "n") {
+        goToIndex(sessionState.currentIndex + 1);
+      } else if (e.key.toLowerCase() === "p") {
+        goToIndex(sessionState.currentIndex - 1);
+      } else if (e.key.toLowerCase() === "m") {
+        toggleMark();
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [sessionState, modalOpen]);
+
+  if (resolvedConfig.error) {
+    return (
+      <div className="space-y-4">
+        <SeoHead title="Test Not Found" description="Invalid practice set URL." canonicalPath="/test" noIndex />
+        <ErrorBanner
+          message={resolvedConfig.error}
+          action={
+            <div className="flex gap-2">
+              <Link to="/test?set=1" className="btn-primary !py-1.5 !text-xs">Start Set 1</Link>
+              <Link to="/mock-tests" className="btn-secondary !py-1.5 !text-xs">All Mock Tests</Link>
+            </div>
+          }
+        />
+      </div>
+    );
+  }
+
+  if (!sessionState) return null;
+
+  const qMap = new Map(resolvedConfig.questions.map((q) => [q.id, q]));
+  const orderedQuestions = sessionState.questionIds.map((id) => qMap.get(id)).filter(Boolean);
+  const currentQ = orderedQuestions[sessionState.currentIndex];
+  if (!currentQ) return null;
+
+  const optionOrder = sessionState.optionOrders?.[currentQ.id] || [0, 1, 2, 3];
+  const displayOptions = optionOrder.map((origIdx) => currentQ.options[origIdx]);
+
+  function recordTimeForCurrent(prevState) {
+    const curQId = prevState.questionIds[prevState.currentIndex];
+    const delta = Math.max(0, Math.round((Date.now() - qStartRef.current) / 1000));
+    qStartRef.current = Date.now();
+    return {
+      ...prevState.timeSpentMap,
+      [curQId]: (prevState.timeSpentMap?.[curQId] || 0) + delta
+    };
+  }
+
+  function goToIndex(nextIdx) {
+    if (nextIdx < 0 || nextIdx >= orderedQuestions.length) return;
+    setSessionState((prev) => {
+      const nextTimeMap = recordTimeForCurrent(prev);
+      const nextQId = prev.questionIds[nextIdx];
+      return {
+        ...prev,
+        currentIndex: nextIdx,
+        timeSpentMap: nextTimeMap,
+        visitedMap: { ...prev.visitedMap, [nextQId]: true }
+      };
+    });
+  }
+
+  function selectOption(optDisplayIdx) {
+    setSessionState((prev) => ({
+      ...prev,
+      answerMap: { ...prev.answerMap, [currentQ.id]: optDisplayIdx }
+    }));
+  }
+
+  function clearResponse() {
+    setSessionState((prev) => {
+      const nextAns = { ...prev.answerMap };
+      delete nextAns[currentQ.id];
+      const nextMark = { ...prev.markedMap };
+      delete nextMark[currentQ.id];
+      return { ...prev, answerMap: nextAns, markedMap: nextMark };
+    });
+  }
+
+  function toggleMark() {
+    setSessionState((prev) => {
+      const nowMarked = !prev.markedMap[currentQ.id];
+      const nextMark = { ...prev.markedMap, [currentQ.id]: nowMarked };
+      if (nowMarked && prev.currentIndex < orderedQuestions.length - 1) {
+        const nextTimeMap = recordTimeForCurrent(prev);
+        const nextIdx = prev.currentIndex + 1;
+        return {
+          ...prev,
+          markedMap: nextMark,
+          currentIndex: nextIdx,
+          timeSpentMap: nextTimeMap,
+          visitedMap: { ...prev.visitedMap, [prev.questionIds[nextIdx]]: true }
+        };
+      }
+      return { ...prev, markedMap: nextMark };
+    });
+  }
+
+  function handleRestartFresh() {
+    if (!window.confirm("Discard saved progress and start a fresh timer?")) return;
+    clearDraft(draftKey);
+    const now = Date.now();
+    const questionIds = resolvedConfig.questions.map((q) => q.id);
+    const fresh = {
+      ...sessionState,
+      attemptId: crypto.randomUUID ? crypto.randomUUID() : `att_${now}`,
+      answerMap: {},
+      visitedMap: { [questionIds[0]]: true },
+      markedMap: {},
+      timeSpentMap: {},
+      currentIndex: 0,
+      startedAt: now,
+      expiresAt: now + resolvedConfig.durationSec * 1000
+    };
+    setSessionState(fresh);
+    setRemainingSec(resolvedConfig.durationSec);
+    setRestoredNotice(false);
+    qStartRef.current = now;
+  }
+
+  function handleFinalizeSubmit() {
+    if (submittedRef.current) return;
+    submittedRef.current = true;
+    const finalTimeMap = recordTimeForCurrent(sessionState);
+    const elapsed = Math.round((Date.now() - sessionState.startedAt) / 1000);
+
+    const res = submitAttempt({
+      attemptId: sessionState.attemptId,
+      draftKey,
+      title: resolvedConfig.title,
+      mode: modeParam,
+      setNumber: resolvedConfig.setNumber,
+      examSlug: resolvedConfig.examSlug,
+      assignedQuestions: orderedQuestions,
+      optionOrders: sessionState.optionOrders,
+      answerMap: sessionState.answerMap,
+      timeSpentMap: finalTimeMap,
+      positiveMarks: resolvedConfig.positiveMarks,
+      negativeMarks: resolvedConfig.negativeMarks,
+      durationSeconds: resolvedConfig.durationSec,
+      timeTakenSec: elapsed
+    });
+
+    if (res.ok) {
+      navigate(`/results?attempt=${encodeURIComponent(res.result.attemptId)}`);
+    }
+  }
+
+  // Summary counts for modal & legend
+  const counts = orderedQuestions.reduce(
+    (acc, q) => {
+      const hasAns = sessionState.answerMap[q.id] !== undefined && sessionState.answerMap[q.id] !== null;
+      const isMark = Boolean(sessionState.markedMap[q.id]);
+      const isVis = Boolean(sessionState.visitedMap[q.id]);
+      if (isMark) acc.marked++;
+      if (hasAns) acc.answered++;
+      else if (isVis) acc.notAnswered++;
+      else acc.notVisited++;
+      return acc;
+    },
+    { answered: 0, notAnswered: 0, marked: 0, notVisited: 0 }
+  );
+
+  return (
+    <div className="space-y-4">
+      <SeoHead
+        title={resolvedConfig.title}
+        description="Interactive CBT practice test with timer, question palette, review marking and negative marking."
+        canonicalPath="/test"
+        noIndex
+      />
+
+      {restoredNotice && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs text-emerald-900 dark:border-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-200">
+          <span>Saved progress restored — your answers, review marks, and remaining time were recovered.</span>
+          <button type="button" onClick={handleRestartFresh} className="btn-secondary !py-1 !px-2.5 !text-xs">
+            <RotateCcw className="h-3.5 w-3.5" /> Restart Fresh
+          </button>
+        </div>
+      )}
+
+      {/* Sticky CBT Header */}
+      <section className="sticky top-16 z-20 saas-card px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-base font-extrabold sm:text-lg">{resolvedConfig.title}</h1>
+          <p className="text-xs text-slate-500">
+            {orderedQuestions.length} Questions &bull; Marking: +{resolvedConfig.positiveMarks} / -
+            {resolvedConfig.negativeMarks.toFixed(2)} &bull; Shortcuts: 1-4, N, P, M
+          </p>
+        </div>
+        <div className="flex items-center gap-3">
+          <div
+            className={`inline-flex items-center gap-2 rounded-xl border-2 px-3.5 py-1.5 text-sm font-extrabold ${
+              remainingSec <= 120
+                ? "border-red-500 bg-red-50 text-red-700 dark:bg-red-950/60 dark:text-red-300"
+                : "border-blue-600 bg-blue-50 text-blue-800 dark:bg-blue-950/60 dark:text-blue-200"
+            }`}
+          >
+            <Clock className="h-4 w-4" />
+            <span>{formatClock(remainingSec)}</span>
+          </div>
+          <button type="button" onClick={() => setModalOpen(true)} className="btn-primary !py-2">
+            Submit Test
+          </button>
+        </div>
+      </section>
+
+      <div className="grid gap-5 lg:grid-cols-12">
+        {/* Question Card */}
+        <section className="saas-card p-6 lg:col-span-8 space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3 dark:border-slate-800">
+            <span className="text-sm font-bold text-blue-700 dark:text-blue-400">
+              Question {sessionState.currentIndex + 1} of {orderedQuestions.length}
+            </span>
+            <div className="flex items-center gap-2">
+              <span className="rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                {currentQ.legacySubject}
+              </span>
+              <button
+                type="button"
+                onClick={() => toggleBookmark(currentQ.id, "bookmark")}
+                className={`rounded-lg border px-2.5 py-1 text-xs font-semibold ${
+                  isBookmarked(currentQ.id, "bookmark")
+                    ? "border-purple-500 bg-purple-50 text-purple-700"
+                    : "border-slate-200 text-slate-600 dark:border-slate-700 dark:text-slate-300"
+                }`}
+              >
+                <Bookmark className="inline h-3.5 w-3.5 mr-1" />
+                Save
+              </button>
+            </div>
+          </div>
+
+          <p className="text-base font-semibold leading-relaxed sm:text-lg">{currentQ.question}</p>
+
+          <div className="space-y-2.5" role="group" aria-label="Answer Options">
+            {displayOptions.map((optText, idx) => {
+              const selected = sessionState.answerMap[currentQ.id] === idx;
+              return (
+                <button
+                  key={idx}
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() => selectOption(idx)}
+                  className={`flex w-full items-center gap-3 rounded-xl border-2 p-3.5 text-left text-sm transition ${
+                    selected
+                      ? "border-blue-600 bg-blue-50 font-semibold dark:bg-blue-950/60"
+                      : "border-slate-200 bg-slate-50/70 hover:border-blue-400 dark:border-slate-700 dark:bg-slate-800/60"
+                  }`}
+                >
+                  <span
+                    className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-xs font-bold ${
+                      selected
+                        ? "border-blue-600 bg-blue-600 text-white"
+                        : "border-slate-300 bg-white text-slate-700 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200"
+                    }`}
+                  >
+                    {LETTERS[idx]}
+                  </span>
+                  <span>{optText}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-4 dark:border-slate-800">
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                disabled={sessionState.currentIndex === 0}
+                onClick={() => goToIndex(sessionState.currentIndex - 1)}
+                className="btn-secondary !py-2"
+              >
+                <ArrowLeft className="h-4 w-4" /> Previous
+              </button>
+              <button type="button" onClick={clearResponse} className="btn-secondary !py-2">
+                <Eraser className="h-4 w-4" /> Clear
+              </button>
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              <button type="button" onClick={toggleMark} className="btn-accent !py-2">
+                <Flag className="h-4 w-4" />
+                {sessionState.markedMap[currentQ.id] ? "Unmark Review" : "Mark for Review"}
+              </button>
+              {sessionState.currentIndex < orderedQuestions.length - 1 ? (
+                <button
+                  type="button"
+                  onClick={() => goToIndex(sessionState.currentIndex + 1)}
+                  className="btn-primary !py-2"
+                >
+                  Next <ArrowRight className="h-4 w-4" />
+                </button>
+              ) : (
+                <button type="button" onClick={() => setModalOpen(true)} className="btn-primary !bg-emerald-600 hover:!bg-emerald-700 !py-2">
+                  <CheckCircle2 className="h-4 w-4" /> Review &amp; Submit
+                </button>
+              )}
+            </div>
+          </div>
+        </section>
+
+        {/* Question Palette */}
+        <aside className="saas-card p-5 lg:col-span-4 space-y-4 h-fit">
+          <h2 className="text-sm font-bold uppercase tracking-wider text-slate-500">Question Palette</h2>
+
+          <div className="grid grid-cols-2 gap-2 text-xs text-slate-600 dark:text-slate-400">
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-3 w-3 rounded bg-emerald-600" /> Answered ({counts.answered})
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-3 w-3 rounded bg-red-500" /> Not Answered ({counts.notAnswered})
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-3 w-3 rounded bg-purple-600" /> Marked ({counts.marked})
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-3 w-3 rounded border border-slate-300 bg-white dark:bg-slate-800" /> Not Visited ({counts.notVisited})
+            </span>
+          </div>
+
+          <div className="grid grid-cols-5 gap-2">
+            {orderedQuestions.map((q, idx) => {
+              const hasAns = sessionState.answerMap[q.id] !== undefined && sessionState.answerMap[q.id] !== null;
+              const isMark = Boolean(sessionState.markedMap[q.id]);
+              const isVis = Boolean(sessionState.visitedMap[q.id]);
+              const isCur = idx === sessionState.currentIndex;
+
+              let cls = "border-slate-300 bg-white text-slate-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200";
+              if (isMark && hasAns) cls = "border-emerald-400 border-2 bg-purple-600 text-white";
+              else if (isMark) cls = "border-purple-600 bg-purple-600 text-white";
+              else if (hasAns) cls = "border-emerald-600 bg-emerald-600 text-white";
+              else if (isVis) cls = "border-red-500 bg-red-500 text-white";
+
+              return (
+                <button
+                  key={q.id}
+                  type="button"
+                  onClick={() => goToIndex(idx)}
+                  aria-label={`Question ${idx + 1}`}
+                  className={`h-9 rounded-lg border text-xs font-bold transition ${cls} ${
+                    isCur ? "ring-2 ring-blue-600 ring-offset-2 dark:ring-offset-slate-900" : ""
+                  }`}
+                >
+                  {idx + 1}
+                </button>
+              );
+            })}
+          </div>
+
+          <button type="button" onClick={() => setModalOpen(true)} className="btn-primary w-full">
+            Final Submit Test
+          </button>
+        </aside>
+      </div>
+
+      {/* Submit Confirmation Modal */}
+      {modalOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4"
+          role="dialog"
+          aria-modal="true"
+          onClick={(e) => { if (e.target === e.currentTarget) setModalOpen(false); }}
+        >
+          <div className="saas-card w-full max-w-md p-6 space-y-4">
+            <h2 className="text-lg font-extrabold">Submit Test Confirmation</h2>
+            <p className="text-sm text-slate-600 dark:text-slate-400">
+              Kya aap test submit karna chahte hain? Verify your attempt summary below:
+            </p>
+            <ul className="space-y-1.5 text-sm rounded-xl bg-slate-50 p-4 dark:bg-slate-800">
+              <li className="flex justify-between"><span>Answered:</span> <strong>{counts.answered}</strong></li>
+              <li className="flex justify-between"><span>Not Answered (Visited):</span> <strong>{counts.notAnswered}</strong></li>
+              <li className="flex justify-between"><span>Not Visited:</span> <strong>{counts.notVisited}</strong></li>
+              <li className="flex justify-between"><span>Marked for Review:</span> <strong>{counts.marked}</strong></li>
+            </ul>
+            <div className="flex justify-end gap-2">
+              <button type="button" onClick={() => setModalOpen(false)} className="btn-secondary">Back to Test</button>
+              <button type="button" onClick={handleFinalizeSubmit} className="btn-primary">Yes, Submit Now</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

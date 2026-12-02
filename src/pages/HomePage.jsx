@@ -1,0 +1,400 @@
+import React, { useMemo, useState } from "react";
+import { Link } from "react-router-dom";
+import {
+  ArrowRight,
+  Award,
+  BookOpen,
+  CheckCircle2,
+  Clock,
+  Flame,
+  GraduationCap,
+  Play,
+  ShieldCheck,
+  Sparkles,
+  Target,
+  TrendingUp
+} from "lucide-react";
+import { SeoHead } from "../components/SeoHead";
+import { useApp } from "../store/AppContext";
+import { LETTERS } from "../utils/quizEngine";
+
+export function HomePage() {
+  const {
+    exams,
+    sets,
+    publishedQuestions,
+    attempts,
+    drafts,
+    announcements,
+    dashboardStats
+  } = useApp();
+
+  // Deterministic Question of the Day from real published questions
+  const qotd = useMemo(() => {
+    if (!publishedQuestions.length) return null;
+    const dayIdx = Math.floor(Date.now() / 86400000) % publishedQuestions.length;
+    return publishedQuestions[dayIdx];
+  }, [publishedQuestions]);
+
+  const [qotdSelection, setQotdSelection] = useState(null);
+  const [qotdSubmitted, setQotdSubmitted] = useState(false);
+
+  const lastSetBadges = useMemo(() => {
+    const map = {};
+    for (const att of attempts) {
+      if (att.setNumber && !map[att.setNumber]) {
+        map[att.setNumber] = att;
+      }
+    }
+    return map;
+  }, [attempts]);
+
+  const activeDrafts = Object.entries(drafts || {});
+
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@type": "EducationalOrganization",
+    name: "RailPrep Pro - RRB Practice Set",
+    url: "https://rrbpracticeset.netlify.app/",
+    description:
+      "Free RRB NTPC CBT-1, CBT-2, Group D, ALP, SSC and competitive exam MCQ practice and mock test platform."
+  };
+
+  return (
+    <div className="space-y-8">
+      <SeoHead
+        title="Free RRB NTPC Mock Test, MCQ Practice & Exam Preparation"
+        description="Free RRB NTPC CBT-1, CBT-2, Group D, ALP, SSC & Railway mock tests in Hindi and English with countdown timer, -1/3 negative marking, smart revision, and analytics."
+        canonicalPath="/"
+        structuredData={structuredData}
+      />
+
+      {/* Continue Unfinished Session Banner */}
+      {activeDrafts.length > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-blue-200 bg-blue-50 px-5 py-3.5 dark:border-blue-900 dark:bg-blue-950/50">
+          <div className="flex items-center gap-3">
+            <Clock className="h-5 w-5 text-blue-700 dark:text-blue-400" />
+            <div className="text-sm">
+              <strong className="text-slate-900 dark:text-white">Unfinished Test Saved:</strong>{" "}
+              <span className="text-slate-700 dark:text-slate-300">
+                You have {activeDrafts.length} saved session(s) ready to resume.
+              </span>
+            </div>
+          </div>
+          <Link to={activeDrafts[0][1]?.resumePath || "/mock-tests"} className="btn-primary !py-2 !text-xs">
+            Resume Session <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+      )}
+
+      {/* Hero Section */}
+      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0F2744] via-[#1E3A8A] to-[#4C1D95] px-6 py-10 text-white shadow-lg sm:px-10 sm:py-12">
+        <div className="grid gap-8 lg:grid-cols-12 lg:items-center">
+          <div className="lg:col-span-7 space-y-5">
+            <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3.5 py-1 text-xs font-semibold text-blue-100 backdrop-blur">
+              <Sparkles className="h-3.5 w-3.5 text-emerald-300" />
+              100% Free Guest Access &bull; Bilingual Hindi + English &bull; Real CBT Mode
+            </span>
+            <h1 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl lg:text-5xl">
+              Master RRB NTPC, Group D &amp; Govt Exams with Real CBT Practice
+            </h1>
+            <p className="max-w-2xl text-base text-blue-100 sm:text-lg">
+              भारतीय रेलवे (RRB NTPC CBT-1/2, Group D, ALP) और SSC परीक्षाओं के लिए मुफ्त ऑनलाइन मॉक टेस्ट,
+              विषयवार MCQ अभ्यास, -1/3 नेगेटिव मार्किंग और स्मार्ट एनालिटिक्स।
+            </p>
+            <div className="flex flex-wrap gap-3 pt-1">
+              <Link to="/test?set=1" className="btn-primary !bg-emerald-500 hover:!bg-emerald-600 !px-6 !py-3">
+                <Play className="h-4 w-4" />
+                Start Practice Set 1
+              </Link>
+              <Link
+                to="/mock-tests"
+                className="btn-secondary !border-white/30 !bg-white/10 !text-white hover:!bg-white/20 !px-5 !py-3"
+              >
+                Explore All Mock Tests
+              </Link>
+              <Link
+                to="/practice/topics"
+                className="btn-secondary !border-white/30 !bg-transparent !text-blue-100 hover:!bg-white/10 !px-5 !py-3"
+              >
+                Topic-wise Practice
+              </Link>
+            </div>
+          </div>
+
+          {/* Live Platform Stats Card */}
+          <div className="lg:col-span-5">
+            <div className="rounded-2xl border border-white/15 bg-white/10 p-5 backdrop-blur-md space-y-4">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold uppercase tracking-wider text-blue-200">
+                  Your Prep Snapshot
+                </span>
+                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-xs font-semibold text-emerald-200">
+                  <Flame className="h-3.5 w-3.5" /> {dashboardStats.streak} Day Streak
+                </span>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div className="rounded-xl bg-slate-950/35 p-3.5">
+                  <div className="text-2xl font-extrabold">{publishedQuestions.length}</div>
+                  <div className="text-xs text-blue-200">Verified MCQs Ready</div>
+                </div>
+                <div className="rounded-xl bg-slate-950/35 p-3.5">
+                  <div className="text-2xl font-extrabold">{dashboardStats.totalTests}</div>
+                  <div className="text-xs text-blue-200">Tests Completed</div>
+                </div>
+                <div className="rounded-xl bg-slate-950/35 p-3.5">
+                  <div className="text-2xl font-extrabold">{dashboardStats.accuracy}%</div>
+                  <div className="text-xs text-blue-200">Overall Accuracy</div>
+                </div>
+                <div className="rounded-xl bg-slate-950/35 p-3.5">
+                  <div className="text-2xl font-extrabold">{exams.length}</div>
+                  <div className="text-xs text-blue-200">Exam Categories</div>
+                </div>
+              </div>
+              <Link
+                to="/dashboard"
+                className="flex items-center justify-between rounded-xl bg-white/15 px-4 py-2.5 text-xs font-semibold text-white hover:bg-white/25 transition"
+              >
+                <span>Open Student Analytics Dashboard</span>
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Announcements if published by Admin */}
+      {announcements.length > 0 && (
+        <section className="saas-card p-5 border-l-4 border-l-purple-600">
+          <h2 className="text-sm font-bold uppercase tracking-wider text-purple-700 dark:text-purple-400">
+            Latest Exam Announcements
+          </h2>
+          <div className="mt-2 grid gap-3 sm:grid-cols-2">
+            {announcements.slice(0, 4).map((a) => (
+              <div key={a.id} className="rounded-xl bg-slate-50 p-3 dark:bg-slate-800/70">
+                <div className="font-semibold text-sm">{a.title}</div>
+                <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">{a.body}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Existing 3 Practice Sets (Preserved) */}
+      <section aria-labelledby="starter-sets-heading" className="space-y-4">
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <h2 id="starter-sets-heading" className="text-2xl font-extrabold text-slate-900 dark:text-white">
+              RRB NTPC CBT-1 Practice Sets
+            </h2>
+            <p className="text-sm text-slate-600 dark:text-slate-400">
+              Instant guest start with timer, question palette, -1/3 negative marking &amp; full explanations.
+            </p>
+          </div>
+          <Link to="/mock-tests" className="text-sm font-semibold text-blue-700 hover:underline dark:text-blue-400">
+            Custom &amp; Full-Length Mocks &rarr;
+          </Link>
+        </div>
+
+        <div className="grid gap-5 md:grid-cols-3">
+          {sets.map((s) => {
+            const last = lastSetBadges[s.legacySetNumber];
+            return (
+              <article key={s.slug} className="saas-card-hover flex flex-col justify-between p-6">
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-bold text-blue-700 dark:bg-blue-950/70 dark:text-blue-300">
+                      Set {s.legacySetNumber}
+                    </span>
+                    <span className="text-xs font-medium text-slate-500">
+                      {s.durationMinutes} Mins &bull; {s.questionIds.length} Qs
+                    </span>
+                  </div>
+                  <h3 className="mt-3 text-lg font-bold text-slate-900 dark:text-white">{s.title}</h3>
+                  <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-400">{s.description}</p>
+                  <div className="mt-3 text-xs text-slate-500 dark:text-slate-400">
+                    Marking: <strong className="text-emerald-600">+1</strong> /{" "}
+                    <strong className="text-red-600">-0.33</strong>
+                  </div>
+                  {last && (
+                    <div className="mt-3 rounded-xl bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
+                      Last Score: {last.formattedScore} / {last.totalQuestions} ({last.accuracy}% accuracy)
+                    </div>
+                  )}
+                </div>
+                <Link to={`/test?set=${s.legacySetNumber}`} className="btn-primary mt-5 w-full">
+                  Start Practice Set {s.legacySetNumber}
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+              </article>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Question of the Day Interactive Widget */}
+      {qotd && (
+        <section className="saas-card p-6" aria-labelledby="qotd-heading">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div className="flex items-center gap-2">
+              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-purple-100 text-purple-700 dark:bg-purple-950 dark:text-purple-300">
+                <Target className="h-4 w-4" />
+              </span>
+              <div>
+                <h2 id="qotd-heading" className="text-lg font-bold">Question of the Day</h2>
+                <p className="text-xs text-slate-500">
+                  {qotd.legacySubject} &bull; Difficulty: {qotd.difficulty}
+                </p>
+              </div>
+            </div>
+            <Link to="/daily-quiz" className="btn-accent !py-1.5 !px-3 !text-xs">
+              Take Full Daily Quiz
+            </Link>
+          </div>
+
+          <p className="text-base font-semibold text-slate-900 dark:text-white mb-4">{qotd.question}</p>
+
+          <div className="grid gap-2.5 sm:grid-cols-2">
+            {qotd.options.map((opt, idx) => {
+              const isSelected = qotdSelection === idx;
+              const isRight = qotdSubmitted && idx === qotd.answer;
+              const isWrongSel = qotdSubmitted && isSelected && idx !== qotd.answer;
+              return (
+                <button
+                  key={idx}
+                  type="button"
+                  disabled={qotdSubmitted}
+                  onClick={() => setQotdSelection(idx)}
+                  className={`flex items-center gap-3 rounded-xl border p-3 text-left text-sm transition ${
+                    isRight
+                      ? "border-emerald-500 bg-emerald-50 text-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-200"
+                      : isWrongSel
+                      ? "border-red-500 bg-red-50 text-red-900 dark:bg-red-950/60 dark:text-red-200"
+                      : isSelected
+                      ? "border-blue-600 bg-blue-50 font-semibold dark:bg-blue-950/50"
+                      : "border-slate-200 hover:border-blue-400 dark:border-slate-700"
+                  }`}
+                >
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-slate-300 text-xs font-bold dark:border-slate-600">
+                    {LETTERS[idx]}
+                  </span>
+                  <span>{opt}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+            <button
+              type="button"
+              disabled={qotdSelection === null || qotdSubmitted}
+              onClick={() => setQotdSubmitted(true)}
+              className="btn-primary !py-2"
+            >
+              Check Answer
+            </button>
+            {qotdSubmitted && (
+              <div className="flex-1 rounded-xl bg-slate-100 p-3 text-xs text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                <strong>Explanation:</strong> {qotd.explanation}
+              </div>
+            )}
+          </div>
+        </section>
+      )}
+
+      {/* Exam Categories */}
+      <section className="space-y-4">
+        <div className="flex items-center justify-between">
+          <h2 className="text-2xl font-extrabold">Target Exam Categories</h2>
+          <Link to="/exams" className="text-sm font-semibold text-blue-700 hover:underline dark:text-blue-400">
+            View All Exams &rarr;
+          </Link>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+          {exams.slice(0, 5).map((ex) => (
+            <Link key={ex.slug} to={`/mock-tests?exam=${ex.slug}`} className="saas-card-hover p-4">
+              <div className="flex items-center justify-between">
+                <GraduationCap className="h-5 w-5 text-blue-700 dark:text-blue-400" />
+                <span className="text-[11px] font-semibold text-purple-600 dark:text-purple-400">
+                  {ex.category}
+                </span>
+              </div>
+              <h3 className="mt-3 text-sm font-bold text-slate-900 dark:text-white">{ex.nameEn}</h3>
+              <p className="mt-1 text-xs text-slate-500">
+                {ex.totalQuestions} Qs &bull; {ex.durationMinutes} Mins
+              </p>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* Platform Features */}
+      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {[
+          {
+            icon: Clock,
+            title: "Autosave & Refresh Safe",
+            desc: "Wall-clock timer, selected answers, and review marks survive page refreshes."
+          },
+          {
+            icon: ShieldCheck,
+            title: "Tamper-Proof Scoring",
+            desc: "Answers are validated against assigned question IDs with -1/3 negative marking."
+          },
+          {
+            icon: BookOpen,
+            title: "Smart Revision Notebook",
+            desc: "Bookmark questions, review wrong answers, and retry weak topics anytime."
+          },
+          {
+            icon: TrendingUp,
+            title: "Visual Analytics",
+            desc: "Track subject-wise accuracy, weekly progress charts, and daily study streaks."
+          }
+        ].map((f) => {
+          const Icon = f.icon;
+          return (
+            <div key={f.title} className="saas-card p-5">
+              <Icon className="h-6 w-6 text-blue-700 dark:text-blue-400" />
+              <h3 className="mt-3 text-base font-bold">{f.title}</h3>
+              <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">{f.desc}</p>
+            </div>
+          );
+        })}
+      </section>
+
+      {/* RRB Exam Pattern Summary */}
+      <section className="saas-card p-6">
+        <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
+          <div>
+            <h2 className="text-xl font-extrabold">RRB NTPC CBT-1 Exam Pattern (परीक्षा पैटर्न)</h2>
+            <p className="text-sm text-slate-600 dark:text-slate-400">
+              100 Objective Questions &bull; 90 Minutes &bull; -1/3 Negative Marking
+            </p>
+          </div>
+          <Link to="/about-exam.html" className="btn-secondary !text-xs">
+            Full Syllabus &amp; 90-Min Plan
+          </Link>
+        </div>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+          {[
+            ["100", "Total Questions"],
+            ["90 Min", "Exam Duration"],
+            ["40 Qs", "General Awareness"],
+            ["30 Qs", "Mathematics"],
+            ["30 Qs", "Reasoning"],
+            ["-1/3", "Negative Marking"]
+          ].map(([num, lbl]) => (
+            <div
+              key={lbl}
+              className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-center dark:border-slate-800 dark:bg-slate-800/60"
+            >
+              <div className="text-lg font-extrabold text-blue-700 dark:text-blue-400">{num}</div>
+              <div className="text-xs font-medium text-slate-600 dark:text-slate-400">{lbl}</div>
+            </div>
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+}

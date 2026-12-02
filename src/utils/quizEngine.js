@@ -1,0 +1,292 @@
+/**
+ * Reusable MCQ Validation, Grading, Option Shuffling, Analytics & CSV Helpers
+ */
+
+export const LETTERS = ["A", "B", "C", "D"];
+
+export function validateQuestionRecord(q, existingIds = new Set()) {
+  const errors = [];
+  if (!q || typeof q !== "object") return ["Invalid question object."];
+
+  if (!q.id || typeof q.id !== "string" || !q.id.trim()) {
+    errors.push("Question ID is required.");
+  } else if (existingIds.has(q.id.trim())) {
+    errors.push(`Duplicate question ID: ${q.id}`);
+  }
+
+  if (!q.question || typeof q.question !== "string" || !q.question.trim()) {
+    errors.push(`Question ${q.id || ""}: Question text is required.`);
+  }
+
+  if (!Array.isArray(q.options) || q.options.length !== 4) {
+    errors.push(`Question ${q.id || ""}: Exactly 4 options are required.`);
+  } else if (q.options.some((o) => typeof o !== "string" || !o.trim())) {
+    errors.push(`Question ${q.id || ""}: All 4 options must be non-empty.`);
+  }
+
+  if (typeof q.answer !== "number" || !Number.isInteger(q.answer) || q.answer < 0 || q.answer > 3) {
+    errors.push(`Question ${q.id || ""}: Correct answer index must be 0, 1, 2, or 3.`);
+  }
+
+  return errors;
+}
+
+export function validateQuestionCollection(questions) {
+  const seen = new Set();
+  const errors = [];
+  for (const q of questions) {
+    const qErrs = validateQuestionRecord(q, seen);
+    if (q?.id) seen.add(String(q.id).trim());
+    errors.push(...qErrs);
+  }
+  return { valid: errors.length === 0, total: questions.length, uniqueCount: seen.size, errors };
+}
+
+/**
+ * Shuffles option display order without losing the correct answer mapping.
+ * Returns { shuffledOptions, optionOrder } where optionOrder[displayIdx] = originalIdx.
+ */
+export function buildShuffledOptions(options, shouldShuffle = true) {
+  const order = [0, 1, 2, 3];
+  if (shouldShuffle) {
+    for (let i = order.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [order[i], order[j]] = [order[j], order[i]];
+    }
+  }
+  return {
+    optionOrder: order,
+    displayOptions: order.map((origIdx) => options[origIdx])
+  };
+}
+
+/**
+ * Authoritative grading engine: ignores any pre-calculated client marks,
+ * validates every submitted question ID and option index (0..3), and applies marking rules.
+ */
+export function verifyAndGradeAttempt({
+  attemptId,
+  title,
+  mode,
+  setNumber = null,
+  examSlug = "rrb-ntpc-cbt-1",
+  assignedQuestions,
+  optionOrders = null,
+  answerMap = {},
+  timeSpentMap = {},
+  positiveMarks = 1,
+  negativeMarks = 1 / 3,
+  durationSeconds = 900,
+  timeTakenSec = 0,
+  submittedAt = new Date().toISOString()
+}) {
+  if (!Array.isArray(assignedQuestions) || assignedQuestions.length === 0) {
+    return { ok: false, error: "No questions assigned to this attempt." };
+  }
+
+  const assignedMap = new Map(assignedQuestions.map((q) => [q.id, q]));
+  for (const qId of Object.keys(answerMap)) {
+    if (!assignedMap.has(qId)) {
+      return { ok: false, error: `Answer submitted for unassigned question (${qId}).` };
+    }
+    const sel = answerMap[qId];
+    if (sel !== null && sel !== undefined && (!Number.isInteger(sel) || sel < 0 || sel > 3)) {
+      return { ok: false, error: `Invalid option selection for question ${qId}.` };
+    }
+  }
+
+  let correct = 0;
+  let wrong = 0;
+  let skipped = 0;
+  const sectionStats = {};
+  const topicStats = {};
+  const reviewItems = [];
+
+  assignedQuestions.forEach((q, idx) => {
+    const order = optionOrders?.[q.id] || [0, 1, 2, 3];
+    const displaySelection = answerMap[q.id] ?? null;
+    const originalSelection = displaySelection === null ? null : order[displaySelection];
+    const subjectKey = q.legacySubject || q.subjectSlug || "General";
+    const topicKey = q.topicSlug || "general";
+
+    if (!sectionStats[subjectKey]) {
+      sectionStats[subjectKey] = { total: 0, correct: 0, wrong: 0, skipped: 0, score: 0 };
+    }
+    if (!topicStats[topicKey]) {
+      topicStats[topicKey] = { total: 0, correct: 0, wrong: 0, skipped: 0 };
+    }
+
+    sectionStats[subjectKey].total += 1;
+    topicStats[topicKey].total += 1;
+
+    let status = "skipped";
+    if (originalSelection === null || originalSelection === undefined) {
+      skipped += 1;
+      sectionStats[subjectKey].skipped += 1;
+      topicStats[topicKey].skipped += 1;
+    } else if (originalSelection === q.answer) {
+      correct += 1;
+      sectionStats[subjectKey].correct += 1;
+      sectionStats[subjectKey].score += positiveMarks;
+      topicStats[topicKey].correct += 1;
+      status = "correct";
+    } else {
+      wrong += 1;
+      sectionStats[subjectKey].wrong += 1;
+      sectionStats[subjectKey].score -= negativeMarks;
+      topicStats[topicKey].wrong += 1;
+      status = "wrong";
+    }
+
+    reviewItems.push({
+      index: idx + 1,
+      questionId: q.id,
+      question: q,
+      displayOptions: order.map((oIdx) => q.options[oIdx]),
+      userDisplayAnswer: displaySelection,
+      correctDisplayAnswer: order.indexOf(q.answer),
+      status,
+      timeSpentSec: Math.max(0, Number(timeSpentMap[q.id] || 0))
+    });
+  });
+
+  const rawScore = Number((correct * positiveMarks - wrong * negativeMarks).toFixed(2));
+  const maxScore = Number((assignedQuestions.length * positiveMarks).toFixed(2));
+  const attempted = correct + wrong;
+  const accuracy = attempted > 0 ? Number(((correct / attempted) * 100).toFixed(1)) : 0;
+  const clampedTime = Math.max(0, Math.min(durationSeconds || 36000, Math.round(Number(timeTakenSec) || 0)));
+
+  return {
+    ok: true,
+    result: {
+      attemptId,
+      title,
+      mode,
+      setNumber,
+      examSlug,
+      totalQuestions: assignedQuestions.length,
+      correct,
+      wrong,
+      skipped,
+      positiveMarks,
+      negativeMarks,
+      score: rawScore,
+      formattedScore: String(rawScore).replace(/\.00$/, ""),
+      maxScore,
+      accuracy,
+      timeTakenSec: clampedTime,
+      submittedAt,
+      sectionStats,
+      topicStats,
+      reviewItems
+    }
+  };
+}
+
+export function computeStudyStreak(attempts) {
+  if (!attempts.length) return 0;
+  const uniqueDays = Array.from(
+    new Set(
+      attempts
+        .map((a) => (a.submittedAt ? String(a.submittedAt).slice(0, 10) : null))
+        .filter(Boolean)
+    )
+  ).sort((a, b) => (a > b ? -1 : 1));
+
+  if (!uniqueDays.length) return 0;
+  const today = new Date().toISOString().slice(0, 10);
+  const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+
+  if (uniqueDays[0] !== today && uniqueDays[0] !== yesterday) return 0;
+
+  let streak = 1;
+  for (let i = 1; i < uniqueDays.length; i++) {
+    const prev = new Date(uniqueDays[i - 1] + "T00:00:00Z").getTime();
+    const curr = new Date(uniqueDays[i] + "T00:00:00Z").getTime();
+    if (Math.round((prev - curr) / 86400000) === 1) {
+      streak += 1;
+    } else {
+      break;
+    }
+  }
+  return streak;
+}
+
+export function parseCsvQuestions(csvText) {
+  const lines = csvText
+    .replace(/\r\n/g, "\n")
+    .split("\n")
+    .map((l) => l.trim())
+    .filter(Boolean);
+
+  if (lines.length < 2) {
+    return { validRows: [], errors: ["CSV must contain a header row and at least one question row."] };
+  }
+
+  function splitCsvLine(line) {
+    const cols = [];
+    let cur = "";
+    let inQuotes = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (ch === '"' && line[i + 1] === '"') {
+        cur += '"';
+        i++;
+      } else if (ch === '"') {
+        inQuotes = !inQuotes;
+      } else if (ch === "," && !inQuotes) {
+        cols.push(cur.trim());
+        cur = "";
+      } else {
+        cur += ch;
+      }
+    }
+    cols.push(cur.trim());
+    return cols;
+  }
+
+  const headers = splitCsvLine(lines[0]).map((h) => h.toLowerCase());
+  const validRows = [];
+  const errors = [];
+  const seenIds = new Set();
+
+  for (let r = 1; r < lines.length; r++) {
+    const vals = splitCsvLine(lines[r]);
+    const row = {};
+    headers.forEach((h, idx) => {
+      row[h] = vals[idx] ?? "";
+    });
+
+    const ansIdx = Number(row.answer_index ?? row.answer ?? -1);
+    const candidate = {
+      id: row.id || `csv_${Date.now()}_${r}`,
+      examSlug: row.exam_slug || "rrb-ntpc-cbt-1",
+      subjectSlug: row.subject_slug || "general-awareness",
+      legacySubject: row.subject_name || row.subject_slug || "General Awareness",
+      topicSlug: row.topic_slug || "indian-history",
+      difficulty: ["easy", "medium", "hard"].includes((row.difficulty || "").toLowerCase())
+        ? row.difficulty.toLowerCase()
+        : "medium",
+      question: row.question || "",
+      options: [row.option_a || "", row.option_b || "", row.option_c || "", row.option_d || ""],
+      answer: Number.isInteger(ansIdx) ? ansIdx : -1,
+      explanation: row.explanation || "Verified solution added by Admin.",
+      imageUrl: row.image_url || "",
+      sourceType: row.pyq_year ? "pyq" : "practice",
+      sourceVerified: Boolean(row.source_verified === "true" || row.pyq_year),
+      pyqYear: row.pyq_year ? Number(row.pyq_year) : null,
+      pyqShift: row.pyq_shift || "",
+      isPublished: row.is_published !== "false"
+    };
+
+    const rowErrors = validateQuestionRecord(candidate, seenIds);
+    if (rowErrors.length) {
+      errors.push(`Row ${r + 1}: ${rowErrors.join(" ")}`);
+    } else {
+      seenIds.add(candidate.id);
+      validRows.push(candidate);
+    }
+  }
+
+  return { validRows, errors };
+}
