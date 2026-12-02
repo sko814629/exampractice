@@ -15,7 +15,7 @@ import { ErrorBanner, LoadingSkeleton } from "../components/StatusViews";
 import { useApp } from "../store/AppContext";
 import { getLocalizedLabel, getLocalizedQuestion } from "../utils/bilingual";
 import { LETTERS, buildShuffledOptions, formatMarksLabel } from "../utils/quizEngine";
-import { isSafeHttpUrl } from "../utils/validators";
+import { isSafeHttpUrl, clampFloat, clampInt } from "../utils/validators";
 
 function formatClock(sec) {
   const s = Math.max(0, sec);
@@ -51,8 +51,8 @@ export function MockTestRunnerPage() {
   const topicParam = params.get("topic") || "all";
   const diffParam = params.get("difficulty") || "all";
   const yearParam = params.get("year") || "all";
-  const countParam = Math.max(1, parseInt(params.get("count") || "15", 10) || 15);
-  const minParam = Math.max(1, parseInt(params.get("minutes") || "15", 10) || 15);
+  const countParam = clampInt(params.get("count"), 1, 200, 15);
+  const minParam = clampInt(params.get("minutes"), 1, 240, 15);
   const shuffleParam = params.get("shuffle") === "1";
   const negParam = params.get("neg") !== "0";
 
@@ -83,9 +83,9 @@ export function MockTestRunnerPage() {
         title: foundSet.title,
         setNumber: foundSet.legacySetNumber,
         examSlug: foundSet.examSlug || "rrb-ntpc-cbt-1",
-        durationSec: Math.max(60, (Number(foundSet.durationMinutes) || 15) * 60),
-        positiveMarks: Number(foundSet.positiveMarks ?? 1),
-        negativeMarks: Number(foundSet.negativeMarks ?? 1 / 3),
+        durationSec: clampInt((Number(foundSet.durationMinutes) || 15) * 60, 60, 4 * 3600, 900),
+        positiveMarks: clampFloat(foundSet.positiveMarks, 0, 10, 1),
+        negativeMarks: clampFloat(foundSet.negativeMarks, 0, 10, 1 / 3),
         questions: qs
       };
     }
@@ -102,9 +102,9 @@ export function MockTestRunnerPage() {
         title: foundSet.title,
         setNumber: foundSet.legacySetNumber ?? null,
         examSlug: foundSet.examSlug || "rrb-ntpc-cbt-1",
-        durationSec: Math.max(60, (Number(foundSet.durationMinutes) || 15) * 60),
-        positiveMarks: Number(foundSet.positiveMarks ?? 1),
-        negativeMarks: Number(foundSet.negativeMarks ?? 1 / 3),
+        durationSec: clampInt((Number(foundSet.durationMinutes) || 15) * 60, 60, 4 * 3600, 900),
+        positiveMarks: clampFloat(foundSet.positiveMarks, 0, 10, 1),
+        negativeMarks: clampFloat(foundSet.negativeMarks, 0, 10, 1 / 3),
         questions: qs
       };
     }
@@ -155,8 +155,8 @@ export function MockTestRunnerPage() {
     }
 
     const examObj = exams.find((e) => e.slug === examParam);
-    const examPos = Number(examObj?.positiveMarks ?? 1);
-    const examNeg = negParam ? Number(examObj?.negativeMarks ?? 1 / 3) : 0;
+    const examPos = clampFloat(examObj?.positiveMarks, 0, 10, 1);
+    const examNeg = negParam ? clampFloat(examObj?.negativeMarks, 0, 10, 1 / 3) : 0;
 
     return {
       title:
@@ -169,7 +169,7 @@ export function MockTestRunnerPage() {
           : `${examObj ? examObj.nameEn : examParam.toUpperCase()} Mock Test`,
       setNumber: null,
       examSlug: examParam,
-      durationSec: minParam * 60,
+      durationSec: clampInt(minParam * 60, 60, 4 * 3600, 900),
       positiveMarks: examPos,
       negativeMarks: examNeg,
       questions: copy.slice(0, Math.min(countParam, copy.length))
@@ -594,10 +594,15 @@ export function MockTestRunnerPage() {
             <span className="text-sm font-bold text-blue-700 dark:text-blue-400">
               Question {safeIndex + 1} of {orderedQuestions.length}
             </span>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <span className="rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
                 {subjectDisplay}
               </span>
+              {currentQ.sourceVerified && currentQ.pyqYear && (
+                <span className="rounded-lg bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
+                  PYQ {currentQ.pyqYear}
+                </span>
+              )}
               <button
                 type="button"
                 onClick={() => toggleBookmark(currentQ.id, "bookmark")}

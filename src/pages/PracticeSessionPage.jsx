@@ -409,6 +409,17 @@ export function PracticeSessionPage() {
                 {subjectLabel} &bull; {topicLabel}
               </span>
               <span
+                className={`rounded-lg px-2.5 py-1 text-xs font-semibold ${
+                  currentQ.sourceVerified && currentQ.pyqYear
+                    ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"
+                    : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"
+                }`}
+              >
+                {currentQ.sourceVerified && currentQ.pyqYear
+                  ? `Verified PYQ ${currentQ.pyqYear}${currentQ.pyqShift ? ` • ${currentQ.pyqShift}` : ""}`
+                  : "Practice Question"}
+              </span>
+              <span
                 className={`rounded-lg px-2.5 py-1 text-xs font-bold capitalize ${
                   currentQ.difficulty === "hard"
                     ? "bg-red-50 text-red-700 dark:bg-red-950/60 dark:text-red-300"

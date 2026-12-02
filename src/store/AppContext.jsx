@@ -790,13 +790,16 @@ export function AppProvider({ children }) {
 
   function bulkImportQuestions(rows) {
     if (!canUseAdmin()) return 0;
-    setQuestions((prev) => {
-      const map = new Map(prev.map((q) => [q.id, q]));
-      rows.forEach((r) => map.set(r.id, r));
-      return Array.from(map.values());
-    });
-    notify(`Imported ${rows.length} validated questions.`, "success");
-    return rows.length;
+    const merged = dedupeQuestions([...(rows || []), ...questions]);
+    const addedCount = Math.max(0, merged.length - questions.length);
+    setQuestions(merged);
+    notify(
+      addedCount > 0
+        ? `Imported ${addedCount} unique validated question(s).`
+        : "No new unique questions imported (duplicates skipped).",
+      addedCount > 0 ? "success" : "info"
+    );
+    return addedCount;
   }
 
   function upsertExam(exam) {

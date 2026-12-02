@@ -157,18 +157,17 @@ export function AdminPage() {
   function handleSaveQuestion(e) {
     e.preventDefault();
     const subObj = subjects.find((s) => s.slug === editingQ.subjectSlug);
+    const isPyq = editingQ.sourceType === "pyq";
     const candidate = {
       ...editingQ,
       legacySubject: subObj?.nameEn || editingQ.legacySubject || "General Awareness",
-      pyqYear: editingQ.pyqYear ? Number(editingQ.pyqYear) : null,
-      sourceVerified: editingQ.sourceType === "pyq" ? Boolean(editingQ.sourceVerified) : false
+      pyqYear: isPyq && editingQ.pyqYear ? Number(editingQ.pyqYear) : null,
+      pyqShift: isPyq ? String(editingQ.pyqShift || "").trim() : "",
+      sourceVerified: isPyq ? Boolean(editingQ.sourceVerified) : false
     };
     const errs = validateQuestionRecord(candidate, new Set());
     if (candidate.imageUrl && !isSafeHttpUrl(candidate.imageUrl)) {
       errs.push("Image URL must start with https://, http://, or /.");
-    }
-    if (candidate.sourceType === "pyq" && (!Number.isInteger(candidate.pyqYear) || candidate.pyqYear < 1950 || candidate.pyqYear > new Date().getFullYear() + 1)) {
-      errs.push("Enter a valid PYQ exam year.");
     }
     if (errs.length) {
       setFormErrors(errs);
@@ -191,8 +190,8 @@ export function AdminPage() {
   }
 
   function downloadCsvTemplate() {
-    const header = "id,exam_slug,subject_slug,topic_slug,difficulty,question,option_a,option_b,option_c,option_d,answer_index,explanation,pyq_year,pyq_shift,source_verified,is_published\n";
-    const sample = 'sample_q1,rrb-ntpc-cbt-1,mathematics,percentage,easy,"What is 25% of 200?",40,50,60,80,1,"25% of 200 = 50.",,,false,true\n';
+    const header = "id,exam_slug,subject_slug,topic_slug,difficulty,question,option_a,option_b,option_c,option_d,answer_index,explanation,source_type,pyq_year,pyq_shift,source_note,source_verified,is_published\n";
+    const sample = 'sample_q1,rrb-ntpc-cbt-1,mathematics,percentage,easy,"What is 25% of 200?",40,50,60,80,1,"25% of 200 = 50.",practice,,,,false,true\n';
     const blob = new Blob([header + sample], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");

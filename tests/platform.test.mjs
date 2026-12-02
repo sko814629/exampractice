@@ -7,6 +7,7 @@ import {
   computeStudyStreak,
   dedupeQuestions,
   parseCsvQuestions,
+  sanitizeQuestion,
   validateQuestionCollection,
   verifyAndGradeAttempt
 } from "../src/utils/quizEngine.js";
@@ -640,6 +641,52 @@ test("17. Exam countdown helper, Maths shortcuts, and bilingual Hindi/English ex
     assert.ok(enExp && !/[\u0900-\u097F]/.test(enExp), `${q.id} clean EN explanation`);
     assert.ok(hiExp && /[\u0900-\u097F]/.test(hiExp), `${q.id} Hindi explanation`);
   }
+});
+
+test("18. Integrity rules reject false PYQ labels, missing explanations, CSV duplicate stems, and invalid timer/marking bounds", () => {
+  const spoofedCsv = [
+    "id,exam_slug,subject_slug,topic_slug,difficulty,question,option_a,option_b,option_c,option_d,answer_index,explanation,source_type,pyq_year,pyq_shift,source_verified",
+    'fake_pyq_1,rrb-ntpc-cbt-1,mathematics,percentage,easy,"Generated PYQ attempt?",1,2,3,4,0,"Explained",ai_draft,2021,Shift 1,false',
+    'unverified_pyq,rrb-ntpc-cbt-1,mathematics,percentage,easy,"Unverified year row?",1,2,3,4,0,"Explained",pyq,2021,,false',
+    'no_exp_1,rrb-ntpc-cbt-1,mathematics,percentage,easy,"Missing explanation row?",1,2,3,4,0,"",practice,,,false',
+    'ok_1,rrb-ntpc-cbt-1,mathematics,percentage,easy,"Valid duplicate stem test?",1,2,3,4,0,"Clear step",practice,,,false',
+    'ok_2,rrb-ntpc-cbt-1,mathematics,percentage,easy,"Valid duplicate stem test?",1,2,3,4,0,"Clear step",practice,,,false'
+  ].join("\n");
+
+  const parsed = parseCsvQuestions(spoofedCsv);
+  assert.strictEqual(parsed.validRows.length, 1, "Only ok_1 accepted; fake PYQ, missing explanation & duplicate stem rejected");
+  assert.strictEqual(parsed.errors.length, 4);
+
+  const stripped = sanitizeQuestion({
+    ...seedJson.questions[0],
+    id: "gen_1",
+    sourceType: "ai_draft",
+    sourceVerified: true,
+    pyqYear: 2022
+  });
+  assert.strictEqual(stripped.sourceVerified, false);
+  assert.strictEqual(stripped.pyqYear, null);
+
+  const badNeg = verifyAndGradeAttempt({
+    attemptId: "bad-marks-1",
+    title: "Bad Marking",
+    mode: "set",
+    assignedQuestions: [seedJson.questions[0]],
+    negativeMarks: -1,
+    durationSeconds: 300
+  });
+  assert.strictEqual(badNeg.ok, false);
+
+  const badTimer = verifyAndGradeAttempt({
+    attemptId: "bad-timer-1",
+    title: "Bad Timer",
+    mode: "set",
+    assignedQuestions: [seedJson.questions[0]],
+    positiveMarks: 1,
+    negativeMarks: 0.33,
+    durationSeconds: 15
+  });
+  assert.strictEqual(badTimer.ok, false);
 });
 
 console.log(`\nAll ${passed} platform tests passed.`);

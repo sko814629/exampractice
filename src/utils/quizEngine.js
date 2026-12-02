@@ -32,6 +32,15 @@ export function sanitizeQuestion(q) {
   if (!Number.isInteger(ans) || ans < 0 || ans > 3) return null;
   if (typeof q.question !== "string" || !q.question.trim()) return null;
 
+  const safeSourceType = ["practice", "pyq", "ai_draft", "unverified"].includes(q.sourceType)
+    ? q.sourceType
+    : "practice";
+  const isVerifiedPyq =
+    safeSourceType === "pyq" &&
+    q.sourceVerified === true &&
+    Number.isInteger(Number(q.pyqYear)) &&
+    Number(q.pyqYear) >= 1950;
+
   return {
     ...q,
     id: String(q.id).trim(),
@@ -42,7 +51,11 @@ export function sanitizeQuestion(q) {
     subjectSlug: q.subjectSlug || "general-awareness",
     legacySubject: q.legacySubject || "General Awareness",
     topicSlug: q.topicSlug || "general",
-    explanation: q.explanation || "Verified explanation.",
+    explanation: typeof q.explanation === "string" ? q.explanation.trim() : "",
+    sourceType: safeSourceType === "pyq" && !isVerifiedPyq ? "unverified" : safeSourceType,
+    sourceVerified: isVerifiedPyq,
+    pyqYear: isVerifiedPyq ? Number(q.pyqYear) : null,
+    pyqShift: isVerifiedPyq ? String(q.pyqShift || "").trim() : "",
     isPublished: q.isPublished !== false
   };
 }
@@ -66,7 +79,7 @@ export function dedupeQuestions(questions) {
   return out;
 }
 
-export function validateQuestionRecord(q, existingIds = new Set()) {
+export function validateQuestionRecord(q, existingIds = new Set(), existingStems = new Set()) {
   const errors = [];
   if (!q || typeof q !== "object") return ["Invalid question object."];
 
@@ -78,6 +91,8 @@ export function validateQuestionRecord(q, existingIds = new Set()) {
 
   if (!q.question || typeof q.question !== "string" || !q.question.trim()) {
     errors.push(`Question ${q.id || ""}: Question text is required.`);
+  } else if (existingStems.has(normalizeQuestionStem(q.question))) {
+    errors.push(`Question ${q.id || ""}: Duplicate question text detected.`);
   }
 
   if (!Array.isArray(q.options) || q.options.length !== 4) {
@@ -90,15 +105,38 @@ export function validateQuestionRecord(q, existingIds = new Set()) {
     errors.push(`Question ${q.id || ""}: Correct answer index must be 0, 1, 2, or 3.`);
   }
 
+  if (!q.explanation || typeof q.explanation !== "string" || !q.explanation.trim()) {
+    errors.push(`Question ${q.id || ""}: Detailed explanation is required.`);
+  }
+
+  if (q.sourceType === "pyq" || q.sourceVerified === true || q.pyqYear) {
+    const yr = Number(q.pyqYear);
+    if (q.sourceType !== "pyq" && (q.sourceVerified === true || q.pyqYear)) {
+      errors.push(`Question ${q.id || ""}: Non-PYQ/generated questions cannot carry verified PYQ or exam year tags.`);
+    } else {
+      if (!Number.isInteger(yr) || yr < 1950 || yr > new Date().getFullYear() + 1) {
+        errors.push(`Question ${q.id || ""}: Valid PYQ year is required.`);
+      }
+      if (!q.sourceVerified) {
+        errors.push(`Question ${q.id || ""}: PYQ entries must be source-verified.`);
+      }
+      if (!String(q.pyqShift || q.sourceNote || "").trim()) {
+        errors.push(`Question ${q.id || ""}: PYQ entries require a shift or source reference.`);
+      }
+    }
+  }
+
   return errors;
 }
 
 export function validateQuestionCollection(questions) {
   const seen = new Set();
+  const seenStems = new Set();
   const errors = [];
   for (const q of questions) {
-    const qErrs = validateQuestionRecord(q, seen);
+    const qErrs = validateQuestionRecord(q, seen, seenStems);
     if (q?.id) seen.add(String(q.id).trim());
+    if (q?.question) seenStems.add(normalizeQuestionStem(q.question));
     errors.push(...qErrs);
   }
   return { valid: errors.length === 0, total: questions.length, uniqueCount: seen.size, errors };
@@ -158,8 +196,18 @@ export function verifyAndGradeAttempt({
     return { ok: false, error: "No valid questions assigned to this attempt." };
   }
 
-  const posMarks = Math.max(0, Number(positiveMarks ?? 1));
-  const negMarks = Math.max(0, Number(negativeMarks ?? 0));
+  const posMarks = Number(positiveMarks ?? 1);
+  const negMarks = Number(negativeMarks ?? 0);
+  const durSec = Number(durationSeconds ?? 900);
+  if (!Number.isFinite(posMarks) || posMarks < 0 || posMarks > 10) {
+    return { ok: false, error: "Invalid positive marking configuration." };
+  }
+  if (!Number.isFinite(negMarks) || negMarks < 0 || negMarks > 10) {
+    return { ok: false, error: "Invalid negative marking configuration." };
+  }
+  if (!Number.isFinite(durSec) || durSec < 60 || durSec > 4 * 3600) {
+    return { ok: false, error: "Invalid test duration configuration (must be 1 to 240 minutes)." };
+  }
   const assignedMap = new Map(dedupedAssigned.map((q) => [q.id, q]));
   for (const qId of Object.keys(answerMap)) {
     if (!assignedMap.has(qId)) {
@@ -237,7 +285,7 @@ export function verifyAndGradeAttempt({
   const maxScore = roundMarks(dedupedAssigned.length * posMarks);
   const attempted = correct + wrong;
   const accuracy = attempted > 0 ? Number(((correct / attempted) * 100).toFixed(1)) : 0;
-  const clampedTime = Math.max(0, Math.min(durationSeconds || 36000, Math.round(Number(timeTakenSec) || 0)));
+  const clampedTime = Math.max(0, Math.min(Math.round(durSec), Math.round(Number(timeTakenSec) || 0)));
 
   return {
     ok: true,
@@ -339,7 +387,7 @@ export function parseCsvQuestions(csvText) {
     let inQuotes = false;
     for (let i = 0; i < line.length; i++) {
       const ch = line[i];
-      if (ch === '"' && line[i + 1] === '"') {
+      if (inQuotes && ch === '"' && line[i + 1] === '"') {
         cur += '"';
         i++;
       } else if (ch === '"') {
@@ -359,6 +407,7 @@ export function parseCsvQuestions(csvText) {
   const validRows = [];
   const errors = [];
   const seenIds = new Set();
+  const seenStems = new Set();
 
   for (let r = 1; r < lines.length; r++) {
     const vals = splitCsvLine(lines[r]);
@@ -368,6 +417,15 @@ export function parseCsvQuestions(csvText) {
     });
 
     const ansIdx = Number(row.answer_index ?? row.answer ?? -1);
+    const rawSourceType = (row.source_type || "").trim().toLowerCase();
+    const isVerifiedFlag = String(row.source_verified || "").trim().toLowerCase() === "true";
+    const parsedYear = row.pyq_year ? Number(row.pyq_year) : null;
+    const resolvedSourceType = ["practice", "pyq", "ai_draft", "unverified"].includes(rawSourceType)
+      ? rawSourceType
+      : parsedYear
+      ? "pyq"
+      : "practice";
+
     const candidate = {
       id: row.id || `csv_${Date.now()}_${r}`,
       examSlug: row.exam_slug || "rrb-ntpc-cbt-1",
@@ -380,20 +438,22 @@ export function parseCsvQuestions(csvText) {
       question: row.question || "",
       options: [row.option_a || "", row.option_b || "", row.option_c || "", row.option_d || ""],
       answer: Number.isInteger(ansIdx) ? ansIdx : -1,
-      explanation: row.explanation || "Verified solution added by Admin.",
+      explanation: row.explanation || "",
       imageUrl: row.image_url || "",
-      sourceType: row.pyq_year ? "pyq" : "practice",
-      sourceVerified: Boolean(row.source_verified === "true" || row.pyq_year),
-      pyqYear: row.pyq_year ? Number(row.pyq_year) : null,
+      sourceType: resolvedSourceType,
+      sourceVerified: resolvedSourceType === "pyq" && isVerifiedFlag,
+      pyqYear: parsedYear,
       pyqShift: row.pyq_shift || "",
+      sourceNote: row.source_note || "",
       isPublished: row.is_published !== "false"
     };
 
-    const rowErrors = validateQuestionRecord(candidate, seenIds);
+    const rowErrors = validateQuestionRecord(candidate, seenIds, seenStems);
     if (rowErrors.length) {
       errors.push(`Row ${r + 1}: ${rowErrors.join(" ")}`);
     } else {
       seenIds.add(candidate.id);
+      seenStems.add(normalizeQuestionStem(candidate.question));
       validRows.push(candidate);
     }
   }
