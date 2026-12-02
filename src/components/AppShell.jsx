@@ -124,6 +124,12 @@ export function AppShell({ children }) {
 
   return (
     <>
+    <a
+      href="#main-content"
+      className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-xl focus:bg-blue-700 focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-white focus:shadow-lg"
+    >
+      Skip to main content
+    </a>
     <div className="print:hidden min-h-screen flex flex-col bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
       {/* Top Header */}
       <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 backdrop-blur dark:border-slate-800 dark:bg-slate-900/95">
@@ -230,7 +236,7 @@ export function AppShell({ children }) {
                       </Link>
                     )}
                     {announcements.length === 0 && activeDraftCount === 0 ? (
-                      <p className="py-3 text-center text-slate-500">No new notifications right now.</p>
+                      <p className="py-3 text-center text-slate-600 dark:text-slate-400">No new notifications right now.</p>
                     ) : (
                       announcements.slice(0, 4).map((a) => (
                         <div key={a.id} className="rounded-xl border border-slate-200 p-2.5 dark:border-slate-800">
@@ -285,6 +291,7 @@ export function AppShell({ children }) {
 
         {/* Sidebar */}
         <aside
+          aria-label="Primary Sidebar"
           className={`fixed inset-y-0 left-0 z-30 w-64 shrink-0 border-r border-slate-200 bg-white pt-20 pb-6 transition-transform duration-200 lg:static lg:translate-x-0 lg:pt-6 dark:border-slate-800 dark:bg-slate-900 ${
             sidebarOpen ? "translate-x-0" : "-translate-x-full"
           }`}
@@ -329,7 +336,7 @@ export function AppShell({ children }) {
 
             {NAV_GROUPS.map((group) => (
               <div key={group.label}>
-                <div className="px-3 mb-2 text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                <div className="px-3 mb-2 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                   {group.label}
                 </div>
                 <nav className="space-y-1" aria-label={group.label}>
@@ -361,7 +368,7 @@ export function AppShell({ children }) {
         </aside>
 
         {/* Main Content */}
-        <main className="min-w-0 flex-1 overflow-x-clip px-3 py-5 sm:px-6 sm:py-6 lg:px-8">
+        <main id="main-content" className="min-w-0 flex-1 overflow-x-clip px-3 py-5 sm:px-6 sm:py-6 lg:px-8">
           {dataError && (
             <div
               role="status"
@@ -416,7 +423,7 @@ export function AppShell({ children }) {
               </ul>
             </div>
           </div>
-          <div className="mt-8 border-t border-white/10 pt-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left text-xs text-slate-400">
+          <div className="mt-8 border-t border-white/10 pt-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left text-xs text-slate-300">
             <p>
               <strong>Disclaimer:</strong> Independent educational practice platform — not an official RRB or Indian Railways website.
             </p>

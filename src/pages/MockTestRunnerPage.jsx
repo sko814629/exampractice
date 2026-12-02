@@ -615,6 +615,12 @@ export function MockTestRunnerPage() {
                 <Bookmark className="inline h-3.5 w-3.5 mr-1" />
                 Save
               </button>
+              <a
+                href="#question-palette"
+                className="lg:hidden rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold text-blue-700 hover:bg-blue-50 dark:border-slate-700 dark:text-blue-400"
+              >
+                Palette ({counts.answered}/{orderedQuestions.length})
+              </a>
             </div>
           </div>
 
@@ -699,8 +705,8 @@ export function MockTestRunnerPage() {
         </section>
 
         {/* Question Palette */}
-        <aside className="saas-card min-w-0 p-4 sm:p-5 lg:col-span-4 space-y-4 h-fit">
-          <h2 className="text-sm font-bold uppercase tracking-wider text-slate-500">Question Palette</h2>
+        <aside id="question-palette" className="saas-card min-w-0 p-4 sm:p-5 lg:col-span-4 space-y-4 h-fit">
+          <h2 className="text-sm font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">Question Palette</h2>
 
           <div className="grid grid-cols-2 gap-2 text-xs text-slate-600 dark:text-slate-400">
             <span className="inline-flex items-center gap-1.5">
@@ -736,6 +742,7 @@ export function MockTestRunnerPage() {
                   type="button"
                   onClick={() => goToIndex(idx)}
                   aria-label={`Question ${idx + 1}`}
+                  aria-current={isCur ? "true" : undefined}
                   className={`min-h-[40px] rounded-lg border text-xs font-bold transition ${cls} ${
                     isCur ? "ring-2 ring-blue-600 ring-offset-2 dark:ring-offset-slate-900" : ""
                   }`}

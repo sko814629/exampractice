@@ -3,7 +3,7 @@ import { AlertCircle, Inbox } from "lucide-react";
 
 export function LoadingSkeleton({ count = 3 }) {
   return (
-    <div className="space-y-4 animate-pulse" aria-busy="true" aria-label="Loading content">
+    <div className="space-y-4 animate-pulse" role="status" aria-live="polite" aria-busy="true" aria-label="Loading content">
       {Array.from({ length: count }).map((_, idx) => (
         <div
           key={idx}
