@@ -568,6 +568,34 @@ const ROUTE_SEO_META = {
     description: "Learn 10-second MCQ shortcut tricks, high-speed formulas, and watch top subject-wise YouTube preparation lessons for Mathematics, Reasoning, and General Awareness.",
     canonicalPath: "/shortcuts"
   },
+  "/rrb-ntpc-mock-test": {
+    status: 200,
+    noIndex: false,
+    title: "Free RRB NTPC Mock Test & CBT-1 Practice | RailPrep Pro",
+    description: "Attempt free RRB NTPC CBT-1 & CBT-2 online mock tests in Hindi and English with 90-minute timer, -1/3 negative marking, solutions, and analytics.",
+    canonicalPath: "/rrb-ntpc-mock-test"
+  },
+  "/maths-mcq-practice": {
+    status: 200,
+    noIndex: false,
+    title: "RRB Maths MCQ Practice & Fast Tricks | RailPrep Pro",
+    description: "Practice chapter-wise Railway and SSC Mathematics MCQs in Hindi and English with LCM work tricks, 5/18 speed rules, timed tests, and full solutions.",
+    canonicalPath: "/maths-mcq-practice"
+  },
+  "/reasoning-mcq-practice": {
+    status: 200,
+    noIndex: false,
+    title: "RRB Reasoning MCQ Practice & Shortcuts | RailPrep Pro",
+    description: "Solve bilingual RRB Reasoning MCQs on Coding-Decoding, Number Series, Syllogism, Blood Relations, and Direction Sense with EJOTY tricks and timed tests.",
+    canonicalPath: "/reasoning-mcq-practice"
+  },
+  "/gk-mcq-practice": {
+    status: 200,
+    noIndex: false,
+    title: "RRB GK & Science MCQ Practice | RailPrep Pro",
+    description: "Practice General Awareness, Indian History, Geography, Polity, General Science & Current Affairs MCQs in Hindi and English with instant explanations.",
+    canonicalPath: "/gk-mcq-practice"
+  },
   "/about": {
     status: 200,
     noIndex: false,

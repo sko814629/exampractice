@@ -24,6 +24,7 @@ import {
 import { extractYouTubeId, getFastLogicForQuestion } from "../src/utils/fastLogic.js";
 import { buildQuestionSetPdfPayload, buildResultPdfPayload, buildShortcutsPdfPayload } from "../src/utils/pdfExport.js";
 import { EXAM_SHORTCUT_GROUPS } from "../src/data/studyShortcuts.js";
+import { SEO_LANDING_PAGES } from "../src/data/seoLandingConfig.js";
 import { DEFAULT_SUBJECTS } from "../src/data/catalog.js";
 import { clampFloat, clampInt, isSafeHttpUrl, isValidEmail } from "../src/utils/validators.js";
 
@@ -687,6 +688,30 @@ test("18. Integrity rules reject false PYQ labels, missing explanations, CSV dup
     durationSeconds: 15
   });
   assert.strictEqual(badTimer.ok, false);
+});
+
+test("19. Dedicated SEO landing pages (NTPC, Maths, Reasoning, GK) have unique titles, descriptions, sitemap entries & edge SEO support", () => {
+  const htmlShell = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
+  const sitemap = fs.readFileSync(path.join(ROOT, "public", "sitemap.xml"), "utf8");
+  const expectedSlugs = ["rrb-ntpc-mock-test", "maths-mcq-practice", "reasoning-mcq-practice", "gk-mcq-practice"];
+  const titles = new Set();
+  const descriptions = new Set();
+
+  for (const slug of expectedSlugs) {
+    const cfg = SEO_LANDING_PAGES[slug];
+    assert.ok(cfg, `Missing landing config for ${slug}`);
+    assert.ok(!titles.has(cfg.seoTitle), `Duplicate SEO title: ${cfg.seoTitle}`);
+    assert.ok(!descriptions.has(cfg.seoDescription), `Duplicate SEO description: ${cfg.seoDescription}`);
+    titles.add(cfg.seoTitle);
+    descriptions.add(cfg.seoDescription);
+    assert.ok(sitemap.includes(`https://exampractice.sk0814629.workers.dev/${slug}`), `Sitemap missing ${slug}`);
+
+    const seo = workerTest.resolveRouteSeo(`/${slug}`, new URLSearchParams());
+    assert.strictEqual(seo.status, 200);
+    assert.strictEqual(seo.noIndex, false);
+    const rewritten = workerTest.applyRouteSeoToHtml(htmlShell, seo, "https://exampractice.sk0814629.workers.dev");
+    assert.ok(rewritten.includes(`<link rel="canonical" href="https://exampractice.sk0814629.workers.dev/${slug}" />`));
+  }
 });
 
 console.log(`\nAll ${passed} platform tests passed.`);

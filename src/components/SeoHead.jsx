@@ -39,6 +39,7 @@ export function SeoHead({
 
     const normalizedPath = canonicalPath.startsWith("/") ? canonicalPath : `/${canonicalPath}`;
     const canonicalUrl = `${siteUrl}${normalizedPath}`;
+    const ogImage = `${siteUrl}/logo.svg`;
 
     let canonical = document.head.querySelector('link[rel="canonical"]');
     if (!canonical) {
@@ -53,11 +54,18 @@ export function SeoHead({
     upsertMeta("property", "og:url", canonicalUrl);
     upsertMeta("property", "og:type", "website");
     upsertMeta("property", "og:site_name", "RailPrep Pro");
+    upsertMeta("property", "og:image", ogImage);
     upsertMeta("name", "twitter:title", fullTitle);
     upsertMeta("name", "twitter:description", description);
+    upsertMeta("name", "twitter:image", ogImage);
 
     const scriptId = "railprep-jsonld";
-    let ldEl = document.getElementById(scriptId);
+    const existingLd = document.getElementById(scriptId);
+    if (noIndex) {
+      if (existingLd) existingLd.remove();
+      return;
+    }
+
     const defaultSchema = {
       "@context": "https://schema.org",
       "@type": "WebSite",
@@ -70,6 +78,7 @@ export function SeoHead({
       }
     };
     const payload = structuredData || defaultSchema;
+    let ldEl = existingLd;
     if (!ldEl) {
       ldEl = document.createElement("script");
       ldEl.id = scriptId;

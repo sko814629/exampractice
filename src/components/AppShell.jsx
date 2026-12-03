@@ -398,9 +398,10 @@ export function AppShell({ children }) {
             <div>
               <h2 className="text-sm font-bold text-white">Exams &amp; Practice</h2>
               <ul className="mt-2.5 space-y-1 text-xs text-slate-300">
-                <li><Link to="/mock-tests" className="inline-block py-0.5 hover:text-white">Mock Tests (CBT Mode)</Link></li>
-                <li><Link to="/practice/subjects" className="inline-block py-0.5 hover:text-white">Subject-wise MCQs</Link></li>
-                <li><Link to="/practice/topics" className="inline-block py-0.5 hover:text-white">Topic-wise Practice</Link></li>
+                <li><Link to="/rrb-ntpc-mock-test" className="inline-block py-0.5 hover:text-white">RRB NTPC Mock Tests</Link></li>
+                <li><Link to="/maths-mcq-practice" className="inline-block py-0.5 hover:text-white">Maths MCQ &amp; Tricks</Link></li>
+                <li><Link to="/reasoning-mcq-practice" className="inline-block py-0.5 hover:text-white">Reasoning MCQ Practice</Link></li>
+                <li><Link to="/gk-mcq-practice" className="inline-block py-0.5 hover:text-white">GK &amp; Science Practice</Link></li>
                 <li><Link to="/pyq" className="inline-block py-0.5 hover:text-white">Previous Year Papers</Link></li>
               </ul>
             </div>

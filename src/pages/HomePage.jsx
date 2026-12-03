@@ -394,22 +394,29 @@ export function HomePage() {
             {
               id: "mathematics",
               title: "Mathematics Shortcuts & Videos",
+              seoTo: "/maths-mcq-practice",
               desc: "LCM Work method, 5/18 train trick, fraction % scaling, CI-SI 2-year formula."
             },
             {
               id: "reasoning",
               title: "Reasoning Shortcuts & Videos",
+              seoTo: "/reasoning-mcq-practice",
               desc: "EJOTY letter ranks, series differences, syllogism rules, L+R-1 ranking."
             },
             {
               id: "general-awareness",
               title: "GK & Science Shortcuts & Videos",
+              seoTo: "/gk-mcq-practice",
               desc: "WBC vitamins, alloy formulas, Polity articles, Railway zones & timelines."
             }
           ].map((card) => (
             <div key={card.id} className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 flex flex-col justify-between gap-3 dark:border-slate-800 dark:bg-slate-800/50">
               <div>
-                <h3 className="font-bold text-sm sm:text-base">{card.title}</h3>
+                <h3 className="font-bold text-sm sm:text-base">
+                  <Link to={card.seoTo} className="hover:text-blue-700 dark:hover:text-blue-400">
+                    {card.title}
+                  </Link>
+                </h3>
                 <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">{card.desc}</p>
               </div>
               <div className="flex gap-2">
@@ -434,9 +441,14 @@ export function HomePage() {
               100 Objective Questions &bull; 90 Minutes &bull; -1/3 Negative Marking
             </p>
           </div>
-          <Link to="/exams" className="btn-secondary !text-xs">
-            Full Syllabus &amp; 90-Min Plan
-          </Link>
+          <div className="flex flex-wrap gap-2">
+            <Link to="/rrb-ntpc-mock-test" className="btn-primary !text-xs">
+              RRB NTPC Mock Tests
+            </Link>
+            <Link to="/exams" className="btn-secondary !text-xs">
+              Full Syllabus &amp; 90-Min Plan
+            </Link>
+          </div>
         </div>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
           {[

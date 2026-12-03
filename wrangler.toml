@@ -4,7 +4,7 @@ compatibility_date = "2025-01-01"
 workers_dev = true
 
 [build]
-command = "node -e \"const fs=require('fs'),{execSync}=require('child_process');if(!fs.existsSync('node_modules/vite'))execSync('npm ci --no-audit --no-fund',{stdio:'inherit'});execSync('npm run build',{stdio:'inherit'})\""
+command = "node -e \"const fs=require('fs'),{execSync}=require('child_process');fs.rmSync('dist/_redirects',{force:true});fs.rmSync('public/_redirects',{force:true});if(!fs.existsSync('node_modules/vite'))execSync('npm ci --no-audit --no-fund',{stdio:'inherit'});execSync('npm run build',{stdio:'inherit'});fs.rmSync('dist/_redirects',{force:true})\""
 
 [assets]
 directory = "./dist"

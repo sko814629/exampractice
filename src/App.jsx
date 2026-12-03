@@ -21,6 +21,7 @@ const PracticeSessionPage = lazy(() => import("./pages/PracticeSessionPage").the
 const ProfilePage = lazy(() => import("./pages/ProfilePage").then((m) => ({ default: m.ProfilePage })));
 const PyqPapersPage = lazy(() => import("./pages/PyqPapersPage").then((m) => ({ default: m.PyqPapersPage })));
 const ResultsPage = lazy(() => import("./pages/ResultsPage").then((m) => ({ default: m.ResultsPage })));
+const SeoLandingPage = lazy(() => import("./pages/SeoLandingPage").then((m) => ({ default: m.SeoLandingPage })));
 const ShortcutsVideosPage = lazy(() => import("./pages/ShortcutsVideosPage").then((m) => ({ default: m.ShortcutsVideosPage })));
 const SubjectPracticePage = lazy(() => import("./pages/SubjectPracticePage").then((m) => ({ default: m.SubjectPracticePage })));
 const TopicPracticePage = lazy(() => import("./pages/TopicPracticePage").then((m) => ({ default: m.TopicPracticePage })));
@@ -46,7 +47,7 @@ export function App() {
         <AppProvider>
           <AppShell>
             <ErrorBoundary>
-              <Suspense fallback={<LoadingSkeleton count={4} />}>
+              <Suspense fallback={<div className="min-h-[60vh]"><LoadingSkeleton count={4} /></div>}>
                 <Routes>
                   <Route path="/" element={<HomePage />} />
                   <Route path="/index.html" element={<PreserveQueryRedirect to="/" />} />
@@ -66,6 +67,10 @@ export function App() {
                   <Route path="/test.html" element={<PreserveQueryRedirect to="/test" />} />
                   <Route path="/pyq" element={<PyqPapersPage />} />
                   <Route path="/shortcuts" element={<ShortcutsVideosPage />} />
+                  <Route path="/rrb-ntpc-mock-test" element={<SeoLandingPage pageKey="rrb-ntpc-mock-test" />} />
+                  <Route path="/maths-mcq-practice" element={<SeoLandingPage pageKey="maths-mcq-practice" />} />
+                  <Route path="/reasoning-mcq-practice" element={<SeoLandingPage pageKey="reasoning-mcq-practice" />} />
+                  <Route path="/gk-mcq-practice" element={<SeoLandingPage pageKey="gk-mcq-practice" />} />
                   <Route path="/videos" element={<PreserveQueryRedirect to="/shortcuts" />} />
                   <Route path="/bookmarks" element={<BookmarksPage />} />
                   <Route path="/results" element={<ResultsPage />} />

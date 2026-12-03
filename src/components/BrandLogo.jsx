@@ -9,6 +9,8 @@ export function BrandLogo({ compact = false, onDark = false }) {
     <span className="inline-flex items-center gap-2 sm:gap-2.5 select-none min-w-0">
       <svg
         xmlns="http://www.w3.org/2000/svg"
+        width="44"
+        height="44"
         viewBox="0 0 44 44"
         className="h-8 w-8 sm:h-9 sm:w-9 shrink-0 drop-shadow-sm"
         aria-hidden="true"
