@@ -12,6 +12,7 @@ const AnalyticsPage = lazy(() => import("./pages/AnalyticsPage").then((m) => ({ 
 const AuthPage = lazy(() => import("./pages/AuthPage").then((m) => ({ default: m.AuthPage })));
 const BookmarksPage = lazy(() => import("./pages/BookmarksPage").then((m) => ({ default: m.BookmarksPage })));
 const MistakesPage = lazy(() => import("./pages/MistakesPage").then((m) => ({ default: m.MistakesPage })));
+const LeaderboardPage = lazy(() => import("./pages/LeaderboardPage").then((m) => ({ default: m.LeaderboardPage })));
 const ContactPage = lazy(() => import("./pages/ContactPage").then((m) => ({ default: m.ContactPage })));
 const DailyQuizPage = lazy(() => import("./pages/DailyQuizPage").then((m) => ({ default: m.DailyQuizPage })));
 const DashboardPage = lazy(() => import("./pages/DashboardPage").then((m) => ({ default: m.DashboardPage })));
@@ -78,6 +79,7 @@ export function App() {
                   <Route path="/videos" element={<PreserveQueryRedirect to="/shortcuts" />} />
                   <Route path="/bookmarks" element={<BookmarksPage />} />
                   <Route path="/mistakes" element={<MistakesPage />} />
+                  <Route path="/leaderboard" element={<LeaderboardPage />} />
                   <Route path="/results" element={<ResultsPage />} />
                   <Route path="/result" element={<PreserveQueryRedirect to="/results" />} />
                   <Route path="/result.html" element={<PreserveQueryRedirect to="/results" />} />

@@ -666,6 +666,12 @@ const ROUTE_SEO_META = {
     description: "Revise bookmarked questions and your wrong answer notebook.",
     canonicalPath: "/bookmarks"
   },
+  "/leaderboard": {
+    status: 200,
+    title: "RRB NTPC Leaderboard — Top Students | Exam Practice",
+    description: "See the top RRB NTPC students on Exam Practice by points, tests and correct answers. Take free mock tests and climb the rank list.",
+    canonicalPath: "/leaderboard"
+  },
   "/mistakes": {
     status: 200,
     noIndex: true,

@@ -21,6 +21,7 @@ import {
   ShieldCheck,
   Sun,
   Timer,
+  Trophy,
   User,
   X,
   Zap
@@ -49,6 +50,7 @@ const NAV_GROUPS = [
       { to: "/pyq", label: "Previous Year Papers", icon: FileText },
       { to: "/bookmarks", label: "Bookmarks & Revision", icon: Bookmark },
     { to: "/mistakes", label: "Mistake Notebook", icon: BookOpen },
+    { to: "/leaderboard", label: "Leaderboard", icon: Trophy },
       { to: "/results", label: "My Results", icon: Award },
       { to: "/analytics", label: "Performance Analytics", icon: BarChart3 }
     ]
