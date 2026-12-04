@@ -596,6 +596,27 @@ const ROUTE_SEO_META = {
     description: "Practice General Awareness, Indian History, Geography, Polity, General Science & Current Affairs MCQs in Hindi and English with instant explanations.",
     canonicalPath: "/gk-mcq-practice"
   },
+  "/rrb-ntpc-previous-year-questions": {
+    status: 200,
+    noIndex: false,
+    title: "RRB NTPC Previous Year Question Papers with Answers | Exam Practice",
+    description: "Solve real RRB NTPC previous year questions from 2016, 2021 and 2025 CBT-1 papers with answers and step-by-step explanations in Hindi and English. 100% free online practice.",
+    canonicalPath: "/rrb-ntpc-previous-year-questions"
+  },
+  "/rrb-ntpc-syllabus": {
+    status: 200,
+    noIndex: false,
+    title: "RRB NTPC Syllabus 2026 CBT-1 \u2014 Maths, Reasoning, GA Topics | Exam Practice",
+    description: "Complete RRB NTPC CBT-1 syllabus 2026: subject-wise topics for Mathematics (30), Reasoning (30) and General Awareness (40), exam pattern, marking scheme and free topic-wise practice.",
+    canonicalPath: "/rrb-ntpc-syllabus"
+  },
+  "/profit-and-loss-mcq": {
+    status: 200,
+    noIndex: false,
+    title: "Profit and Loss MCQ Questions with Answers \u2014 RRB Practice | Exam Practice",
+    description: "Practice Profit and Loss MCQ questions with answers and shortcut tricks for RRB NTPC, Group D, ALP and SSC exams. Bilingual Hindi + English, free timed practice with full solutions.",
+    canonicalPath: "/profit-and-loss-mcq"
+  },
   "/about": {
     status: 200,
     noIndex: false,
