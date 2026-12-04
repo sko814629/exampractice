@@ -14,6 +14,7 @@ import {
 } from "../utils/localAuth";
 import {
   computeStudyStreak,
+  computeStudyStreakInfo,
   dedupeQuestions,
   normalizeQuestionStem,
   verifyAndGradeAttempt
@@ -408,6 +409,8 @@ export function AppProvider({ children }) {
     const accuracy = totalQuestions > 0 ? Number(((totalCorrect / totalQuestions) * 100).toFixed(1)) : 0;
     const averageScore = totalTests > 0 ? Number((scoreSum / totalTests).toFixed(2)) : 0;
     const streak = computeStudyStreak(verifiedAttempts);
+    const streakInfo = computeStudyStreakInfo(verifiedAttempts);
+    const points = totalCorrect * 10 + totalTests * 25 + streak * 10;
 
     const subjectPerformance = Object.values(subjectAgg).map((s) => {
       const att = s.correct + s.wrong;
@@ -458,6 +461,8 @@ export function AppProvider({ children }) {
       averageScore,
       highestScore: totalTests > 0 ? Number(highestScore.toFixed(2)) : 0,
       streak,
+      streakInfo,
+      points,
       subjectPerformance,
       topicPerformance,
       weakTopics,

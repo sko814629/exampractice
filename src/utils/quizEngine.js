@@ -316,8 +316,10 @@ export function verifyAndGradeAttempt({
   };
 }
 
-export function computeStudyStreak(attempts) {
-  if (!attempts.length) return 0;
+export function computeStudyStreakInfo(attempts) {
+  const MAX_FREEZES = 2;
+  const empty = { streak: 0, freezesUsed: 0, freezesLeft: MAX_FREEZES };
+  if (!attempts.length) return empty;
   const uniqueDays = Array.from(
     new Set(
       attempts
@@ -326,23 +328,33 @@ export function computeStudyStreak(attempts) {
     )
   ).sort((a, b) => (a > b ? -1 : 1));
 
-  if (!uniqueDays.length) return 0;
+  if (!uniqueDays.length) return empty;
   const today = new Date().toISOString().slice(0, 10);
   const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
 
-  if (uniqueDays[0] !== today && uniqueDays[0] !== yesterday) return 0;
+  if (uniqueDays[0] !== today && uniqueDays[0] !== yesterday) return empty;
 
   let streak = 1;
+  let freezesUsed = 0;
   for (let i = 1; i < uniqueDays.length; i++) {
     const prev = new Date(uniqueDays[i - 1] + "T00:00:00Z").getTime();
     const curr = new Date(uniqueDays[i] + "T00:00:00Z").getTime();
-    if (Math.round((prev - curr) / 86400000) === 1) {
+    const gap = Math.round((prev - curr) / 86400000);
+    if (gap === 1) {
+      streak += 1;
+    } else if (gap === 2 && freezesUsed < MAX_FREEZES) {
+      // One missed day: a streak freeze saves the streak (max 2 per streak).
+      freezesUsed += 1;
       streak += 1;
     } else {
       break;
     }
   }
-  return streak;
+  return { streak, freezesUsed, freezesLeft: MAX_FREEZES - freezesUsed };
+}
+
+export function computeStudyStreak(attempts) {
+  return computeStudyStreakInfo(attempts).streak;
 }
 
 export function computeExamCountdown(targetDateStr, nowMs = Date.now()) {
