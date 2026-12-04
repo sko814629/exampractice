@@ -141,6 +141,7 @@ export const SEO_LANDING_PAGES = {
       "Profit and Loss repeats in almost every RRB NTPC paper \u2014 the same CP = SP templates, equal gain-loss percent and discount questions come back year after year. Master them here with real previous year questions and fast tricks.",
     examSlug: "rrb-ntpc-cbt-1",
     subjectSlugs: ["mathematics"],
+    topicSlugs: ["profit-and-loss"],
     shortcutGroupId: "mathematics",
     primaryCta: { label: "Practice Maths MCQs", to: "/practice/session?subject=mathematics" },
     secondaryCta: { label: "Start Timed Maths Test", to: "/test?mode=random&subject=mathematics&count=15&minutes=15&shuffle=1&neg=1" },

@@ -46,7 +46,7 @@ export function DailyQuizPage() {
 
           <div className="rounded-2xl bg-white/10 p-4 text-center backdrop-blur">
             <div className="inline-flex items-center gap-1.5 text-2xl font-extrabold text-amber-300">
-              <Flame className="h-6 w-6" /> {dashboardStats.streak} Days
+              <Flame className="h-6 w-6" /> {dashboardStats.streak} {dashboardStats.streak === 1 ? "Day" : "Days"}
             </div>
             <div className="text-xs text-blue-100">Current Study Streak</div>
           </div>

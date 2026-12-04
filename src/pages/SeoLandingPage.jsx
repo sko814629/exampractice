@@ -18,10 +18,16 @@ export function SeoLandingPage({ pageKey }) {
   );
 
   const sampleQuestions = useMemo(() => {
+    const topicFiltered =
+      config.topicSlugs && config.topicSlugs.length
+        ? publishedQuestions.filter((q) => config.topicSlugs.includes(q.topicSlug))
+        : [];
     const filtered =
       pageKey === "rrb-ntpc-mock-test"
         ? publishedQuestions
-        : publishedQuestions.filter((q) => config.subjectSlugs.includes(q.subjectSlug));
+        : topicFiltered.length >= 3
+          ? topicFiltered
+          : publishedQuestions.filter((q) => config.subjectSlugs.includes(q.subjectSlug));
     return filtered.slice(0, 6).map((q) => getLocalizedQuestion(q, lang));
   }, [publishedQuestions, config.subjectSlugs, pageKey, lang]);
 
