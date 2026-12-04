@@ -45,9 +45,9 @@ export function BrandLogo({ compact = false, onDark = false }) {
               onDark ? "text-white" : "text-[#0F2744] dark:text-white"
             }`}
           >
-            RailPrep
+            Exam
             <span className={onDark ? "text-purple-300" : "text-purple-600 dark:text-purple-400"}>
-              Pro
+              Practice
             </span>
           </span>
           <span

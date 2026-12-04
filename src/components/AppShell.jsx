@@ -144,7 +144,7 @@ export function AppShell({ children }) {
             >
               {sidebarOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
-            <Link to="/" className="shrink-0 focus:outline-none" aria-label="RailPrep Pro Home">
+            <Link to="/" className="shrink-0 focus:outline-none" aria-label="Exam Practice Home">
               <BrandLogo />
             </Link>
           </div>
@@ -428,7 +428,7 @@ export function AppShell({ children }) {
             <p>
               <strong>Disclaimer:</strong> Independent educational practice platform — not an official RRB or Indian Railways website.
             </p>
-            <p className="shrink-0">&copy; {new Date().getFullYear()} RailPrep Pro (RRB Practice Set).</p>
+            <p className="shrink-0">&copy; {new Date().getFullYear()} Exam Practice (RRB Practice Set).</p>
           </div>
         </div>
       </footer>

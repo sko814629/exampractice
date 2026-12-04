@@ -11,7 +11,7 @@ export function PrintablePdfSheet({ sheet }) {
         <div className="flex items-center justify-between gap-4">
           <div>
             <div className="text-xs font-bold uppercase tracking-wider text-blue-700">
-              RailPrep Pro &bull; RRB Practice Set
+              Exam Practice &bull; RRB Practice Set
             </div>
             <h1 className="text-xl font-extrabold text-slate-900 mt-0.5">{sheet.title}</h1>
             {sheet.subtitle && <p className="text-xs text-slate-600">{sheet.subtitle}</p>}

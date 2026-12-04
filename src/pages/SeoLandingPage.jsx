@@ -49,7 +49,7 @@ export function SeoLandingPage({ pageKey }) {
           educationalLevel: "Competitive Exam Preparation",
           provider: {
             "@type": "EducationalOrganization",
-            name: "RailPrep Pro",
+            name: "Exam Practice",
             url: `${siteUrl}/`
           }
         }

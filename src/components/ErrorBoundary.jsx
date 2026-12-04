@@ -59,7 +59,7 @@ export function NotFoundPage() {
     <div className="mx-auto max-w-xl py-10">
       <SeoHead
         title="404 Page Not Found"
-        description="The page you opened does not exist on RailPrep Pro. Return to mock tests or topic-wise MCQ practice."
+        description="The page you opened does not exist on Exam Practice. Return to mock tests or topic-wise MCQ practice."
         canonicalPath={pathname || "/404"}
         noIndex
       />

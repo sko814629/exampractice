@@ -508,168 +508,168 @@ const ROUTE_SEO_META = {
   "/": {
     status: 200,
     noIndex: false,
-    title: "Free RRB NTPC Mock Test & MCQ Practice | RailPrep Pro",
+    title: "Free RRB NTPC Mock Test & MCQ Practice | Exam Practice",
     description: "Free bilingual (Hindi + English) RRB NTPC, Group D, ALP, and SSC CBT mock tests with -1/3 negative marking, analytics, and instant solutions.",
     canonicalPath: "/"
   },
   "/exams": {
     status: 200,
     noIndex: false,
-    title: "RRB NTPC, Group D & SSC Syllabus | RailPrep Pro",
+    title: "RRB NTPC, Group D & SSC Syllabus | Exam Practice",
     description: "Explore RRB NTPC CBT-1, CBT-2, Group D, ALP, Technician, SSC CGL, CHSL, Banking, Police and UPSC exam patterns, syllabus, and mock tests.",
     canonicalPath: "/exams"
   },
   "/practice/subjects": {
     status: 200,
     noIndex: false,
-    title: "Subject-wise MCQ Practice | RailPrep Pro",
+    title: "Subject-wise MCQ Practice | Exam Practice",
     description: "Practice Mathematics, Reasoning, General Awareness, General Science, Current Affairs, English and Computer Knowledge MCQs.",
     canonicalPath: "/practice/subjects"
   },
   "/practice/topics": {
     status: 200,
     noIndex: false,
-    title: "Topic-wise MCQ Practice | RailPrep Pro",
+    title: "Topic-wise MCQ Practice | Exam Practice",
     description: "Practice Percentage, Profit & Loss, Time & Work, Number Series, Coding-Decoding, Indian History, Geography, Polity and General Science topics.",
     canonicalPath: "/practice/topics"
   },
   "/practice/session": {
     status: 200,
     noIndex: false,
-    title: "Interactive MCQ Practice Mode | RailPrep Pro",
+    title: "Interactive MCQ Practice Mode | Exam Practice",
     description: "Practice chapter-wise and subject-wise MCQs with instant answer verification, detailed explanations, bookmarking, and difficulty filters.",
     canonicalPath: "/practice/session"
   },
   "/daily-quiz": {
     status: 200,
     noIndex: false,
-    title: "Daily RRB Practice Quiz (10 MCQs) | RailPrep Pro",
+    title: "Daily RRB Practice Quiz (10 MCQs) | Exam Practice",
     description: "Attempt today's 10-question RRB & Govt Exam Daily Quiz to build your study streak and sharpen speed.",
     canonicalPath: "/daily-quiz"
   },
   "/mock-tests": {
     status: 200,
     noIndex: false,
-    title: "Free RRB CBT Mock Tests & Test Builder | RailPrep Pro",
+    title: "Free RRB CBT Mock Tests & Test Builder | Exam Practice",
     description: "Attempt timed RRB NTPC CBT-1, CBT-2, Group D, ALP, Technician full mock tests or build a custom random mock test with -1/3 negative marking.",
     canonicalPath: "/mock-tests"
   },
   "/pyq": {
     status: 200,
     noIndex: false,
-    title: "15-Year Previous Year Papers (PYQ) | RailPrep Pro",
+    title: "15-Year Previous Year Papers (PYQ) | Exam Practice",
     description: "Browse and practice verified 15-year RRB NTPC, Group D, ALP, and SSC previous-year question papers with answers and detailed solutions.",
     canonicalPath: "/pyq"
   },
   "/shortcuts": {
     status: 200,
     noIndex: false,
-    title: "Fast MCQ Shortcuts & Prep Videos | RailPrep Pro",
+    title: "Fast MCQ Shortcuts & Prep Videos | Exam Practice",
     description: "Learn 10-second MCQ shortcut tricks, high-speed formulas, and watch top subject-wise YouTube preparation lessons for Mathematics, Reasoning, and General Awareness.",
     canonicalPath: "/shortcuts"
   },
   "/rrb-ntpc-mock-test": {
     status: 200,
     noIndex: false,
-    title: "Free RRB NTPC Mock Test & CBT-1 Practice | RailPrep Pro",
+    title: "Free RRB NTPC Mock Test & CBT-1 Practice | Exam Practice",
     description: "Attempt free RRB NTPC CBT-1 & CBT-2 online mock tests in Hindi and English with 90-minute timer, -1/3 negative marking, solutions, and analytics.",
     canonicalPath: "/rrb-ntpc-mock-test"
   },
   "/maths-mcq-practice": {
     status: 200,
     noIndex: false,
-    title: "RRB Maths MCQ Practice & Fast Tricks | RailPrep Pro",
+    title: "RRB Maths MCQ Practice & Fast Tricks | Exam Practice",
     description: "Practice chapter-wise Railway and SSC Mathematics MCQs in Hindi and English with LCM work tricks, 5/18 speed rules, timed tests, and full solutions.",
     canonicalPath: "/maths-mcq-practice"
   },
   "/reasoning-mcq-practice": {
     status: 200,
     noIndex: false,
-    title: "RRB Reasoning MCQ Practice & Shortcuts | RailPrep Pro",
+    title: "RRB Reasoning MCQ Practice & Shortcuts | Exam Practice",
     description: "Solve bilingual RRB Reasoning MCQs on Coding-Decoding, Number Series, Syllogism, Blood Relations, and Direction Sense with EJOTY tricks and timed tests.",
     canonicalPath: "/reasoning-mcq-practice"
   },
   "/gk-mcq-practice": {
     status: 200,
     noIndex: false,
-    title: "RRB GK & Science MCQ Practice | RailPrep Pro",
+    title: "RRB GK & Science MCQ Practice | Exam Practice",
     description: "Practice General Awareness, Indian History, Geography, Polity, General Science & Current Affairs MCQs in Hindi and English with instant explanations.",
     canonicalPath: "/gk-mcq-practice"
   },
   "/about": {
     status: 200,
     noIndex: false,
-    title: "About RailPrep Pro — Free Exam Prep | RailPrep Pro",
-    description: "Learn about RailPrep Pro - an independent bilingual educational MCQ and CBT mock test platform for RRB and government exam aspirants.",
+    title: "About Exam Practice — Free Exam Prep | Exam Practice",
+    description: "Learn about Exam Practice - an independent bilingual educational MCQ and CBT mock test platform for RRB and government exam aspirants.",
     canonicalPath: "/about"
   },
   "/contact": {
     status: 200,
     noIndex: false,
-    title: "Contact Us & Feedback | RailPrep Pro",
-    description: "Send feedback, report an issue, or suggest new exam categories on RailPrep Pro.",
+    title: "Contact Us & Feedback | Exam Practice",
+    description: "Send feedback, report an issue, or suggest new exam categories on Exam Practice.",
     canonicalPath: "/contact"
   },
   "/login": {
     status: 200,
     noIndex: false,
-    title: "Student Login | RailPrep Pro",
+    title: "Student Login | Exam Practice",
     description: "Sign in to sync mock test attempts, bookmarks, and study streaks.",
     canonicalPath: "/login"
   },
   "/register": {
     status: 200,
     noIndex: false,
-    title: "Create Student Account | RailPrep Pro",
+    title: "Create Student Account | Exam Practice",
     description: "Create a free student account to sync mock test attempts, bookmarks, and study streaks.",
     canonicalPath: "/register"
   },
   "/dashboard": {
     status: 200,
     noIndex: true,
-    title: "Student Dashboard | RailPrep Pro",
+    title: "Student Dashboard | Exam Practice",
     description: "Track your mock test accuracy, study streak, and recommended practice sessions.",
     canonicalPath: "/dashboard"
   },
   "/analytics": {
     status: 200,
     noIndex: true,
-    title: "Performance Analytics | RailPrep Pro",
+    title: "Performance Analytics | Exam Practice",
     description: "Analyze your competitive exam accuracy and topic mastery.",
     canonicalPath: "/analytics"
   },
   "/bookmarks": {
     status: 200,
     noIndex: true,
-    title: "Bookmarks & Wrong Answer Notebook | RailPrep Pro",
+    title: "Bookmarks & Wrong Answer Notebook | Exam Practice",
     description: "Revise bookmarked questions and your wrong answer notebook.",
     canonicalPath: "/bookmarks"
   },
   "/results": {
     status: 200,
     noIndex: true,
-    title: "My Results & Answer Key | RailPrep Pro",
+    title: "My Results & Answer Key | Exam Practice",
     description: "View test scorecard with negative marking and answer explanations.",
     canonicalPath: "/results"
   },
   "/test": {
     status: 200,
     noIndex: true,
-    title: "Interactive CBT Mock Test | RailPrep Pro",
+    title: "Interactive CBT Mock Test | Exam Practice",
     description: "Interactive CBT practice test with timer, question palette, review marking and negative marking.",
     canonicalPath: "/test"
   },
   "/profile": {
     status: 200,
     noIndex: true,
-    title: "User Profile | RailPrep Pro",
+    title: "User Profile | Exam Practice",
     description: "Manage your target exam and language preferences.",
     canonicalPath: "/profile"
   },
   "/admin": {
     status: 200,
     noIndex: true,
-    title: "Admin Panel | RailPrep Pro",
+    title: "Admin Panel | Exam Practice",
     description: "Manage questions, CSV import, exams, subjects, and PYQ papers.",
     canonicalPath: "/admin"
   }
@@ -690,8 +690,8 @@ function resolveRouteSeo(path, searchParams) {
     return {
       status: 404,
       noIndex: true,
-      title: "404 Page Not Found | RailPrep Pro",
-      description: "The page you opened does not exist on RailPrep Pro. Return to mock tests or topic-wise MCQ practice.",
+      title: "404 Page Not Found | Exam Practice",
+      description: "The page you opened does not exist on Exam Practice. Return to mock tests or topic-wise MCQ practice.",
       canonicalPath: normalized
     };
   }

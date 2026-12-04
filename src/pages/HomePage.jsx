@@ -56,7 +56,7 @@ export function HomePage() {
   const structuredData = {
     "@context": "https://schema.org",
     "@type": "EducationalOrganization",
-    name: "RailPrep Pro - RRB Practice Set",
+    name: "Exam Practice - RRB Practice Set",
     url: "https://exampractice.sk0814629.workers.dev/",
     description:
       "Free RRB NTPC CBT-1, CBT-2, Group D, ALP, SSC and competitive exam MCQ practice and mock test platform."

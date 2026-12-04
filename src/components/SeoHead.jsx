@@ -29,8 +29,8 @@ export function SeoHead({
   useEffect(() => {
     const siteUrl = getSiteUrl();
     const fullTitle = title
-      ? `${title} | RailPrep Pro`
-      : "Free RRB NTPC Mock Test & MCQ Practice | RailPrep Pro";
+      ? `${title} | Exam Practice`
+      : "Free RRB NTPC Mock Test & MCQ Practice | Exam Practice";
     document.title = fullTitle;
 
     upsertMeta("name", "description", description);
@@ -53,7 +53,7 @@ export function SeoHead({
     upsertMeta("property", "og:description", description);
     upsertMeta("property", "og:url", canonicalUrl);
     upsertMeta("property", "og:type", "website");
-    upsertMeta("property", "og:site_name", "RailPrep Pro");
+    upsertMeta("property", "og:site_name", "Exam Practice");
     upsertMeta("property", "og:image", ogImage);
     upsertMeta("name", "twitter:title", fullTitle);
     upsertMeta("name", "twitter:description", description);
@@ -69,7 +69,7 @@ export function SeoHead({
     const defaultSchema = {
       "@context": "https://schema.org",
       "@type": "WebSite",
-      name: "RailPrep Pro - RRB Practice Set",
+      name: "Exam Practice - RRB Practice Set",
       url: siteUrl,
       potentialAction: {
         "@type": "SearchAction",

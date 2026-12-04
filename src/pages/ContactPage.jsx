@@ -28,7 +28,7 @@ export function ContactPage() {
     <div className="mx-auto max-w-3xl space-y-6">
       <SeoHead
         title="Contact Us & Feedback"
-        description="Send feedback, report an issue, or suggest new exam categories on RailPrep Pro (RRB Practice Set)."
+        description="Send feedback, report an issue, or suggest new exam categories on Exam Practice (RRB Practice Set)."
         canonicalPath="/contact"
       />
 
