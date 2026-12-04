@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { Award, Bookmark, CheckCircle2, Clock, FileDown, NotebookPen, RotateCcw, Share2, XCircle, Zap } from "lucide-react";
+import { Award, Bookmark, CheckCircle2, Clock, FileDown, BookOpen, RotateCcw, Share2, XCircle, Zap } from "lucide-react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { SeoHead } from "../components/SeoHead";
 import { EmptyState } from "../components/StatusViews";
@@ -112,7 +112,7 @@ export function ResultsPage() {
               to="/mistakes"
               className="btn-secondary !bg-amber-400 !text-slate-900 !border-transparent hover:!bg-amber-300 w-full sm:w-auto"
             >
-              <NotebookPen className="h-4 w-4" /> Galtiyon ki Copy ({currentResult.wrong} galti)
+              <BookOpen className="h-4 w-4" /> Galtiyon ki Copy ({currentResult.wrong} galti)
             </Link>
           )}
           {wrongQuestionIds.length > 0 && (

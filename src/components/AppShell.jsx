@@ -48,7 +48,7 @@ const NAV_GROUPS = [
       { to: "/mock-tests", label: "Mock Tests", icon: Timer },
       { to: "/pyq", label: "Previous Year Papers", icon: FileText },
       { to: "/bookmarks", label: "Bookmarks & Revision", icon: Bookmark },
-    { to: "/mistakes", label: "Mistake Notebook" },
+    { to: "/mistakes", label: "Mistake Notebook", icon: BookOpen },
       { to: "/results", label: "My Results", icon: Award },
       { to: "/analytics", label: "Performance Analytics", icon: BarChart3 }
     ]

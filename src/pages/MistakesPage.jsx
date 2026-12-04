@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { CheckCircle2, Eye, EyeOff, NotebookPen, Play, RotateCcw, XCircle } from "lucide-react";
+import { CheckCircle2, Eye, EyeOff, BookOpen, Play, RotateCcw, XCircle } from "lucide-react";
 import { SeoHead } from "../components/SeoHead";
 import { EmptyState } from "../components/StatusViews";
 import { useApp } from "../store/AppContext";
@@ -103,7 +103,7 @@ export function MistakesPage() {
 
       {items.length === 0 ? (
         <EmptyState
-          icon={NotebookPen}
+          icon={BookOpen}
           title="Abhi koi galti nahi hai"
           description="Pehle ek mock test ya practice set do. Jo bhi question galat hoga, woh yahan apne aap save ho jayega — phir unhi ko revise karke number badhao."
           action={
