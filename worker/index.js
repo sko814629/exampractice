@@ -666,6 +666,13 @@ const ROUTE_SEO_META = {
     description: "Revise bookmarked questions and your wrong answer notebook.",
     canonicalPath: "/bookmarks"
   },
+  "/mistakes": {
+    status: 200,
+    noIndex: true,
+    title: "Galtiyon ki Copy — Mistake Notebook | Exam Practice",
+    description: "Revise every question you answered wrong, with your answer, the correct answer and simple explanations.",
+    canonicalPath: "/mistakes"
+  },
   "/results": {
     status: 200,
     noIndex: true,

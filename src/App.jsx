@@ -11,6 +11,7 @@ const AdminPage = lazy(() => import("./pages/AdminPage").then((m) => ({ default:
 const AnalyticsPage = lazy(() => import("./pages/AnalyticsPage").then((m) => ({ default: m.AnalyticsPage })));
 const AuthPage = lazy(() => import("./pages/AuthPage").then((m) => ({ default: m.AuthPage })));
 const BookmarksPage = lazy(() => import("./pages/BookmarksPage").then((m) => ({ default: m.BookmarksPage })));
+const MistakesPage = lazy(() => import("./pages/MistakesPage").then((m) => ({ default: m.MistakesPage })));
 const ContactPage = lazy(() => import("./pages/ContactPage").then((m) => ({ default: m.ContactPage })));
 const DailyQuizPage = lazy(() => import("./pages/DailyQuizPage").then((m) => ({ default: m.DailyQuizPage })));
 const DashboardPage = lazy(() => import("./pages/DashboardPage").then((m) => ({ default: m.DashboardPage })));
@@ -76,6 +77,7 @@ export function App() {
                   <Route path="/profit-and-loss-mcq" element={<SeoLandingPage pageKey="profit-and-loss-mcq" />} />
                   <Route path="/videos" element={<PreserveQueryRedirect to="/shortcuts" />} />
                   <Route path="/bookmarks" element={<BookmarksPage />} />
+                  <Route path="/mistakes" element={<MistakesPage />} />
                   <Route path="/results" element={<ResultsPage />} />
                   <Route path="/result" element={<PreserveQueryRedirect to="/results" />} />
                   <Route path="/result.html" element={<PreserveQueryRedirect to="/results" />} />
