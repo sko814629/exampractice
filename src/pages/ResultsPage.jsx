@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { Award, Bookmark, CheckCircle2, Clock, FileDown, RotateCcw, XCircle, Zap } from "lucide-react";
+import { Award, Bookmark, CheckCircle2, Clock, FileDown, NotebookPen, RotateCcw, Share2, XCircle, Zap } from "lucide-react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { SeoHead } from "../components/SeoHead";
 import { EmptyState } from "../components/StatusViews";
@@ -91,6 +91,30 @@ export function ResultsPage() {
           >
             <FileDown className="h-4 w-4" /> Download Result PDF
           </button>
+          <a
+            href={`https://wa.me/?text=${encodeURIComponent(`🏆 Maine Exam Practice par "${currentResult.title}" me ${currentResult.formattedScore}/${currentResult.maxScore} score kiya (Accuracy: ${currentResult.accuracy}%)! ✅ Tum bhi bilkul FREE me RRB NTPC mock test do 👉 https://exampractice.sk0814629.workers.dev/`)}`}
+            target="_blank"
+            rel="noreferrer"
+            className="btn-secondary !bg-[#25D366] !text-white !border-transparent hover:!bg-[#1eb856] w-full sm:w-auto"
+          >
+            <Share2 className="h-4 w-4" /> Share on WhatsApp
+          </a>
+          <a
+            href={`https://t.me/share/url?url=${encodeURIComponent("https://exampractice.sk0814629.workers.dev/")}&text=${encodeURIComponent(`🏆 Maine Exam Practice par "${currentResult.title}" me ${currentResult.formattedScore}/${currentResult.maxScore} score kiya (Accuracy: ${currentResult.accuracy}%)! Tum bhi FREE me RRB NTPC mock test do 👉`)}`}
+            target="_blank"
+            rel="noreferrer"
+            className="btn-secondary !bg-white/15 !text-white !border-white/30 w-full sm:w-auto"
+          >
+            <Share2 className="h-4 w-4" /> Share on Telegram
+          </a>
+          {currentResult.wrong > 0 && (
+            <Link
+              to="/mistakes"
+              className="btn-secondary !bg-amber-400 !text-slate-900 !border-transparent hover:!bg-amber-300 w-full sm:w-auto"
+            >
+              <NotebookPen className="h-4 w-4" /> Galtiyon ki Copy ({currentResult.wrong} galti)
+            </Link>
+          )}
           {wrongQuestionIds.length > 0 && (
             <Link
               to={`/test?mode=wrong&count=${Math.min(100, wrongQuestionIds.length)}&minutes=${Math.max(5, wrongQuestionIds.length)}`}
