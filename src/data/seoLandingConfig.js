@@ -87,5 +87,68 @@ export const SEO_LANDING_PAGES = {
       { label: "Languages", value: "Hindi + English" },
       { label: "Coverage", value: "History, Polity, Science" }
     ]
+  },
+  "rrb-ntpc-previous-year-questions": {
+    path: "/rrb-ntpc-previous-year-questions",
+    badge: "Previous Year Papers \u2022 2016\u20132025",
+    h1: "RRB NTPC Previous Year Questions with Answers",
+    seoTitle: "RRB NTPC Previous Year Question Papers with Answers",
+    seoDescription:
+      "Solve real RRB NTPC previous year questions from 2016, 2021 and 2025 CBT-1 papers with answers and step-by-step explanations in Hindi and English. 100% free online practice.",
+    intro:
+      "Practice the exact questions asked in real RRB NTPC CBT-1 exams. Our Previous Year Question sets are built from the 2016, 2021 and 2025 papers, with verified answers, bilingual explanations, and the same +1 / -1/3 marking as the real exam.",
+    examSlug: "rrb-ntpc-cbt-1",
+    subjectSlugs: ["general-awareness", "mathematics", "reasoning", "general-science"],
+    shortcutGroupId: "mathematics",
+    primaryCta: { label: "Solve PYQ Practice Set 4", to: "/test?set=4" },
+    secondaryCta: { label: "Solve PYQ Practice Set 5", to: "/test?set=5" },
+    patternStats: [
+      { label: "Papers Covered", value: "2016 \u2022 2021 \u2022 2025" },
+      { label: "Real PYQs Added", value: "60 Questions" },
+      { label: "Languages", value: "Hindi + English" },
+      { label: "Cost", value: "100% Free" }
+    ]
+  },
+  "rrb-ntpc-syllabus": {
+    path: "/rrb-ntpc-syllabus",
+    badge: "CEN 06/2026 & CEN 07/2026",
+    h1: "RRB NTPC Syllabus 2026 \u2014 CBT-1 Subject-Wise Topics",
+    seoTitle: "RRB NTPC Syllabus 2026 CBT-1 \u2014 Maths, Reasoning, GA Topics",
+    seoDescription:
+      "Complete RRB NTPC CBT-1 syllabus 2026: subject-wise topics for Mathematics (30), Reasoning (30) and General Awareness (40), exam pattern, marking scheme and free topic-wise practice.",
+    intro:
+      "RRB NTPC CBT-1 has 100 questions in 90 minutes: General Awareness 40, Mathematics 30 and Reasoning 30, with +1 for a correct answer and -1/3 for a wrong one. Practice every syllabus topic chapter-wise, free in Hindi and English.",
+    examSlug: "rrb-ntpc-cbt-1",
+    subjectSlugs: ["general-awareness", "mathematics", "reasoning"],
+    shortcutGroupId: "mathematics",
+    primaryCta: { label: "Practice Topic-Wise MCQs", to: "/practice/topics" },
+    secondaryCta: { label: "Start Full Mock Test", to: "/mock-tests" },
+    patternStats: [
+      { label: "Total Questions", value: "100 MCQs" },
+      { label: "Duration", value: "90 Mins" },
+      { label: "Marking Rule", value: "+1 / -0.33" },
+      { label: "Sections", value: "GA 40 \u2022 Math 30 \u2022 Reas 30" }
+    ]
+  },
+  "profit-and-loss-mcq": {
+    path: "/profit-and-loss-mcq",
+    badge: "Maths \u2022 Most Repeated Topic",
+    h1: "Profit and Loss MCQ Questions for RRB NTPC & SSC",
+    seoTitle: "Profit and Loss MCQ Questions with Answers \u2014 RRB Practice",
+    seoDescription:
+      "Practice Profit and Loss MCQ questions with answers and shortcut tricks for RRB NTPC, Group D, ALP and SSC exams. Bilingual Hindi + English, free timed practice with full solutions.",
+    intro:
+      "Profit and Loss repeats in almost every RRB NTPC paper \u2014 the same CP = SP templates, equal gain-loss percent and discount questions come back year after year. Master them here with real previous year questions and fast tricks.",
+    examSlug: "rrb-ntpc-cbt-1",
+    subjectSlugs: ["mathematics"],
+    shortcutGroupId: "mathematics",
+    primaryCta: { label: "Practice Maths MCQs", to: "/practice/session?subject=mathematics" },
+    secondaryCta: { label: "Start Timed Maths Test", to: "/test?mode=random&subject=mathematics&count=15&minutes=15&shuffle=1&neg=1" },
+    patternStats: [
+      { label: "CBT-1 Weightage", value: "2\u20133 Questions" },
+      { label: "Languages", value: "Hindi + English" },
+      { label: "Method", value: "CP = SP Templates" },
+      { label: "Cost", value: "100% Free" }
+    ]
   }
 };
