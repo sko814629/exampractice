@@ -817,6 +817,11 @@ async function handle(request, env) {
         return new Response(rewritten, { status: seo.status, headers });
       }
     }
+    if (path.startsWith("/assets/") && assetRes.status === 200) {
+      const headers = new Headers(assetRes.headers);
+      headers.set("Cache-Control", "public, max-age=31536000, immutable");
+      return new Response(assetRes.body, { status: assetRes.status, headers });
+    }
     return assetRes;
   }
 
