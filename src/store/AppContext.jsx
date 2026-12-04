@@ -285,14 +285,24 @@ export function AppProvider({ children }) {
           ]);
           if (!active) return;
           setIsAdmin(!roleErr && Boolean(roleData && ["admin", "editor"].includes(roleData.role)));
+          const savedDate = readStorage(userScopedKey("railprep_exam_date_v1", currentUser.id), "");
           if (!profErr && profData) {
-            const savedDate = readStorage(userScopedKey("railprep_exam_date_v1", currentUser.id), "");
             setProfile({
               displayName: profData.display_name || currentUser.email,
               targetExamSlug: profData.target_exam_slug || "rrb-ntpc-cbt-1",
               preferredLanguage: profData.preferred_language || "bi",
               targetExamDate: savedDate || ""
             });
+          } else {
+            const fallbackName = currentUser.user_metadata?.display_name || currentUser.email;
+            setProfile({
+              displayName: fallbackName,
+              targetExamSlug: "rrb-ntpc-cbt-1",
+              preferredLanguage: "bi",
+              targetExamDate: savedDate || ""
+            });
+            // Self-heal: create the missing profile row so the name sticks everywhere
+            supabase.from("profiles").upsert({ id: currentUser.id, display_name: fallbackName }).then(() => {}, () => {});
           }
         } else {
           lastSyncedUidRef.current = null;
@@ -687,6 +697,12 @@ export function AppProvider({ children }) {
       if (error) return { ok: false, error: error.message };
       if (data.user) {
         await supabase.from("profiles").upsert({ id: data.user.id, display_name: displayName || email });
+        setProfile({
+          displayName: displayName || email,
+          targetExamSlug: "rrb-ntpc-cbt-1",
+          preferredLanguage: "bi",
+          targetExamDate: ""
+        });
       }
       notify("Account created! Check your email if confirmation is enabled.", "success");
       return { ok: true, user: data.user };
