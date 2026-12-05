@@ -6,6 +6,7 @@ import { SeoHead } from "../components/SeoHead";
 import { EmptyState } from "../components/StatusViews";
 import { useApp } from "../store/AppContext";
 import { getLocalizedLabel } from "../utils/bilingual";
+import { KamzoriReport } from "../components/KamzoriReport";
 
 export function AnalyticsPage() {
   const { lang, dashboardStats, attempts, topics } = useApp();
@@ -110,6 +111,12 @@ export function AnalyticsPage() {
             })}
           </div>
         </section>
+        <KamzoriReport
+          topicStatsList={attempts.map((a) => a.topicStats)}
+          topics={topics}
+          lang={lang}
+          title="Kamzori Report — Sab tests milakar kamzor topics"
+        />
         <div className="grid gap-6 lg:grid-cols-12">
           <section className="saas-card min-w-0 p-4 sm:p-5 lg:col-span-5">
             <h2 className="text-base font-bold mb-4">Overall Answer Distribution</h2>

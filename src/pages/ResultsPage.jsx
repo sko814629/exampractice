@@ -6,6 +6,7 @@ import { SeoHead } from "../components/SeoHead";
 import { EmptyState } from "../components/StatusViews";
 import { useApp } from "../store/AppContext";
 import { getLocalizedQuestion } from "../utils/bilingual";
+import { KamzoriReport } from "../components/KamzoriReport";
 import { getFastLogicForQuestion } from "../utils/fastLogic";
 import { buildResultPdfPayload } from "../utils/pdfExport";
 import { LETTERS, formatMarksLabel } from "../utils/quizEngine";
@@ -17,7 +18,7 @@ function fmtDuration(sec) {
 }
 
 export function ResultsPage() {
-  const { lang, attempts, wrongQuestionIds, toggleBookmark, isBookmarked, exportAsPdf } = useApp();
+  const { lang, attempts, topics, wrongQuestionIds, toggleBookmark, isBookmarked, exportAsPdf } = useApp();
   const [params, setParams] = useSearchParams();
   const [filter, setFilter] = useState("all");
 
@@ -128,6 +129,9 @@ export function ResultsPage() {
           </Link>
         </div>
       </section>
+
+      {/* Kamzori Report */}
+      <KamzoriReport topicStatsList={[currentResult.topicStats]} topics={topics} lang={lang} />
 
       {/* KPI Grid */}
       <section className="grid grid-cols-2 gap-3 sm:gap-4 sm:grid-cols-3 xl:grid-cols-6">
