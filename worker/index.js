@@ -617,6 +617,41 @@ const ROUTE_SEO_META = {
     description: "Practice Profit and Loss MCQ questions with answers and shortcut tricks for RRB NTPC, Group D, ALP and SSC exams. Bilingual Hindi + English, free timed practice with full solutions.",
     canonicalPath: "/profit-and-loss-mcq"
   },
+  "/indian-polity-mcq": {
+    status: 200,
+    noIndex: false,
+    title: "Indian Polity MCQ Questions with Answers \u2014 RRB Practice | Exam Practice",
+    description: "Practice Indian Polity MCQ questions with answers \u2014 Constitution articles, Fundamental Rights, President, Parliament and Judiciary \u2014 for RRB NTPC, Group D, ALP and SSC exams. Bilingual Hindi + English, 100% free with full explanations.",
+    canonicalPath: "/indian-polity-mcq"
+  },
+  "/coding-decoding-mcq": {
+    status: 200,
+    noIndex: false,
+    title: "Coding Decoding MCQ Questions with Answers \u2014 RRB Practice | Exam Practice",
+    description: "Practice Coding Decoding MCQ questions with answers and EJOTY shortcut tricks for RRB NTPC, Group D, ALP and SSC exams. Bilingual Hindi + English, free timed practice with full solutions.",
+    canonicalPath: "/coding-decoding-mcq"
+  },
+  "/number-series-mcq": {
+    status: 200,
+    noIndex: false,
+    title: "Number Series MCQ Questions with Answers \u2014 RRB Practice | Exam Practice",
+    description: "Practice Number Series MCQ questions with answers and pattern tricks \u2014 difference, square, cube and mixed series \u2014 for RRB NTPC, Group D, ALP and SSC exams. Bilingual Hindi + English, 100% free with full solutions.",
+    canonicalPath: "/number-series-mcq"
+  },
+  "/number-system-mcq": {
+    status: 200,
+    noIndex: false,
+    title: "Number System MCQ Questions with Answers \u2014 RRB Practice | Exam Practice",
+    description: "Practice Number System MCQ questions with answers \u2014 divisibility rules, HCF-LCM, remainders and unit digit tricks \u2014 for RRB NTPC, Group D, ALP and SSC exams. Bilingual Hindi + English, 100% free with full solutions.",
+    canonicalPath: "/number-system-mcq"
+  },
+  "/simple-interest-mcq": {
+    status: 200,
+    noIndex: false,
+    title: "Simple Interest MCQ Questions with Answers \u2014 RRB Practice | Exam Practice",
+    description: "Practice Simple Interest and Compound Interest MCQ questions with answers and the SI = PRT/100 formula shortcut for RRB NTPC, Group D, ALP and SSC exams. Bilingual Hindi + English, 100% free with full solutions.",
+    canonicalPath: "/simple-interest-mcq"
+  },
   "/about": {
     status: 200,
     noIndex: false,

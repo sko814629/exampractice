@@ -76,6 +76,11 @@ export function App() {
                   <Route path="/rrb-ntpc-previous-year-questions" element={<SeoLandingPage pageKey="rrb-ntpc-previous-year-questions" />} />
                   <Route path="/rrb-ntpc-syllabus" element={<SeoLandingPage pageKey="rrb-ntpc-syllabus" />} />
                   <Route path="/profit-and-loss-mcq" element={<SeoLandingPage pageKey="profit-and-loss-mcq" />} />
+                  <Route path="/indian-polity-mcq" element={<SeoLandingPage pageKey="indian-polity-mcq" />} />
+                  <Route path="/coding-decoding-mcq" element={<SeoLandingPage pageKey="coding-decoding-mcq" />} />
+                  <Route path="/number-series-mcq" element={<SeoLandingPage pageKey="number-series-mcq" />} />
+                  <Route path="/number-system-mcq" element={<SeoLandingPage pageKey="number-system-mcq" />} />
+                  <Route path="/simple-interest-mcq" element={<SeoLandingPage pageKey="simple-interest-mcq" />} />
                   <Route path="/videos" element={<PreserveQueryRedirect to="/shortcuts" />} />
                   <Route path="/bookmarks" element={<BookmarksPage />} />
                   <Route path="/mistakes" element={<MistakesPage />} />
