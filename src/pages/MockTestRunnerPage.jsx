@@ -55,6 +55,14 @@ export function MockTestRunnerPage() {
   const minParam = clampInt(params.get("minutes"), 1, 240, 15);
   const shuffleParam = params.get("shuffle") === "1";
   const negParam = params.get("neg") !== "0";
+  const chNameParam = params.get("chname") || "";
+  const chScoreParam = params.get("cscore") || "";
+  const challenge = useMemo(() => {
+    if (!chNameParam || !chScoreParam) return null;
+    const scoreNum = parseFloat(String(chScoreParam).split("/")[0]);
+    if (!Number.isFinite(scoreNum)) return null;
+    return { name: chNameParam.slice(0, 60), scoreLabel: chScoreParam.slice(0, 30), scoreNum };
+  }, [chNameParam, chScoreParam]);
 
   const draftKey = useMemo(() => {
     if (setParam) return `set_${setParam.trim()}`;
@@ -191,6 +199,26 @@ export function MockTestRunnerPage() {
   const configSignature = resolvedConfig.error
     ? `err:${resolvedConfig.error}`
     : `${draftKey}:${resolvedConfig.questions.length}:${shuffleParam ? 1 : 0}`;
+
+  // Persist an accepted friend challenge so the result page can compare scores
+  useEffect(() => {
+    if (challenge && setParam) {
+      try {
+        localStorage.setItem(
+          "railprep_challenge_v1",
+          JSON.stringify({
+            name: challenge.name,
+            scoreLabel: challenge.scoreLabel,
+            scoreNum: challenge.scoreNum,
+            setNumber: Number(setParam),
+            ts: Date.now()
+          })
+        );
+      } catch {
+        // storage unavailable — banner still shows for this visit
+      }
+    }
+  }, [challenge, setParam]);
 
   useEffect(() => {
     if (resolvedConfig.error || !resolvedConfig.questions?.length) {
@@ -530,6 +558,12 @@ export function MockTestRunnerPage() {
         canonicalPath="/test"
         noIndex
       />
+
+      {challenge && (
+        <div className="rounded-2xl border border-purple-300 bg-purple-50 px-4 py-3 text-sm text-purple-950 dark:border-purple-800 dark:bg-purple-950/50 dark:text-purple-200">
+          🏆 <strong>{challenge.name}</strong> ne aapko challenge kiya hai — unka score: <strong>{challenge.scoreLabel}</strong>. Yehi test do aur dekho kaun jeetega!
+        </div>
+      )}
 
       {expiredDraft && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs text-amber-950 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-200">

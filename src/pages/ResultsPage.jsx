@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { Award, Bookmark, CheckCircle2, Clock, FileDown, BookOpen, RotateCcw, Share2, XCircle, Zap } from "lucide-react";
+import { Award, Bookmark, CheckCircle2, Clock, FileDown, BookOpen, RotateCcw, Share2, Swords, XCircle, Zap } from "lucide-react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { SeoHead } from "../components/SeoHead";
 import { EmptyState } from "../components/StatusViews";
@@ -18,7 +18,7 @@ function fmtDuration(sec) {
 }
 
 export function ResultsPage() {
-  const { lang, attempts, topics, wrongQuestionIds, toggleBookmark, isBookmarked, exportAsPdf } = useApp();
+  const { lang, attempts, topics, profile, wrongQuestionIds, toggleBookmark, isBookmarked, exportAsPdf } = useApp();
   const [params, setParams] = useSearchParams();
   const [filter, setFilter] = useState("all");
 
@@ -28,6 +28,22 @@ export function ResultsPage() {
     if (attemptId) return attempts.find((a) => a.attemptId === attemptId) || attempts[0];
     return attempts[0];
   }, [attempts, attemptId]);
+
+  const challengeResult = useMemo(() => {
+    if (!currentResult) return null;
+    try {
+      const raw = localStorage.getItem("railprep_challenge_v1");
+      if (!raw) return null;
+      const ch = JSON.parse(raw);
+      if (!ch || !ch.name || !Number.isFinite(ch.scoreNum)) return null;
+      if (!currentResult.setNumber || Number(ch.setNumber) !== Number(currentResult.setNumber)) return null;
+      if (!currentResult.submittedAt || new Date(currentResult.submittedAt).getTime() < (ch.ts || 0)) return null;
+      if (Date.now() - (ch.ts || 0) > 7 * 24 * 3600 * 1000) return null;
+      return ch;
+    } catch {
+      return null;
+    }
+  }, [currentResult]);
 
   if (!currentResult) {
     return (
@@ -108,6 +124,16 @@ export function ResultsPage() {
           >
             <Share2 className="h-4 w-4" /> Share on Telegram
           </a>
+          {currentResult.setNumber && (
+            <a
+              href={`https://wa.me/?text=${encodeURIComponent(`🏆 CHALLENGE! Maine Exam Practice par "${currentResult.title}" me ${currentResult.formattedScore}/${currentResult.maxScore} score kiya! Kya tum mujhse zyada score kar sakte ho? 😎 Yehi test do aur jeet ke dikhao 👉 https://exampractice.sk0814629.workers.dev/test?set=${currentResult.setNumber}&chname=${encodeURIComponent(profile?.displayName || "Ek dost")}&cscore=${encodeURIComponent(`${currentResult.formattedScore}/${currentResult.maxScore}`)}`)}`}
+              target="_blank"
+              rel="noreferrer"
+              className="btn-secondary !bg-purple-600 !text-white !border-transparent hover:!bg-purple-500 w-full sm:w-auto"
+            >
+              <Swords className="h-4 w-4" /> Dost ko Challenge karo
+            </a>
+          )}
           {currentResult.wrong > 0 && (
             <Link
               to="/mistakes"
@@ -129,6 +155,30 @@ export function ResultsPage() {
           </Link>
         </div>
       </section>
+
+      {/* Challenge Result */}
+      {challengeResult && (
+        <section className="rounded-3xl border-2 border-purple-300 bg-purple-50 p-5 dark:border-purple-800 dark:bg-purple-950/40">
+          <h2 className="text-base font-extrabold text-purple-900 dark:text-purple-200">🏆 Challenge Result</h2>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            <div className="rounded-2xl bg-white p-4 text-center dark:bg-slate-900">
+              <div className="text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">{challengeResult.name} (Challenger)</div>
+              <div className="mt-1 text-2xl font-extrabold text-slate-900 dark:text-white">{challengeResult.scoreLabel}</div>
+            </div>
+            <div className="rounded-2xl bg-white p-4 text-center dark:bg-slate-900">
+              <div className="text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">Aap</div>
+              <div className="mt-1 text-2xl font-extrabold text-slate-900 dark:text-white">{currentResult.formattedScore}/{currentResult.maxScore}</div>
+            </div>
+          </div>
+          <p className="mt-3 text-center text-sm font-bold text-purple-900 dark:text-purple-200">
+            {Number(currentResult.score) > challengeResult.scoreNum
+              ? "🎉 Jeet gaye! Aapne challenge jeet liya!"
+              : Number(currentResult.score) < challengeResult.scoreNum
+                ? "Haar gaye — koi baat nahi, dobara try karo! 💪"
+                : "Barabar! Dono ka score same hai 🤝"}
+          </p>
+        </section>
+      )}
 
       {/* Kamzori Report */}
       <KamzoriReport topicStatsList={[currentResult.topicStats]} topics={topics} lang={lang} />
