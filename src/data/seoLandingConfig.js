@@ -261,5 +261,136 @@ export const SEO_LANDING_PAGES = {
       { label: "Method", value: "SI = PRT/100 Formula" },
       { label: "Cost", value: "100% Free" }
     ]
+  },
+  "percentage-mcq": {
+    path: "/percentage-mcq",
+    badge: "Maths \u2022 High Weightage",
+    h1: "Percentage MCQ Questions for RRB NTPC & SSC",
+    seoTitle: "Percentage MCQ Questions with Answers \u2014 RRB Practice",
+    seoDescription:
+      "Practice Percentage MCQ questions with answers and fraction-table tricks for RRB NTPC, Group D, ALP and SSC exams. Bilingual Hindi + English, free timed practice with full solutions.",
+    intro:
+      "Percentage is the base of half the Maths section \u2014 Profit & Loss, SI-CI, Population and Election questions all start here. The same fraction templates (1/8 = 12.5%, successive change, x% of y) repeat in almost every RRB paper. Master them with real previous year questions.",
+    examSlug: "rrb-ntpc-cbt-1",
+    subjectSlugs: ["mathematics"],
+    topicSlugs: ["percentage"],
+    shortcutGroupId: "mathematics",
+    primaryCta: { label: "Practice Maths MCQs", to: "/practice/session?subject=mathematics" },
+    secondaryCta: { label: "Start Timed Maths Test", to: "/test?mode=random&subject=mathematics&count=15&minutes=15&shuffle=1&neg=1" },
+    patternStats: [
+      { label: "CBT-1 Weightage", value: "2\u20133 Questions" },
+      { label: "Languages", value: "Hindi + English" },
+      { label: "Method", value: "Fraction Table" },
+      { label: "Cost", value: "100% Free" }
+    ]
+  },
+  "time-and-work-mcq": {
+    path: "/time-and-work-mcq",
+    badge: "Maths \u2022 Most Repeated Topic",
+    h1: "Time and Work MCQ Questions for RRB NTPC & SSC",
+    seoTitle: "Time and Work MCQ Questions with Answers \u2014 RRB Practice",
+    seoDescription:
+      "Practice Time and Work MCQ questions with answers \u2014 LCM method, pipes and cisterns, efficiency questions \u2014 for RRB NTPC, Group D, ALP and SSC exams. Bilingual Hindi + English, 100% free with full solutions.",
+    intro:
+      "Time & Work and Pipes questions come in almost every RRB NTPC shift \u2014 two workers finishing together, one leaving midway, inlet-outlet pipes. The LCM total-work method solves all of them in under a minute. Practice the real previous year templates here.",
+    examSlug: "rrb-ntpc-cbt-1",
+    subjectSlugs: ["mathematics"],
+    topicSlugs: ["time-and-work"],
+    shortcutGroupId: "mathematics",
+    primaryCta: { label: "Practice Maths MCQs", to: "/practice/session?subject=mathematics" },
+    secondaryCta: { label: "Start Timed Maths Test", to: "/test?mode=random&subject=mathematics&count=15&minutes=15&shuffle=1&neg=1" },
+    patternStats: [
+      { label: "CBT-1 Weightage", value: "2\u20133 Questions" },
+      { label: "Languages", value: "Hindi + English" },
+      { label: "Method", value: "LCM Total Work" },
+      { label: "Cost", value: "100% Free" }
+    ]
+  },
+  "blood-relations-mcq": {
+    path: "/blood-relations-mcq",
+    badge: "Reasoning \u2022 Scoring Topic",
+    h1: "Blood Relations MCQ Questions for RRB NTPC & SSC",
+    seoTitle: "Blood Relations MCQ Questions with Answers \u2014 RRB Practice",
+    seoDescription:
+      "Practice Blood Relations MCQ questions with answers and family-tree method for RRB NTPC, Group D, ALP and SSC exams. Bilingual Hindi + English, free practice with full explanations.",
+    intro:
+      "Blood Relation questions are free marks if you draw the family tree instead of guessing \u2014 pointing-at-photo, coded relations and three-generation puzzles repeat in every RRB paper. Learn the symbol method and practice real questions here.",
+    examSlug: "rrb-ntpc-cbt-1",
+    subjectSlugs: ["reasoning"],
+    topicSlugs: ["blood-relations"],
+    shortcutGroupId: "reasoning",
+    primaryCta: { label: "Practice Reasoning MCQs", to: "/practice/session?subject=reasoning" },
+    secondaryCta: { label: "Start Timed Reasoning Test", to: "/test?mode=random&subject=reasoning&count=15&minutes=15&shuffle=1&neg=1" },
+    patternStats: [
+      { label: "CBT-1 Weightage", value: "1\u20132 Questions" },
+      { label: "Languages", value: "Hindi + English" },
+      { label: "Method", value: "Family Tree Symbols" },
+      { label: "Cost", value: "100% Free" }
+    ]
+  },
+  "indian-history-mcq": {
+    path: "/indian-history-mcq",
+    badge: "GK \u2022 Most Repeated Topic",
+    h1: "Indian History MCQ Questions for RRB NTPC & SSC",
+    seoTitle: "Indian History MCQ Questions with Answers \u2014 RRB Practice",
+    seoDescription:
+      "Practice Indian History MCQ questions with answers \u2014 ancient, medieval, freedom struggle and first-in-India facts \u2014 for RRB NTPC, Group D, ALP and SSC exams. Bilingual Hindi + English, 100% free with explanations.",
+    intro:
+      "History is the biggest scoring area of General Awareness \u2014 freedom struggle dates, first-in-India facts, battles and movements repeat across RRB NTPC, Group D and SSC papers. Practice the most repeated previous year questions here, in Hindi and English.",
+    examSlug: "rrb-ntpc-cbt-1",
+    subjectSlugs: ["general-awareness"],
+    topicSlugs: ["indian-history"],
+    shortcutGroupId: "general-awareness",
+    primaryCta: { label: "Practice GK MCQs", to: "/practice/session?subject=general-awareness" },
+    secondaryCta: { label: "Start Daily Quiz", to: "/daily-quiz" },
+    patternStats: [
+      { label: "CBT Weightage", value: "4\u20136 Questions" },
+      { label: "Languages", value: "Hindi + English" },
+      { label: "Focus", value: "Freedom Struggle + Firsts" },
+      { label: "Cost", value: "100% Free" }
+    ]
+  },
+  "rrb-group-d-mock-test": {
+    path: "/rrb-group-d-mock-test",
+    badge: "RRB Group D \u2022 Level-1 CBT",
+    h1: "RRB Group D Free Mock Test \u2014 CBT Practice (100 Questions)",
+    seoTitle: "RRB Group D Mock Test Free \u2014 Level-1 CBT Practice | Exam Practice",
+    seoDescription:
+      "Free RRB Group D (Level-1) CBT mock test practice: 100 questions, 90 minutes \u2014 General Science 25, Maths 25, Reasoning 30, General Awareness 20. Bilingual Hindi + English with solutions and analytics.",
+    intro:
+      "RRB Group D (Level-1) CBT has 100 questions in 90 minutes: General Science 25, Mathematics 25, General Intelligence & Reasoning 30 and General Awareness & Current Affairs 20. Practice here in real CBT pattern with a timer, instant solutions and performance analytics \u2014 bilkul free, Hindi + English me. Hamesha latest official RRB notification se pattern confirm karein.",
+    examSlug: "rrb-group-d",
+    subjectSlugs: ["general-science", "mathematics", "reasoning", "general-awareness"],
+    shortcutGroupId: "mathematics",
+    primaryCta: { label: "Start Group D Mock Test", to: "/mock-tests?exam=rrb-group-d" },
+    secondaryCta: { label: "Practice Topic-Wise MCQs", to: "/practice/topics" },
+    patternStats: [
+      { label: "Total Questions", value: "100 MCQs" },
+      { label: "Duration", value: "90 Mins" },
+      { label: "Sections", value: "Sci 25 \u2022 Math 25 \u2022 Reas 30 \u2022 GA 20" },
+      { label: "Cost", value: "100% Free" }
+    ]
+  },
+  "rrb-alp-mock-test": {
+    path: "/rrb-alp-mock-test",
+    badge: "RRB ALP \u2022 CBT-1",
+    h1: "RRB ALP Free Mock Test \u2014 CBT-1 Practice (75 Questions)",
+    seoTitle: "RRB ALP Mock Test Free \u2014 CBT-1 Practice | Exam Practice",
+    seoDescription:
+      "Free RRB ALP CBT-1 mock test practice: 75 questions, 60 minutes \u2014 Maths 20, Mental Ability 25, General Science 20, General Awareness 10. Bilingual Hindi + English with solutions and analytics.",
+    intro:
+      "RRB ALP CBT-1 has 75 questions in 60 minutes: Mathematics 20, Mental Ability (Reasoning) 25, General Science 20 and General Awareness 10. Speed is everything here \u2014 practice in real CBT pattern with a timer, instant solutions and analytics, bilkul free in Hindi + English. Hamesha latest official RRB notification se pattern confirm karein.",
+    examSlug: "rrb-alp",
+    subjectSlugs: ["mathematics", "reasoning", "general-science", "general-awareness"],
+    shortcutGroupId: "reasoning",
+    primaryCta: { label: "Start ALP Mock Test", to: "/mock-tests?exam=rrb-alp" },
+    secondaryCta: { label: "Practice Topic-Wise MCQs", to: "/practice/topics" },
+    patternStats: [
+      { label: "Total Questions", value: "75 MCQs" },
+      { label: "Duration", value: "60 Mins" },
+      { label: "Sections", value: "Math 20 \u2022 Reas 25 \u2022 Sci 20 \u2022 GA 10" },
+      { label: "Cost", value: "100% Free" }
+    ]
   }
+
 };

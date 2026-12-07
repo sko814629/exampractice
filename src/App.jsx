@@ -85,6 +85,12 @@ export function App() {
                   <Route path="/number-series-mcq" element={<SeoLandingPage pageKey="number-series-mcq" />} />
                   <Route path="/number-system-mcq" element={<SeoLandingPage pageKey="number-system-mcq" />} />
                   <Route path="/simple-interest-mcq" element={<SeoLandingPage pageKey="simple-interest-mcq" />} />
+                  <Route path="/percentage-mcq" element={<SeoLandingPage pageKey="percentage-mcq" />} />
+                  <Route path="/time-and-work-mcq" element={<SeoLandingPage pageKey="time-and-work-mcq" />} />
+                  <Route path="/blood-relations-mcq" element={<SeoLandingPage pageKey="blood-relations-mcq" />} />
+                  <Route path="/indian-history-mcq" element={<SeoLandingPage pageKey="indian-history-mcq" />} />
+                  <Route path="/rrb-group-d-mock-test" element={<SeoLandingPage pageKey="rrb-group-d-mock-test" />} />
+                  <Route path="/rrb-alp-mock-test" element={<SeoLandingPage pageKey="rrb-alp-mock-test" />} />
                   <Route path="/videos" element={<PreserveQueryRedirect to="/shortcuts" />} />
                   <Route path="/bookmarks" element={<BookmarksPage />} />
                   <Route path="/mistakes" element={<MistakesPage />} />

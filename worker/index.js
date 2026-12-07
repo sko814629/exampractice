@@ -680,6 +680,48 @@ const ROUTE_SEO_META = {
     description: "Terms of Use and Disclaimer of Exam Practice — an independent, free bilingual practice platform for RRB NTPC, Group D, ALP, Technician and SSC exam aspirants.",
     canonicalPath: "/terms"
   },
+  "/percentage-mcq": {
+    status: 200,
+    noIndex: false,
+    title: "Percentage MCQ Questions with Answers — RRB Practice | Exam Practice",
+    description: "Practice Percentage MCQ questions with answers and fraction-table tricks for RRB NTPC, Group D, ALP and SSC exams. Bilingual Hindi + English, free timed practice with full solutions.",
+    canonicalPath: "/percentage-mcq"
+  },
+  "/time-and-work-mcq": {
+    status: 200,
+    noIndex: false,
+    title: "Time and Work MCQ Questions with Answers — RRB Practice | Exam Practice",
+    description: "Practice Time and Work MCQ questions with answers — LCM method, pipes and cisterns, efficiency questions — for RRB NTPC, Group D, ALP and SSC exams. Bilingual Hindi + English, 100% free with full solutions.",
+    canonicalPath: "/time-and-work-mcq"
+  },
+  "/blood-relations-mcq": {
+    status: 200,
+    noIndex: false,
+    title: "Blood Relations MCQ Questions with Answers — RRB Practice | Exam Practice",
+    description: "Practice Blood Relations MCQ questions with answers and family-tree method for RRB NTPC, Group D, ALP and SSC exams. Bilingual Hindi + English, free practice with full explanations.",
+    canonicalPath: "/blood-relations-mcq"
+  },
+  "/indian-history-mcq": {
+    status: 200,
+    noIndex: false,
+    title: "Indian History MCQ Questions with Answers — RRB Practice | Exam Practice",
+    description: "Practice Indian History MCQ questions with answers — ancient, medieval, freedom struggle and first-in-India facts — for RRB NTPC, Group D, ALP and SSC exams. Bilingual Hindi + English, 100% free with explanations.",
+    canonicalPath: "/indian-history-mcq"
+  },
+  "/rrb-group-d-mock-test": {
+    status: 200,
+    noIndex: false,
+    title: "RRB Group D Mock Test Free — Level-1 CBT Practice | Exam Practice",
+    description: "Free RRB Group D (Level-1) CBT mock test practice: 100 questions, 90 minutes — General Science 25, Maths 25, Reasoning 30, General Awareness 20. Bilingual Hindi + English with solutions and analytics.",
+    canonicalPath: "/rrb-group-d-mock-test"
+  },
+  "/rrb-alp-mock-test": {
+    status: 200,
+    noIndex: false,
+    title: "RRB ALP Mock Test Free — CBT-1 Practice | Exam Practice",
+    description: "Free RRB ALP CBT-1 mock test practice: 75 questions, 60 minutes — Maths 20, Mental Ability 25, General Science 20, General Awareness 10. Bilingual Hindi + English with solutions and analytics.",
+    canonicalPath: "/rrb-alp-mock-test"
+  },
   "/contact": {
     status: 200,
     noIndex: false,
