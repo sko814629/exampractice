@@ -397,6 +397,16 @@ export function AppShell({ children }) {
                 Free bilingual (Hindi + English) MCQ practice &amp; mock test platform for RRB NTPC,
                 Group D, ALP, SSC, Banking &amp; competitive exam aspirants.
               </p>
+              <p className="mt-3">
+                <a
+                  href="https://t.me/exampracticej6"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-block py-0.5 text-xs font-semibold text-sky-300 hover:text-white"
+                >
+                  📲 Join Telegram Channel
+                </a>
+              </p>
             </div>
             <div>
               <h2 className="text-sm font-bold text-white">Exams &amp; Practice</h2>
@@ -459,3 +469,4 @@ export function AppShell({ children }) {
     </>
   );
 }
+

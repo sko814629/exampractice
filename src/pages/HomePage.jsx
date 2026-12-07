@@ -289,6 +289,33 @@ export function HomePage() {
         </section>
       )}
 
+      {/* Telegram channel strip */}
+      <section className="saas-card p-5 border-l-4 border-l-sky-500" aria-labelledby="telegram-strip-heading">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-100 text-xl dark:bg-sky-950">
+              📲
+            </span>
+            <div>
+              <h2 id="telegram-strip-heading" className="text-base font-bold">
+                Roz ka sawaal Telegram par bhi
+              </h2>
+              <p className="text-xs text-slate-500">
+                Exam Practice ke Telegram channel par roz Aaj Ka Sawaal + free mock test updates — bilkul free.
+              </p>
+            </div>
+          </div>
+          <a
+            href="https://t.me/exampracticej6"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-primary !py-2 !bg-sky-500 hover:!bg-sky-600"
+          >
+            Join Telegram Channel <ArrowRight className="h-4 w-4" />
+          </a>
+        </div>
+      </section>
+
       {/* Exam Categories */}
       <section className="space-y-4">
         <div className="flex items-center justify-between">
