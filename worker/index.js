@@ -547,6 +547,13 @@ const ROUTE_SEO_META = {
     description: "Attempt today's 10-question RRB & Govt Exam Daily Quiz to build your study streak and sharpen speed.",
     canonicalPath: "/daily-quiz"
   },
+  "/study-planner": {
+    status: 200,
+    noIndex: false,
+    title: "Study Planner — RRB NTPC Daily Study Plan | Exam Practice",
+    description: "Free personalized RRB NTPC study planner: roz ka Maths, Reasoning aur GK plan, daily quiz aur weekly full mock — apne daily time ke hisaab se. Hindi + English.",
+    canonicalPath: "/study-planner"
+  },
   "/mock-tests": {
     status: 200,
     noIndex: false,

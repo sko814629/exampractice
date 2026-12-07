@@ -412,6 +412,7 @@ export function AppShell({ children }) {
               <h2 className="text-sm font-bold text-white">Student Tools</h2>
               <ul className="mt-2.5 space-y-1 text-xs text-slate-300">
                 <li><Link to="/dashboard" className="inline-block py-0.5 hover:text-white">Student Dashboard</Link></li>
+                <li><Link to="/study-planner" className="inline-block py-0.5 hover:text-white">Study Planner</Link></li>
                 <li><Link to="/analytics" className="inline-block py-0.5 hover:text-white">Performance Analytics</Link></li>
                 <li><Link to="/bookmarks" className="inline-block py-0.5 hover:text-white">Bookmarks &amp; Wrong Notebook</Link></li>
                 <li><Link to="/results" className="inline-block py-0.5 hover:text-white">My Results &amp; History</Link></li>

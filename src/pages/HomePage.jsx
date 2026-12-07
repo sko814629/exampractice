@@ -15,6 +15,7 @@ import {
   TrendingUp
 } from "lucide-react";
 import { SeoHead } from "../components/SeoHead";
+import { ExamCountdown } from "../components/ExamCountdown";
 import { useApp } from "../store/AppContext";
 import { getLocalizedLabel, getLocalizedQuestion } from "../utils/bilingual";
 import { LETTERS } from "../utils/quizEngine";
@@ -165,7 +166,10 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* Announcements if published by Admin */}
+      {/* Exam Countdown */}
+      <ExamCountdown />
+
+            {/* Announcements if published by Admin */}
       {announcements.length > 0 && (
         <section className="saas-card p-5 border-l-4 border-l-purple-600">
           <h2 className="text-sm font-bold uppercase tracking-wider text-purple-700 dark:text-purple-400">

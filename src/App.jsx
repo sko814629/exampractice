@@ -17,6 +17,7 @@ const ContactPage = lazy(() => import("./pages/ContactPage").then((m) => ({ defa
 const PrivacyPage = lazy(() => import("./pages/PrivacyPage").then((m) => ({ default: m.PrivacyPage })));
 const TermsPage = lazy(() => import("./pages/TermsPage").then((m) => ({ default: m.TermsPage })));
 const DailyQuizPage = lazy(() => import("./pages/DailyQuizPage").then((m) => ({ default: m.DailyQuizPage })));
+const StudyPlannerPage = lazy(() => import("./pages/StudyPlannerPage").then((m) => ({ default: m.StudyPlannerPage })));
 const DashboardPage = lazy(() => import("./pages/DashboardPage").then((m) => ({ default: m.DashboardPage })));
 const ExamsPage = lazy(() => import("./pages/ExamsPage").then((m) => ({ default: m.ExamsPage })));
 const MockTestRunnerPage = lazy(() => import("./pages/MockTestRunnerPage").then((m) => ({ default: m.MockTestRunnerPage })));
@@ -64,6 +65,7 @@ export function App() {
                   <Route path="/practice/topics" element={<TopicPracticePage />} />
                   <Route path="/practice/session" element={<PracticeSessionPage />} />
                   <Route path="/daily-quiz" element={<DailyQuizPage />} />
+                  <Route path="/study-planner" element={<StudyPlannerPage />} />
                   <Route path="/mock-tests" element={<MockTestsPage />} />
                   <Route path="/tests" element={<PreserveQueryRedirect to="/mock-tests" />} />
                   <Route path="/mock-test" element={<PreserveQueryRedirect to="/mock-tests" />} />
