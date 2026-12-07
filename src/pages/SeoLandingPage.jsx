@@ -201,6 +201,33 @@ export function SeoLandingPage({ pageKey }) {
         </section>
       )}
 
+      {/* Info Sections (guide-style content, e.g. Cut Off page) */}
+      {config.infoSections && config.infoSections.length > 0 && (
+        <section className="space-y-4">
+          {config.infoSections.map((sec) => (
+            <article key={sec.heading} className="saas-card p-5 sm:p-6 space-y-3">
+              <h2 className="text-lg sm:text-xl font-extrabold">{sec.heading}</h2>
+              {sec.paragraphs &&
+                sec.paragraphs.map((p, i) => (
+                  <p key={i} className="text-sm leading-relaxed text-slate-700 dark:text-slate-300">
+                    {p}
+                  </p>
+                ))}
+              {sec.bullets && sec.bullets.length > 0 && (
+                <ul className="space-y-2">
+                  {sec.bullets.map((b, i) => (
+                    <li key={i} className="flex gap-2 text-sm text-slate-700 dark:text-slate-300">
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                      <span>{b}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </article>
+          ))}
+        </section>
+      )}
+
       {/* Crawlable Solved Sample Questions */}
       {sampleQuestions.length > 0 && (
         <section className="space-y-4">

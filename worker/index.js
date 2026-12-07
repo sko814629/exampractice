@@ -722,6 +722,13 @@ const ROUTE_SEO_META = {
     description: "Free RRB ALP CBT-1 mock test practice: 75 questions, 60 minutes — Maths 20, Mental Ability 25, General Science 20, General Awareness 10. Bilingual Hindi + English with solutions and analytics.",
     canonicalPath: "/rrb-alp-mock-test"
   },
+  "/rrb-ntpc-cut-off": {
+    status: 200,
+    noIndex: false,
+    title: "RRB NTPC Cut Off 2026 — Expected CBT-1 Cut Off Marks | Exam Practice",
+    description: "RRB NTPC Cut Off 2026: CBT-1 (UG & Graduate) expected cut off range, previous cycle trends, cut off decide karne wale factors aur normalization samjho — phir free Full Mock Test dekar apna score check karo. Hindi + English.",
+    canonicalPath: "/rrb-ntpc-cut-off"
+  },
   "/contact": {
     status: 200,
     noIndex: false,

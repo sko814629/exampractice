@@ -391,6 +391,84 @@ export const SEO_LANDING_PAGES = {
       { label: "Sections", value: "Math 20 \u2022 Reas 25 \u2022 Sci 20 \u2022 GA 10" },
       { label: "Cost", value: "100% Free" }
     ]
+  },
+  "rrb-ntpc-cut-off": {
+    path: "/rrb-ntpc-cut-off",
+    badge: "Cut Off • Merit • Normalization",
+    h1: "RRB NTPC Cut Off — Expected CBT-1 Cut Off Marks & Previous Trends",
+    seoTitle: "RRB NTPC Cut Off 2026 — Expected CBT-1 Cut Off Marks | Exam Practice",
+    seoDescription:
+      "RRB NTPC Cut Off 2026: CBT-1 (UG & Graduate) expected cut off range, previous cycle trends, cut off decide karne wale factors aur normalization samjho — phir free Full Mock Test dekar apna score check karo. Hindi + English.",
+    intro:
+      "RRB NTPC me selection sirf exam dene se nahi hota — aapko apne zone, post aur category ki cut off clear karni hoti hai. Is page par samjho ki CBT-1 cut off kya hoti hai, pichhle cycles me kitni gayi thi, 2026 ke liye kitni ja sakti hai (andaaz), aur official cut off kahan milegi. Phir free Full Mock Test dekar dekho ki aap cut off se upar ho ya neeche.",
+    examSlug: "rrb-ntpc-cbt-1",
+    subjectSlugs: ["general-awareness", "mathematics", "reasoning"],
+    primaryCta: { label: "Free Full Mock Test — Apna Score Check Karo", to: "/mock-tests" },
+    secondaryCta: { label: "Roz ka Daily Quiz Do", to: "/daily-quiz" },
+    patternStats: [
+      { label: "CBT-1 Total Marks", value: "100 Marks" },
+      { label: "Expected UR Range*", value: "~60–80 / 100" },
+      { label: "Marking Rule", value: "+1 / -0.33" },
+      { label: "Merit List", value: "Zone-wise" }
+    ],
+    infoSections: [
+      {
+        heading: "Cut Off kya hoti hai? (What is RRB NTPC Cut Off)",
+        paragraphs: [
+          "Cut off woh sabse kam marks (minimum qualifying score) hote hain jinke upar wale candidates ko next stage ke liye shortlist kiya jata hai. RRB NTPC CBT-1 ek screening test hai — iske marks par CBT-2 ke liye merit banti hai.",
+          "Cut off sabke liye ek jaisi nahi hoti. Ye har RRB zone, har post (jaise Goods Guard, Sr. Clerk, CA, ASM) aur har category (UR, OBC, EWS, SC, ST) ke liye alag-alag jaari hoti hai. Isiliye 'NTPC ki cut off kitni hai?' ka koi ek jawab nahi hota — sahi jawab hamesha zone + post + category ke saath aata hai."
+        ]
+      },
+      {
+        heading: "Cut Off decide karne wale factors",
+        bullets: [
+          "Vacancies ki sankhya — jis post/zone me seats kam aur candidates zyada, wahan cut off upar jaati hai.",
+          "Applicants ki sankhya — NTPC me karodon form bharte hain, isliye competition har cycle me badhta gaya hai.",
+          "Paper ka difficulty level — aasan paper wale saal cut off zyada, mushkil paper wale saal kam rehti hai.",
+          "Shifts aur Normalization — exam kai shifts me hota hai, isliye final cut off raw marks par nahi, normalized marks par banti hai.",
+          "Category reservation — UR, OBC, EWS, SC, ST ki cut off alag hoti hai; aam taur par UR sabse upar rehti hai.",
+          "Zone ka competition — kuch RRB zones me hamesha zyada bheed hoti hai, wahan cut off bhi zyada jaati hai."
+        ]
+      },
+      {
+        heading: "Expected CBT-1 Cut Off 2026 (sirf andaaz — official nahi)",
+        paragraphs: [
+          "Neeche di gayi range Exam Practice ka andaaz (estimate) hai, jo pichhle CBT-1 cycles (2016, 2020–21 aur 2025) ke trends dekh kar banayi gayi hai. Ye RRB ka official data NAHI hai — official cut off sirf result ke saath RRB jaari karta hai.",
+          "Pichhle cycles me zyadatar zones me UR (General) category ki CBT-1 cut off lagbhag 60–80 marks (100 me se) ke beech rahi hai. Zyada competition wale zones aur popular posts par ye isse upar bhi gayi hai, aur kam bheed wale zones me neeche bhi rahi hai. OBC aur EWS ki cut off aam taur par UR se thodi kam, aur SC/ST ki usse aur kam rehti hai — lekin exact antar har zone aur post par alag hota hai, isliye koi pakki zone-wise table yahan nahi di ja rahi.",
+          "Under Graduate (12th pass) aur Graduate posts ki cut off bhi alag-alag hoti hai, kyunki dono ke applicants aur vacancies alag hain."
+        ],
+        bullets: [
+          "UR / General: ~60–80 (kai zones me is range ke aas-paas)",
+          "OBC / EWS: aam taur par UR se kuch marks kam",
+          "SC: aam taur par UR se lagbhag 5–12 marks kam",
+          "ST: aam taur par SC se bhi kuch marks kam",
+          "Ye sirf pichhle trends par based andaaz hai — apne zone ki asal cut off result ke din hi pata chalegi."
+        ]
+      },
+      {
+        heading: "Normalization kya hai? Marks badal kyun jaate hain?",
+        paragraphs: [
+          "NTPC CBT-1 kai dinon aur kai shifts me hota hai, aur har shift ke paper ka level thoda alag ho sakta hai. Sabko barabar mauka dene ke liye RRB ek formula se sabke marks ko ek scale par le aata hai — isi ko normalization kehte hain.",
+          "Iska matlab: mushkil shift walo ke marks thode badh sakte hain aur aasan shift walo ke thode kam ho sakte hain. Cut off aur merit hamesha inhi normalized marks par banti hai, isliye exam ke turant baad apne raw score se final andaza pakka nahi hota."
+        ]
+      },
+      {
+        heading: "Official cut off kahan aur kab milegi?",
+        bullets: [
+          "CBT-1 result ke saath har RRB apni official website par cut off ki PDF jaari karta hai — zone-wise, post-wise aur category-wise.",
+          "Result ke baad apna scorecard dekhne ke liye RRB ki website par registration number aur date of birth se login karna hota hai.",
+          "Answer key pehle aati hai — us par objection (aapatti) darj karne ka mauka bhi milta hai, isliye apne answers zaroor milao.",
+          "Kisi bhi 'leaked cut off' ya paid prediction par bharosa mat karo — sirf RRB ki official website ka data hi sahi hota hai."
+        ]
+      },
+      {
+        heading: "Cut off clear karne ke liye kitna score target rakhein?",
+        paragraphs: [
+          "Safe rehne ke liye practice tests me 75+ marks ka target rakho — ye zyadatar zones ki expected range se upar hai. Lekin sirf marks nahi, accuracy bhi matter karti hai: -1/3 negative marking ki wajah se andhadhund guess karne wale students achhe raw attempts ke baad bhi cut off se neeche reh jaate hain.",
+          "Roz ka Daily Quiz aur hafte me ek Full Mock Test (asli 90-minute pattern par) dene se aapko apna real level pata chalta rahega. Neeche diye gaye sample MCQs se abhi practice shuru karo."
+        ]
+      }
+    ]
   }
 
 };

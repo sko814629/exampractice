@@ -91,6 +91,7 @@ export function App() {
                   <Route path="/indian-history-mcq" element={<SeoLandingPage pageKey="indian-history-mcq" />} />
                   <Route path="/rrb-group-d-mock-test" element={<SeoLandingPage pageKey="rrb-group-d-mock-test" />} />
                   <Route path="/rrb-alp-mock-test" element={<SeoLandingPage pageKey="rrb-alp-mock-test" />} />
+                  <Route path="/rrb-ntpc-cut-off" element={<SeoLandingPage pageKey="rrb-ntpc-cut-off" />} />
                   <Route path="/videos" element={<PreserveQueryRedirect to="/shortcuts" />} />
                   <Route path="/bookmarks" element={<BookmarksPage />} />
                   <Route path="/mistakes" element={<MistakesPage />} />

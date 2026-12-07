@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useMemo } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
@@ -16,8 +16,10 @@ import {
 } from "lucide-react";
 import { SeoHead } from "../components/SeoHead";
 import { ExamCountdown } from "../components/ExamCountdown";
+import { InstallPrompt } from "../components/InstallPrompt";
 import { useApp } from "../store/AppContext";
 import { getLocalizedLabel, getLocalizedQuestion } from "../utils/bilingual";
+import { pickDailyQuestions } from "../utils/dailyQuestions";
 import { LETTERS } from "../utils/quizEngine";
 
 export function HomePage() {
@@ -32,15 +34,14 @@ export function HomePage() {
     dashboardStats
   } = useApp();
 
-  // Deterministic Question of the Day from real published questions
+  // Aaj Ka Sawaal — the FIRST question of today's Daily Quiz set, picked with
+  // the exact same date-rotation logic as DailyQuizPage (shared helper), so the
+  // homepage teaser, the Daily Quiz and the Instagram daily question all match.
+  // The answer is deliberately NOT revealed here — students check it in the quiz.
   const qotd = useMemo(() => {
-    if (!publishedQuestions.length) return null;
-    const dayIdx = Math.floor(Date.now() / 86400000) % publishedQuestions.length;
-    return getLocalizedQuestion(publishedQuestions[dayIdx], lang);
+    const picked = pickDailyQuestions(publishedQuestions, 10);
+    return picked.length ? getLocalizedQuestion(picked[0], lang) : null;
   }, [publishedQuestions, lang]);
-
-  const [qotdSelection, setQotdSelection] = useState(null);
-  const [qotdSubmitted, setQotdSubmitted] = useState(false);
 
   const lastSetBadges = useMemo(() => {
     const map = {};
@@ -169,6 +170,9 @@ export function HomePage() {
       {/* Exam Countdown */}
       <ExamCountdown />
 
+      {/* Save-as-app hint — renders only when the browser offers PWA install */}
+      <InstallPrompt />
+
             {/* Announcements if published by Admin */}
       {announcements.length > 0 && (
         <section className="saas-card p-5 border-l-4 border-l-purple-600">
@@ -238,7 +242,7 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* Question of the Day Interactive Widget */}
+      {/* Aaj Ka Sawaal — today's Daily Quiz teaser (answer revealed only inside the quiz) */}
       {qotd && (
         <section className="saas-card p-6" aria-labelledby="qotd-heading">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
@@ -247,68 +251,40 @@ export function HomePage() {
                 <Target className="h-4 w-4" />
               </span>
               <div>
-                <h2 id="qotd-heading" className="text-lg font-bold">Question of the Day</h2>
+                <h2 id="qotd-heading" className="text-lg font-bold">🚂 Aaj Ka Sawaal — Question of the Day</h2>
                 <p className="text-xs text-slate-500">
-                  {qotd.legacySubject} &bull; Difficulty: {qotd.difficulty}
+                  {qotd.legacySubject} &bull; Difficulty: {qotd.difficulty} &bull; Roz subah naya sawaal
                 </p>
               </div>
             </div>
-            <Link to="/daily-quiz" className="btn-accent !py-1.5 !px-3 !text-xs">
-              Take Full Daily Quiz
-            </Link>
+            <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-1 text-[11px] font-bold text-amber-800 dark:bg-amber-950 dark:text-amber-300">
+              <Flame className="h-3.5 w-3.5" /> Daily Quiz ka pehla sawaal
+            </span>
           </div>
 
           <p className="text-base font-semibold text-slate-900 dark:text-white mb-4">{qotd.question}</p>
 
           <div className="grid gap-2.5 sm:grid-cols-2">
-            {qotd.options.map((opt, idx) => {
-              const isSelected = qotdSelection === idx;
-              const isRight = qotdSubmitted && idx === qotd.answer;
-              const isWrongSel = qotdSubmitted && isSelected && idx !== qotd.answer;
-              return (
-                <button
-                  key={idx}
-                  type="button"
-                  disabled={qotdSubmitted}
-                  onClick={() => setQotdSelection(idx)}
-                  className={`flex cursor-pointer items-center gap-3 rounded-xl border p-3 text-left text-sm transition ${
-                    isRight
-                      ? "border-emerald-500 bg-emerald-50 text-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-200"
-                      : isWrongSel
-                      ? "border-red-500 bg-red-50 text-red-900 dark:bg-red-950/60 dark:text-red-200"
-                      : isSelected
-                      ? "border-blue-600 bg-blue-50 font-semibold dark:bg-blue-950/50"
-                      : "border-slate-200 hover:border-blue-400 dark:border-slate-700"
-                  }`}
-                >
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-slate-300 text-xs font-bold dark:border-slate-600">
-                    {LETTERS[idx]}
-                  </span>
-                  <span>{opt}</span>
-                </button>
-              );
-            })}
+            {qotd.options.map((opt, idx) => (
+              <div
+                key={idx}
+                className="flex items-center gap-3 rounded-xl border border-slate-200 p-3 text-sm dark:border-slate-700"
+              >
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-slate-300 text-xs font-bold dark:border-slate-600">
+                  {LETTERS[idx]}
+                </span>
+                <span>{opt}</span>
+              </div>
+            ))}
           </div>
 
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-            <button
-              type="button"
-              disabled={qotdSelection === null || qotdSubmitted}
-              onClick={() => setQotdSubmitted(true)}
-              className="btn-primary !py-2"
-            >
-              Check Answer
-            </button>
-            {qotdSubmitted && (
-              <div className="flex-1 rounded-xl bg-slate-100 p-3 text-xs text-slate-700 space-y-1 dark:bg-slate-800 dark:text-slate-300">
-                <div className="font-bold text-emerald-700 dark:text-emerald-400">
-                  Correct Answer: {LETTERS[qotd.answer]}) {qotd.options[qotd.answer]}
-                </div>
-                <div>
-                  <strong>Explanation:</strong> {qotd.explanation}
-                </div>
-              </div>
-            )}
+            <p className="text-xs text-slate-500">
+              Sahi jawab yahan nahi milega — Daily Quiz me jawab do, wahan answer + explanation ke saath result milega.
+            </p>
+            <Link to="/daily-quiz" className="btn-primary !py-2">
+              Daily Quiz me Jawab Do <ArrowRight className="h-4 w-4" />
+            </Link>
           </div>
         </section>
       )}
