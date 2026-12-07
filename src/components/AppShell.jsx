@@ -422,6 +422,8 @@ export function AppShell({ children }) {
               <ul className="mt-2.5 space-y-1 text-xs text-slate-300">
                 <li><Link to="/about" className="inline-block py-0.5 hover:text-white">About Us</Link></li>
                 <li><Link to="/contact" className="inline-block py-0.5 hover:text-white">Contact &amp; Feedback</Link></li>
+                <li><Link to="/privacy-policy" className="inline-block py-0.5 hover:text-white">Privacy Policy</Link></li>
+                <li><Link to="/terms" className="inline-block py-0.5 hover:text-white">Terms of Use &amp; Disclaimer</Link></li>
                 <li><Link to="/exams" className="inline-block py-0.5 hover:text-white">RRB Exam Pattern &amp; Syllabus</Link></li>
                 <li><Link to="/login" className="inline-block py-0.5 hover:text-white">Student Login / Register</Link></li>
               </ul>

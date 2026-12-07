@@ -659,6 +659,20 @@ const ROUTE_SEO_META = {
     description: "Learn about Exam Practice - an independent bilingual educational MCQ and CBT mock test platform for RRB and government exam aspirants.",
     canonicalPath: "/about"
   },
+  "/privacy-policy": {
+    status: 200,
+    noIndex: false,
+    title: "Privacy Policy | Exam Practice",
+    description: "Privacy Policy of Exam Practice — what data we collect, how it is used, cookies, Google Analytics and your rights.",
+    canonicalPath: "/privacy-policy"
+  },
+  "/terms": {
+    status: 200,
+    noIndex: false,
+    title: "Terms of Use & Disclaimer | Exam Practice",
+    description: "Terms of Use and Disclaimer of Exam Practice — an independent, free bilingual practice platform for RRB NTPC, Group D, ALP, Technician and SSC exam aspirants.",
+    canonicalPath: "/terms"
+  },
   "/contact": {
     status: 200,
     noIndex: false,

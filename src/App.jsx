@@ -14,6 +14,8 @@ const BookmarksPage = lazy(() => import("./pages/BookmarksPage").then((m) => ({ 
 const MistakesPage = lazy(() => import("./pages/MistakesPage").then((m) => ({ default: m.MistakesPage })));
 const LeaderboardPage = lazy(() => import("./pages/LeaderboardPage").then((m) => ({ default: m.LeaderboardPage })));
 const ContactPage = lazy(() => import("./pages/ContactPage").then((m) => ({ default: m.ContactPage })));
+const PrivacyPage = lazy(() => import("./pages/PrivacyPage").then((m) => ({ default: m.PrivacyPage })));
+const TermsPage = lazy(() => import("./pages/TermsPage").then((m) => ({ default: m.TermsPage })));
 const DailyQuizPage = lazy(() => import("./pages/DailyQuizPage").then((m) => ({ default: m.DailyQuizPage })));
 const DashboardPage = lazy(() => import("./pages/DashboardPage").then((m) => ({ default: m.DashboardPage })));
 const ExamsPage = lazy(() => import("./pages/ExamsPage").then((m) => ({ default: m.ExamsPage })));
@@ -96,6 +98,8 @@ export function App() {
                   <Route path="/admin" element={<AdminPage />} />
                   <Route path="/about" element={<AboutPage />} />
                   <Route path="/contact" element={<ContactPage />} />
+                  <Route path="/privacy-policy" element={<PrivacyPage />} />
+                  <Route path="/terms" element={<TermsPage />} />
                   <Route path="/contact-us" element={<PreserveQueryRedirect to="/contact" />} />
                   <Route path="/contact.html" element={<PreserveQueryRedirect to="/contact" />} />
                   <Route path="*" element={<NotFoundPage />} />
