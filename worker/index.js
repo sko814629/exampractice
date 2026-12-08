@@ -607,56 +607,56 @@ const ROUTE_SEO_META = {
     status: 200,
     noIndex: false,
     title: "RRB NTPC Previous Year Question Papers with Answers | Exam Practice",
-    description: "Solve real RRB NTPC previous year questions from 2016, 2021 and 2025 CBT-1 papers with answers and step-by-step explanations in Hindi and English. 100% free online practice.",
+    description: "Solve real RRB NTPC previous year questions from 2016, 2021 and 2025 CBT-1 papers with answers and explanations in Hindi + English. 100% free.",
     canonicalPath: "/rrb-ntpc-previous-year-questions"
   },
   "/rrb-ntpc-syllabus": {
     status: 200,
     noIndex: false,
     title: "RRB NTPC Syllabus 2026 CBT-1 \u2014 Maths, Reasoning, GA Topics | Exam Practice",
-    description: "Complete RRB NTPC CBT-1 syllabus 2026: subject-wise topics for Mathematics (30), Reasoning (30) and General Awareness (40), exam pattern, marking scheme and free topic-wise practice.",
+    description: "RRB NTPC CBT-1 syllabus 2026: Maths (30), Reasoning (30) and General Awareness (40) topics, exam pattern and free topic-wise practice.",
     canonicalPath: "/rrb-ntpc-syllabus"
   },
   "/profit-and-loss-mcq": {
     status: 200,
     noIndex: false,
     title: "Profit and Loss MCQ Questions with Answers \u2014 RRB Practice | Exam Practice",
-    description: "Practice Profit and Loss MCQ questions with answers and shortcut tricks for RRB NTPC, Group D, ALP and SSC exams. Bilingual Hindi + English, free timed practice with full solutions.",
+    description: "Practice Profit and Loss MCQ questions with answers and shortcut tricks for RRB NTPC, Group D and SSC exams. Hindi + English, free with full solutions.",
     canonicalPath: "/profit-and-loss-mcq"
   },
   "/indian-polity-mcq": {
     status: 200,
     noIndex: false,
     title: "Indian Polity MCQ Questions with Answers \u2014 RRB Practice | Exam Practice",
-    description: "Practice Indian Polity MCQ questions with answers \u2014 Constitution articles, Fundamental Rights, President, Parliament and Judiciary \u2014 for RRB NTPC, Group D, ALP and SSC exams. Bilingual Hindi + English, 100% free with full explanations.",
+    description: "Practice Indian Polity MCQ questions with answers — Constitution, Fundamental Rights, Parliament and Judiciary — for RRB NTPC and SSC. Hindi + English, free.",
     canonicalPath: "/indian-polity-mcq"
   },
   "/coding-decoding-mcq": {
     status: 200,
     noIndex: false,
     title: "Coding Decoding MCQ Questions with Answers \u2014 RRB Practice | Exam Practice",
-    description: "Practice Coding Decoding MCQ questions with answers and EJOTY shortcut tricks for RRB NTPC, Group D, ALP and SSC exams. Bilingual Hindi + English, free timed practice with full solutions.",
+    description: "Practice Coding Decoding MCQ questions with answers and EJOTY tricks for RRB NTPC, Group D and SSC exams. Hindi + English, free with full solutions.",
     canonicalPath: "/coding-decoding-mcq"
   },
   "/number-series-mcq": {
     status: 200,
     noIndex: false,
     title: "Number Series MCQ Questions with Answers \u2014 RRB Practice | Exam Practice",
-    description: "Practice Number Series MCQ questions with answers and pattern tricks \u2014 difference, square, cube and mixed series \u2014 for RRB NTPC, Group D, ALP and SSC exams. Bilingual Hindi + English, 100% free with full solutions.",
+    description: "Practice Number Series MCQ questions with answers and pattern tricks for RRB NTPC, Group D and SSC exams. Hindi + English, 100% free with solutions.",
     canonicalPath: "/number-series-mcq"
   },
   "/number-system-mcq": {
     status: 200,
     noIndex: false,
     title: "Number System MCQ Questions with Answers \u2014 RRB Practice | Exam Practice",
-    description: "Practice Number System MCQ questions with answers \u2014 divisibility rules, HCF-LCM, remainders and unit digit tricks \u2014 for RRB NTPC, Group D, ALP and SSC exams. Bilingual Hindi + English, 100% free with full solutions.",
+    description: "Practice Number System MCQ questions with answers — divisibility rules, HCF-LCM and unit digit tricks — for RRB NTPC and SSC. Hindi + English, free.",
     canonicalPath: "/number-system-mcq"
   },
   "/simple-interest-mcq": {
     status: 200,
     noIndex: false,
     title: "Simple Interest MCQ Questions with Answers \u2014 RRB Practice | Exam Practice",
-    description: "Practice Simple Interest and Compound Interest MCQ questions with answers and the SI = PRT/100 formula shortcut for RRB NTPC, Group D, ALP and SSC exams. Bilingual Hindi + English, 100% free with full solutions.",
+    description: "Practice Simple Interest MCQ questions with answers and the SI = PRT/100 shortcut for RRB NTPC, Group D and SSC exams. Hindi + English, free.",
     canonicalPath: "/simple-interest-mcq"
   },
   "/about": {
@@ -684,49 +684,49 @@ const ROUTE_SEO_META = {
     status: 200,
     noIndex: false,
     title: "Percentage MCQ Questions with Answers — RRB Practice | Exam Practice",
-    description: "Practice Percentage MCQ questions with answers and fraction-table tricks for RRB NTPC, Group D, ALP and SSC exams. Bilingual Hindi + English, free timed practice with full solutions.",
+    description: "Practice Percentage MCQ questions with answers and fraction-table tricks for RRB NTPC, Group D and SSC exams. Hindi + English, free with solutions.",
     canonicalPath: "/percentage-mcq"
   },
   "/time-and-work-mcq": {
     status: 200,
     noIndex: false,
     title: "Time and Work MCQ Questions with Answers — RRB Practice | Exam Practice",
-    description: "Practice Time and Work MCQ questions with answers — LCM method, pipes and cisterns, efficiency questions — for RRB NTPC, Group D, ALP and SSC exams. Bilingual Hindi + English, 100% free with full solutions.",
+    description: "Practice Time and Work MCQ questions with answers — LCM method and pipes & cisterns — for RRB NTPC and SSC exams. Hindi + English, 100% free.",
     canonicalPath: "/time-and-work-mcq"
   },
   "/blood-relations-mcq": {
     status: 200,
     noIndex: false,
     title: "Blood Relations MCQ Questions with Answers — RRB Practice | Exam Practice",
-    description: "Practice Blood Relations MCQ questions with answers and family-tree method for RRB NTPC, Group D, ALP and SSC exams. Bilingual Hindi + English, free practice with full explanations.",
+    description: "Practice Blood Relations MCQ questions with answers and the family-tree method for RRB NTPC, Group D and SSC exams. Hindi + English, free.",
     canonicalPath: "/blood-relations-mcq"
   },
   "/indian-history-mcq": {
     status: 200,
     noIndex: false,
     title: "Indian History MCQ Questions with Answers — RRB Practice | Exam Practice",
-    description: "Practice Indian History MCQ questions with answers — ancient, medieval, freedom struggle and first-in-India facts — for RRB NTPC, Group D, ALP and SSC exams. Bilingual Hindi + English, 100% free with explanations.",
+    description: "Practice Indian History MCQ questions with answers — ancient, medieval and freedom struggle — for RRB NTPC and SSC exams. Hindi + English, free.",
     canonicalPath: "/indian-history-mcq"
   },
   "/rrb-group-d-mock-test": {
     status: 200,
     noIndex: false,
     title: "RRB Group D Mock Test Free — Level-1 CBT Practice | Exam Practice",
-    description: "Free RRB Group D (Level-1) CBT mock test practice: 100 questions, 90 minutes — General Science 25, Maths 25, Reasoning 30, General Awareness 20. Bilingual Hindi + English with solutions and analytics.",
+    description: "Free RRB Group D (Level-1) CBT mock test: 100 questions, 90 minutes, -1/3 negative marking, with solutions. Hindi + English.",
     canonicalPath: "/rrb-group-d-mock-test"
   },
   "/rrb-alp-mock-test": {
     status: 200,
     noIndex: false,
     title: "RRB ALP Mock Test Free — CBT-1 Practice | Exam Practice",
-    description: "Free RRB ALP CBT-1 mock test practice: 75 questions, 60 minutes — Maths 20, Mental Ability 25, General Science 20, General Awareness 10. Bilingual Hindi + English with solutions and analytics.",
+    description: "Free RRB ALP CBT-1 mock test practice: 75 questions in 60 minutes with solutions and analytics. Hindi + English, 100% free.",
     canonicalPath: "/rrb-alp-mock-test"
   },
   "/rrb-ntpc-cut-off": {
     status: 200,
     noIndex: false,
     title: "RRB NTPC Cut Off 2026 — Expected CBT-1 Cut Off Marks | Exam Practice",
-    description: "RRB NTPC Cut Off 2026: CBT-1 (UG & Graduate) expected cut off range, previous cycle trends, cut off decide karne wale factors aur normalization samjho — phir free Full Mock Test dekar apna score check karo. Hindi + English.",
+    description: "RRB NTPC Cut Off 2026: expected CBT-1 cut off marks (UG & Graduate), previous trends and deciding factors — phir free Full Mock Test dekar score check karo.",
     canonicalPath: "/rrb-ntpc-cut-off"
   },
   "/contact": {
@@ -738,14 +738,14 @@ const ROUTE_SEO_META = {
   },
   "/login": {
     status: 200,
-    noIndex: false,
+    noIndex: true,
     title: "Student Login | Exam Practice",
     description: "Sign in to sync mock test attempts, bookmarks, and study streaks.",
     canonicalPath: "/login"
   },
   "/register": {
     status: 200,
-    noIndex: false,
+    noIndex: true,
     title: "Create Student Account | Exam Practice",
     description: "Create a free student account to sync mock test attempts, bookmarks, and study streaks.",
     canonicalPath: "/register"
@@ -886,6 +886,46 @@ function applyRouteSeoToHtml(html, seo, origin) {
     /<meta\s+name="twitter:description"[\s\S]*?>/i,
     `<meta name="twitter:description" content="${escDesc}" />`
   );
+
+  // Unique crawler-visible heading + intro per route: the SPA shell ships one
+  // generic fallback block, so swap in this route's own H1 and description.
+  const h1Text = seo.title.replace(/\s*\|\s*Exam Practice\s*$/, "");
+  out = out.replace(/(<h1[^>]*>)[\s\S]*?(<\/h1>)/i, `$1${escapeHtmlAttr(h1Text)}$2`);
+  out = out.replace(
+    /(<p class="text-sm text-slate-600">)[\s\S]*?(<\/p>)/i,
+    `$1${escDesc}$2`
+  );
+
+  // Server-side structured data so crawlers see schema without rendering JS.
+  if (!seo.noIndex && seo.status === 200) {
+    const graph = [];
+    if (seo.canonicalPath === "/") {
+      graph.push({
+        "@type": "WebSite",
+        name: "Exam Practice",
+        alternateName: "Exam Practice - RRB Practice Set",
+        url: canonicalUrl,
+        inLanguage: ["en-IN", "hi-IN"]
+      });
+      graph.push({
+        "@type": "EducationalOrganization",
+        name: "Exam Practice",
+        url: canonicalUrl,
+        logo: `${safeOrigin}/logo.svg`,
+        description: seo.description
+      });
+    } else {
+      graph.push({
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: `${safeOrigin}/` },
+          { "@type": "ListItem", position: 2, name: h1Text, item: canonicalUrl }
+        ]
+      });
+    }
+    const jsonLd = JSON.stringify({ "@context": "https://schema.org", "@graph": graph }).replace(/</g, "\\u003c");
+    out = out.replace(/<\/head>/i, `<script type="application/ld+json">${jsonLd}</script>\n  </head>`);
+  }
   return out;
 }
 

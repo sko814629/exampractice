@@ -94,7 +94,7 @@ export const SEO_LANDING_PAGES = {
     h1: "RRB NTPC Previous Year Questions with Answers",
     seoTitle: "RRB NTPC Previous Year Question Papers with Answers",
     seoDescription:
-      "Solve real RRB NTPC previous year questions from 2016, 2021 and 2025 CBT-1 papers with answers and step-by-step explanations in Hindi and English. 100% free online practice.",
+      "Solve real RRB NTPC previous year questions from 2016, 2021 and 2025 CBT-1 papers with answers and explanations in Hindi + English. 100% free.",
     intro:
       "Practice the exact questions asked in real RRB NTPC CBT-1 exams. Our Previous Year Question sets are built from the 2016, 2021 and 2025 papers, with verified answers, bilingual explanations, and the same +1 / -1/3 marking as the real exam.",
     examSlug: "rrb-ntpc-cbt-1",
@@ -115,7 +115,7 @@ export const SEO_LANDING_PAGES = {
     h1: "RRB NTPC Syllabus 2026 \u2014 CBT-1 Subject-Wise Topics",
     seoTitle: "RRB NTPC Syllabus 2026 CBT-1 \u2014 Maths, Reasoning, GA Topics",
     seoDescription:
-      "Complete RRB NTPC CBT-1 syllabus 2026: subject-wise topics for Mathematics (30), Reasoning (30) and General Awareness (40), exam pattern, marking scheme and free topic-wise practice.",
+      "RRB NTPC CBT-1 syllabus 2026: Maths (30), Reasoning (30) and General Awareness (40) topics, exam pattern and free topic-wise practice.",
     intro:
       "RRB NTPC CBT-1 has 100 questions in 90 minutes: General Awareness 40, Mathematics 30 and Reasoning 30, with +1 for a correct answer and -1/3 for a wrong one. Practice every syllabus topic chapter-wise, free in Hindi and English.",
     examSlug: "rrb-ntpc-cbt-1",
@@ -136,7 +136,7 @@ export const SEO_LANDING_PAGES = {
     h1: "Profit and Loss MCQ Questions for RRB NTPC & SSC",
     seoTitle: "Profit and Loss MCQ Questions with Answers \u2014 RRB Practice",
     seoDescription:
-      "Practice Profit and Loss MCQ questions with answers and shortcut tricks for RRB NTPC, Group D, ALP and SSC exams. Bilingual Hindi + English, free timed practice with full solutions.",
+      "Practice Profit and Loss MCQ questions with answers and shortcut tricks for RRB NTPC, Group D and SSC exams. Hindi + English, free with full solutions.",
     intro:
       "Profit and Loss repeats in almost every RRB NTPC paper \u2014 the same CP = SP templates, equal gain-loss percent and discount questions come back year after year. Master them here with real previous year questions and fast tricks.",
     examSlug: "rrb-ntpc-cbt-1",
@@ -158,7 +158,7 @@ export const SEO_LANDING_PAGES = {
     h1: "Indian Polity MCQ Questions for RRB NTPC & SSC",
     seoTitle: "Indian Polity MCQ Questions with Answers \u2014 RRB Practice",
     seoDescription:
-      "Practice Indian Polity MCQ questions with answers \u2014 Constitution articles, Fundamental Rights, President, Parliament and Judiciary \u2014 for RRB NTPC, Group D, ALP and SSC exams. Bilingual Hindi + English, 100% free with full explanations.",
+      "Practice Indian Polity MCQ questions with answers — Constitution, Fundamental Rights, Parliament and Judiciary — for RRB NTPC and SSC. Hindi + English, free.",
     intro:
       "Indian Polity article questions repeat in almost every RRB NTPC paper \u2014 Articles 21, 51A, 161 and 371A have all been asked in real CBT-1 exams. Master them here with real previous year questions and simple bilingual explanations.",
     examSlug: "rrb-ntpc-cbt-1",
@@ -180,7 +180,7 @@ export const SEO_LANDING_PAGES = {
     h1: "Coding Decoding MCQ Questions for RRB NTPC & SSC",
     seoTitle: "Coding Decoding MCQ Questions with Answers \u2014 RRB Practice",
     seoDescription:
-      "Practice Coding Decoding MCQ questions with answers and EJOTY shortcut tricks for RRB NTPC, Group D, ALP and SSC exams. Bilingual Hindi + English, free timed practice with full solutions.",
+      "Practice Coding Decoding MCQ questions with answers and EJOTY tricks for RRB NTPC, Group D and SSC exams. Hindi + English, free with full solutions.",
     intro:
       "Coding-Decoding is one of the fastest-scoring Reasoning topics in RRB NTPC \u2014 letter shifting, opposite letters (EJOTY) and common-word elimination solve most questions in under 30 seconds. Practice real previous year questions here with step-by-step solutions.",
     examSlug: "rrb-ntpc-cbt-1",
@@ -202,7 +202,7 @@ export const SEO_LANDING_PAGES = {
     h1: "Number Series MCQ Questions for RRB NTPC & SSC",
     seoTitle: "Number Series MCQ Questions with Answers \u2014 RRB Practice",
     seoDescription:
-      "Practice Number Series MCQ questions with answers and pattern tricks \u2014 difference, square, cube and mixed series \u2014 for RRB NTPC, Group D, ALP and SSC exams. Bilingual Hindi + English, 100% free with full solutions.",
+      "Practice Number Series MCQ questions with answers and pattern tricks for RRB NTPC, Group D and SSC exams. Hindi + English, 100% free with solutions.",
     intro:
       "Number Series questions come in every RRB NTPC shift \u2014 the same difference, square-cube and alternate patterns repeat again and again. Learn to spot the pattern in seconds with real previous year questions and clear bilingual solutions.",
     examSlug: "rrb-ntpc-cbt-1",
@@ -224,7 +224,7 @@ export const SEO_LANDING_PAGES = {
     h1: "Number System MCQ Questions for RRB NTPC & SSC",
     seoTitle: "Number System MCQ Questions with Answers \u2014 RRB Practice",
     seoDescription:
-      "Practice Number System MCQ questions with answers \u2014 divisibility rules, HCF-LCM, remainders and unit digit tricks \u2014 for RRB NTPC, Group D, ALP and SSC exams. Bilingual Hindi + English, 100% free with full solutions.",
+      "Practice Number System MCQ questions with answers — divisibility rules, HCF-LCM and unit digit tricks — for RRB NTPC and SSC. Hindi + English, free.",
     intro:
       "Number System is the foundation of RRB NTPC Maths \u2014 divisibility, HCF-LCM with remainders and unit-digit questions appear in almost every paper. Build strong basics here with real previous year questions and fast shortcut methods.",
     examSlug: "rrb-ntpc-cbt-1",
@@ -246,7 +246,7 @@ export const SEO_LANDING_PAGES = {
     h1: "Simple Interest MCQ Questions for RRB NTPC & SSC",
     seoTitle: "Simple Interest MCQ Questions with Answers \u2014 RRB Practice",
     seoDescription:
-      "Practice Simple Interest and Compound Interest MCQ questions with answers and the SI = PRT/100 formula shortcut for RRB NTPC, Group D, ALP and SSC exams. Bilingual Hindi + English, 100% free with full solutions.",
+      "Practice Simple Interest MCQ questions with answers and the SI = PRT/100 shortcut for RRB NTPC, Group D and SSC exams. Hindi + English, free.",
     intro:
       "Simple and Compound Interest questions are pure formula marks in RRB NTPC \u2014 one formula (SI = PRT/100) and its reverse templates repeat every year. Master them here with real previous year questions, including the rate-per-month trap questions students often get wrong.",
     examSlug: "rrb-ntpc-cbt-1",
@@ -268,7 +268,7 @@ export const SEO_LANDING_PAGES = {
     h1: "Percentage MCQ Questions for RRB NTPC & SSC",
     seoTitle: "Percentage MCQ Questions with Answers \u2014 RRB Practice",
     seoDescription:
-      "Practice Percentage MCQ questions with answers and fraction-table tricks for RRB NTPC, Group D, ALP and SSC exams. Bilingual Hindi + English, free timed practice with full solutions.",
+      "Practice Percentage MCQ questions with answers and fraction-table tricks for RRB NTPC, Group D and SSC exams. Hindi + English, free with solutions.",
     intro:
       "Percentage is the base of half the Maths section \u2014 Profit & Loss, SI-CI, Population and Election questions all start here. The same fraction templates (1/8 = 12.5%, successive change, x% of y) repeat in almost every RRB paper. Master them with real previous year questions.",
     examSlug: "rrb-ntpc-cbt-1",
@@ -290,7 +290,7 @@ export const SEO_LANDING_PAGES = {
     h1: "Time and Work MCQ Questions for RRB NTPC & SSC",
     seoTitle: "Time and Work MCQ Questions with Answers \u2014 RRB Practice",
     seoDescription:
-      "Practice Time and Work MCQ questions with answers \u2014 LCM method, pipes and cisterns, efficiency questions \u2014 for RRB NTPC, Group D, ALP and SSC exams. Bilingual Hindi + English, 100% free with full solutions.",
+      "Practice Time and Work MCQ questions with answers — LCM method and pipes & cisterns — for RRB NTPC and SSC exams. Hindi + English, 100% free.",
     intro:
       "Time & Work and Pipes questions come in almost every RRB NTPC shift \u2014 two workers finishing together, one leaving midway, inlet-outlet pipes. The LCM total-work method solves all of them in under a minute. Practice the real previous year templates here.",
     examSlug: "rrb-ntpc-cbt-1",
@@ -312,7 +312,7 @@ export const SEO_LANDING_PAGES = {
     h1: "Blood Relations MCQ Questions for RRB NTPC & SSC",
     seoTitle: "Blood Relations MCQ Questions with Answers \u2014 RRB Practice",
     seoDescription:
-      "Practice Blood Relations MCQ questions with answers and family-tree method for RRB NTPC, Group D, ALP and SSC exams. Bilingual Hindi + English, free practice with full explanations.",
+      "Practice Blood Relations MCQ questions with answers and the family-tree method for RRB NTPC, Group D and SSC exams. Hindi + English, free.",
     intro:
       "Blood Relation questions are free marks if you draw the family tree instead of guessing \u2014 pointing-at-photo, coded relations and three-generation puzzles repeat in every RRB paper. Learn the symbol method and practice real questions here.",
     examSlug: "rrb-ntpc-cbt-1",
@@ -334,7 +334,7 @@ export const SEO_LANDING_PAGES = {
     h1: "Indian History MCQ Questions for RRB NTPC & SSC",
     seoTitle: "Indian History MCQ Questions with Answers \u2014 RRB Practice",
     seoDescription:
-      "Practice Indian History MCQ questions with answers \u2014 ancient, medieval, freedom struggle and first-in-India facts \u2014 for RRB NTPC, Group D, ALP and SSC exams. Bilingual Hindi + English, 100% free with explanations.",
+      "Practice Indian History MCQ questions with answers — ancient, medieval and freedom struggle — for RRB NTPC and SSC exams. Hindi + English, free.",
     intro:
       "History is the biggest scoring area of General Awareness \u2014 freedom struggle dates, first-in-India facts, battles and movements repeat across RRB NTPC, Group D and SSC papers. Practice the most repeated previous year questions here, in Hindi and English.",
     examSlug: "rrb-ntpc-cbt-1",
@@ -356,7 +356,7 @@ export const SEO_LANDING_PAGES = {
     h1: "RRB Group D Free Mock Test \u2014 CBT Practice (100 Questions)",
     seoTitle: "RRB Group D Mock Test Free \u2014 Level-1 CBT Practice | Exam Practice",
     seoDescription:
-      "Free RRB Group D (Level-1) CBT mock test practice: 100 questions, 90 minutes \u2014 General Science 25, Maths 25, Reasoning 30, General Awareness 20. Bilingual Hindi + English with solutions and analytics.",
+      "Free RRB Group D (Level-1) CBT mock test: 100 questions, 90 minutes, -1/3 negative marking, with solutions. Hindi + English.",
     intro:
       "RRB Group D (Level-1) CBT has 100 questions in 90 minutes: General Science 25, Mathematics 25, General Intelligence & Reasoning 30 and General Awareness & Current Affairs 20. Practice here in real CBT pattern with a timer, instant solutions and performance analytics \u2014 bilkul free, Hindi + English me. Hamesha latest official RRB notification se pattern confirm karein.",
     examSlug: "rrb-group-d",
@@ -377,7 +377,7 @@ export const SEO_LANDING_PAGES = {
     h1: "RRB ALP Free Mock Test \u2014 CBT-1 Practice (75 Questions)",
     seoTitle: "RRB ALP Mock Test Free \u2014 CBT-1 Practice | Exam Practice",
     seoDescription:
-      "Free RRB ALP CBT-1 mock test practice: 75 questions, 60 minutes \u2014 Maths 20, Mental Ability 25, General Science 20, General Awareness 10. Bilingual Hindi + English with solutions and analytics.",
+      "Free RRB ALP CBT-1 mock test practice: 75 questions in 60 minutes with solutions and analytics. Hindi + English, 100% free.",
     intro:
       "RRB ALP CBT-1 has 75 questions in 60 minutes: Mathematics 20, Mental Ability (Reasoning) 25, General Science 20 and General Awareness 10. Speed is everything here \u2014 practice in real CBT pattern with a timer, instant solutions and analytics, bilkul free in Hindi + English. Hamesha latest official RRB notification se pattern confirm karein.",
     examSlug: "rrb-alp",
@@ -398,7 +398,7 @@ export const SEO_LANDING_PAGES = {
     h1: "RRB NTPC Cut Off — Expected CBT-1 Cut Off Marks & Previous Trends",
     seoTitle: "RRB NTPC Cut Off 2026 — Expected CBT-1 Cut Off Marks | Exam Practice",
     seoDescription:
-      "RRB NTPC Cut Off 2026: CBT-1 (UG & Graduate) expected cut off range, previous cycle trends, cut off decide karne wale factors aur normalization samjho — phir free Full Mock Test dekar apna score check karo. Hindi + English.",
+      "RRB NTPC Cut Off 2026: expected CBT-1 cut off marks (UG & Graduate), previous trends and deciding factors — phir free Full Mock Test dekar score check karo.",
     intro:
       "RRB NTPC me selection sirf exam dene se nahi hota — aapko apne zone, post aur category ki cut off clear karni hoti hai. Is page par samjho ki CBT-1 cut off kya hoti hai, pichhle cycles me kitni gayi thi, 2026 ke liye kitni ja sakti hai (andaaz), aur official cut off kahan milegi. Phir free Full Mock Test dekar dekho ki aap cut off se upar ho ya neeche.",
     examSlug: "rrb-ntpc-cbt-1",
