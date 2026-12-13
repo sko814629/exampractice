@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { EXTRA_PRACTICE_QUESTIONS } from "../data/extraPracticeQuestions";
+import { NEW_PRACTICE_QUESTIONS } from "../data/newPracticeQuestions";
 import { PYQ_QUESTIONS } from "../data/pyqQuestions";
 import legacyData from "../data/legacyQuestions.json";
 import { DEFAULT_EXAMS, DEFAULT_SUBJECTS, DEFAULT_TOPICS } from "../data/catalog";
@@ -25,6 +26,7 @@ const AppContext = createContext(null);
 const BASELINE_QUESTIONS = dedupeQuestions([
   ...legacyData.questions,
   ...EXTRA_PRACTICE_QUESTIONS,
+  ...NEW_PRACTICE_QUESTIONS,
   ...PYQ_QUESTIONS
 ]);
 

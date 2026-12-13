@@ -97,33 +97,39 @@ export function HomePage() {
           <div className="lg:col-span-7 space-y-5 min-w-0">
             <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3.5 py-1 text-xs font-semibold text-blue-100 backdrop-blur">
               <Sparkles className="h-3.5 w-3.5 text-emerald-300" />
-              100% Free Guest Access &bull; Bilingual Hindi + English &bull; Real CBT Mode
+              100% Free &bull; Login zaroori nahi &bull; Hindi + English
             </span>
             <h1 className="text-2xl font-extrabold tracking-tight text-white sm:text-4xl lg:text-5xl">
-              Master RRB NTPC, Group D &amp; Govt Exams with Real CBT Practice
+              RRB NTPC ka Free Mock Test — bilkul asli exam jaisa
             </h1>
             <p className="max-w-2xl text-sm text-blue-100 sm:text-lg">
-              भारतीय रेलवे (RRB NTPC CBT-1/2, Group D, ALP) और SSC परीक्षाओं के लिए मुफ्त ऑनलाइन मॉक टेस्ट,
-              विषयवार MCQ अभ्यास, -1/3 नेगेटिव मार्किंग और स्मार्ट एनालिटिक्स।
+              100 sawal, 90 minute, -1/3 negative marking. Bina login, bina paisa — abhi test shuru karo
+              aur turant result + har sawal ka solution dekho. Group D, ALP aur SSC ke liye bhi practice hai.
             </p>
             <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3 pt-1">
-              <Link to="/test?set=1" className="btn-primary !bg-emerald-500 hover:!bg-emerald-600 !px-6 !py-3 w-full sm:w-auto">
-                <Play className="h-4 w-4" />
-                Start Practice Set 1
+              <Link to="/test?set=1" className="btn-primary !bg-emerald-500 hover:!bg-emerald-600 !px-6 !py-3.5 !text-base w-full sm:w-auto">
+                <Play className="h-5 w-5" />
+                Free Test Shuru Karo
+              </Link>
+              <Link
+                to="/daily-quiz"
+                className="btn-secondary !border-white/30 !bg-white/10 !text-white hover:!bg-white/20 !px-5 !py-3 w-full sm:w-auto"
+              >
+                Aaj Ka Daily Quiz
               </Link>
               <Link
                 to="/mock-tests"
-                className="btn-secondary !border-white/30 !bg-white/10 !text-white hover:!bg-white/20 !px-5 !py-3 w-full sm:w-auto"
-              >
-                Explore All Mock Tests
-              </Link>
-              <Link
-                to="/practice/topics"
                 className="btn-secondary !border-white/30 !bg-transparent !text-blue-100 hover:!bg-white/10 !px-5 !py-3 w-full sm:w-auto"
               >
-                Topic-wise Practice
+                Saare Mock Tests Dekho
               </Link>
             </div>
+            <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs font-medium text-blue-100">
+              <li className="inline-flex items-center gap-1"><CheckCircle2 className="h-3.5 w-3.5 text-emerald-300" /> Koi paisa nahi</li>
+              <li className="inline-flex items-center gap-1"><CheckCircle2 className="h-3.5 w-3.5 text-emerald-300" /> Login ke bina guest start</li>
+              <li className="inline-flex items-center gap-1"><CheckCircle2 className="h-3.5 w-3.5 text-emerald-300" /> Hindi + English dono me</li>
+              <li className="inline-flex items-center gap-1"><CheckCircle2 className="h-3.5 w-3.5 text-emerald-300" /> Har sawal ka solution</li>
+            </ul>
           </div>
 
           {/* Live Platform Stats Card */}
@@ -131,7 +137,7 @@ export function HomePage() {
             <div className="rounded-2xl border border-white/15 bg-white/10 p-5 backdrop-blur-md space-y-4">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold uppercase tracking-wider text-blue-200">
-                  Your Prep Snapshot
+                  {dashboardStats.totalTests > 0 ? "Your Prep Snapshot" : "Yahan Kya Milega"}
                 </span>
                 <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-xs font-semibold text-emerald-200">
                   <Flame className="h-3.5 w-3.5" /> {dashboardStats.streak} Day Streak
@@ -139,17 +145,32 @@ export function HomePage() {
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div className="rounded-xl bg-slate-950/35 p-3.5">
-                  <div className="text-2xl font-extrabold">{publishedQuestions.length}</div>
-                  <div className="text-xs text-blue-200">Verified MCQs Ready</div>
+                  <div className="text-2xl font-extrabold">{publishedQuestions.length}+</div>
+                  <div className="text-xs text-blue-200">Practice Sawaal (solution ke saath)</div>
                 </div>
-                <div className="rounded-xl bg-slate-950/35 p-3.5">
-                  <div className="text-2xl font-extrabold">{dashboardStats.totalTests}</div>
-                  <div className="text-xs text-blue-200">Tests Completed</div>
-                </div>
-                <div className="rounded-xl bg-slate-950/35 p-3.5">
-                  <div className="text-2xl font-extrabold">{dashboardStats.accuracy}%</div>
-                  <div className="text-xs text-blue-200">Overall Accuracy</div>
-                </div>
+                {dashboardStats.totalTests > 0 ? (
+                  <>
+                    <div className="rounded-xl bg-slate-950/35 p-3.5">
+                      <div className="text-2xl font-extrabold">{dashboardStats.totalTests}</div>
+                      <div className="text-xs text-blue-200">Tests Completed</div>
+                    </div>
+                    <div className="rounded-xl bg-slate-950/35 p-3.5">
+                      <div className="text-2xl font-extrabold">{dashboardStats.accuracy}%</div>
+                      <div className="text-xs text-blue-200">Overall Accuracy</div>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <div className="rounded-xl bg-slate-950/35 p-3.5">
+                      <div className="text-2xl font-extrabold">100</div>
+                      <div className="text-xs text-blue-200">Sawaal Full Mock me (90 min)</div>
+                    </div>
+                    <div className="rounded-xl bg-slate-950/35 p-3.5">
+                      <div className="text-2xl font-extrabold">Roz</div>
+                      <div className="text-xs text-blue-200">Naya Daily Quiz, bilkul free</div>
+                    </div>
+                  </>
+                )}
                 <div className="rounded-xl bg-slate-950/35 p-3.5">
                   <div className="text-2xl font-extrabold">{exams.length}</div>
                   <div className="text-xs text-blue-200">Exam Categories</div>
