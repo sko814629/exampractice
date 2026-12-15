@@ -847,7 +847,7 @@ function resolveRouteSeo(path, searchParams) {
 function applyRouteSeoToHtml(html, seo, origin) {
   const safeOrigin = String(origin || "https://exampractice.sk0814629.workers.dev").replace(/\/$/, "");
   const canonicalUrl = `${safeOrigin}${seo.canonicalPath.startsWith("/") ? seo.canonicalPath : `/${seo.canonicalPath}`}`;
-  const robotsValue = seo.noIndex ? "noindex, nofollow" : "index, follow";
+  const robotsValue = seo.noIndex ? "noindex, nofollow" : "index, follow, max-image-preview:large, max-snippet:-1";
   const escTitle = escapeHtmlAttr(seo.title);
   const escDesc = escapeHtmlAttr(seo.description);
   const escCanonical = escapeHtmlAttr(canonicalUrl);
@@ -878,6 +878,12 @@ function applyRouteSeoToHtml(html, seo, origin) {
     /<meta\s+property="og:url"[\s\S]*?>/i,
     `<meta property="og:url" content="${escCanonical}" />`
   );
+  if (!out.includes("og:image:alt")) {
+    out = out.replace(
+      /(<meta\s+property="og:image"[\s\S]*?>)/i,
+      `$1\n    <meta property="og:image:alt" content="Exam Practice — Free RRB NTPC Mock Test 2026" />\n    <meta property="og:image:width" content="1200" />\n    <meta property="og:image:height" content="630" />`
+    );
+  }
   out = out.replace(
     /<meta\s+name="twitter:title"[\s\S]*?>/i,
     `<meta name="twitter:title" content="${escTitle}" />`
