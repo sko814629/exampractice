@@ -39,7 +39,7 @@ export function SeoHead({
 
     const normalizedPath = canonicalPath.startsWith("/") ? canonicalPath : `/${canonicalPath}`;
     const canonicalUrl = `${siteUrl}${normalizedPath}`;
-    const ogImage = `${siteUrl}/logo.svg`;
+    const ogImage = `${siteUrl}/og-image-exam-practice.png`;
 
     let canonical = document.head.querySelector('link[rel="canonical"]');
     if (!canonical) {
@@ -55,6 +55,10 @@ export function SeoHead({
     upsertMeta("property", "og:type", "website");
     upsertMeta("property", "og:site_name", "Exam Practice");
     upsertMeta("property", "og:image", ogImage);
+    upsertMeta("property", "og:image:alt", "Exam Practice — Free RRB NTPC Mock Test 2026");
+    upsertMeta("property", "og:image:width", "1200");
+    upsertMeta("property", "og:image:height", "630");
+    upsertMeta("name", "twitter:card", "summary_large_image");
     upsertMeta("name", "twitter:title", fullTitle);
     upsertMeta("name", "twitter:description", description);
     upsertMeta("name", "twitter:image", ogImage);

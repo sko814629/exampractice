@@ -55,14 +55,25 @@ export function HomePage() {
 
   const activeDrafts = Object.entries(drafts || {});
 
-  const structuredData = {
+  const structuredData = [
+    {
     "@context": "https://schema.org",
     "@type": "EducationalOrganization",
     name: "Exam Practice - RRB Practice Set",
     url: "https://exampractice.sk0814629.workers.dev/",
     description:
       "Free RRB NTPC CBT-1, CBT-2, Group D, ALP, SSC and competitive exam MCQ practice and mock test platform."
-  };
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: [
+        { "@type": "Question", name: "Kya RRB NTPC mock test bilkul free hai?", acceptedAnswer: { "@type": "Answer", text: "Haan, Exam Practice par full mock test, daily quiz aur topic-wise practice bilkul free hai. Login ke bina guest mode me bhi test shuru kar sakte hain." } },
+        { "@type": "Question", name: "Mock test me kitne sawaal aur kitna samay milta hai?", acceptedAnswer: { "@type": "Answer", text: "Full mock me asli CBT-1 pattern par 100 sawaal, 90 minute aur -1/3 negative marking hoti hai." } },
+        { "@type": "Question", name: "Kya sawaal Hindi aur English dono me milte hain?", acceptedAnswer: { "@type": "Answer", text: "Haan, sawaal Hindi + English bilingual mode me milte hain aur har sawaal ka solution bhi diya jata hai." } }
+      ]
+    }
+  ];
 
   return (
     <div className="space-y-8">
@@ -495,6 +506,19 @@ export function HomePage() {
               <div className="text-xs font-medium text-slate-600 dark:text-slate-400">{lbl}</div>
             </div>
           ))}
+        </div>
+      </section>
+
+      {/* FAQ + internal links (SEO) */}
+      <section className="saas-card p-5 sm:p-6" aria-label="Aksar poochhe jaane wale sawaal">
+        <h2 className="text-lg font-bold">Aksar Poochhe Jaane Wale Sawaal</h2>
+        <div className="mt-3 space-y-3 text-sm text-slate-700 dark:text-slate-300">
+          <div><h3 className="font-semibold">Kya RRB NTPC mock test bilkul free hai?</h3>
+          <p>Haan, <Link className="text-blue-700 underline dark:text-blue-400" to="/mock-tests">full mock test</Link>, <Link className="text-blue-700 underline dark:text-blue-400" to="/daily-quiz">daily quiz</Link> aur topic-wise practice bilkul free hai — login ke bina bhi shuru kar sakte hain.</p></div>
+          <div><h3 className="font-semibold">Mock test me kitne sawaal aur kitna samay milta hai?</h3>
+          <p>Asli CBT-1 pattern par 100 sawaal, 90 minute aur -1/3 negative marking. <Link className="text-blue-700 underline dark:text-blue-400" to="/rrb-ntpc-syllabus">Syllabus aur pattern</Link> yahan dekhein.</p></div>
+          <div><h3 className="font-semibold">Kya sawaal Hindi aur English dono me milte hain?</h3>
+          <p>Haan, bilingual mode me dono bhashaon me sawaal aur har sawaal ka solution milta hai. <Link className="text-blue-700 underline dark:text-blue-400" to="/pyq">Previous year papers</Link> bhi practice kar sakte hain.</p></div>
         </div>
       </section>
     </div>
