@@ -30,7 +30,7 @@ export function SeoHead({
     const siteUrl = getSiteUrl();
     const fullTitle = title
       ? `${title} | Exam Practice`
-      : "Free RRB NTPC Mock Test & MCQ Practice | Exam Practice";
+      : "Free RRB NTPC Mock Test 2026 | Exam Practice";
     document.title = fullTitle;
 
     upsertMeta("name", "description", description);

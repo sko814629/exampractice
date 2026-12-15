@@ -148,7 +148,9 @@ export function MockTestsPage() {
                   Target: {ex.totalQuestions} Qs &bull; {ex.durationMinutes} Min
                 </p>
                 <p className="mt-1 text-[11px] text-slate-500">
-                  Bank available: {publishedQuestions.length} Qs
+                  Is exam ke tagged: {publishedQuestions.filter((q) => q.examSlug === ex.slug).length} Qs
+                  <br />
+                  Mock shared bank ({publishedQuestions.length} Qs) se banta hai
                 </p>
               </div>
               <Link

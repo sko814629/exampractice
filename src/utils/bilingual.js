@@ -76,7 +76,7 @@ export function getLocalizedQuestion(q, lang = "bi") {
     questionText = qHi || stripLeadingQuestionNumber(q.question) || qEn;
   } else {
     // Bilingual: prefer clean question stem or clean HI + EN
-    if (qHi && qEn) {
+    if (qHi && qEn && qHi.trim().toLowerCase() !== qEn.trim().toLowerCase()) {
       questionText = `${qHi} / ${qEn}`;
     } else {
       questionText = pickByLang("bi", qEn, qHi, q.question);
@@ -89,7 +89,7 @@ export function getLocalizedQuestion(q, lang = "bi") {
   } else if (lang === "hi") {
     explanationText = expHi || q.explanation || expEn;
   } else {
-    explanationText = expHi && expEn ? `${expHi} (${expEn})` : q.explanation || expHi || expEn;
+    explanationText = expHi && expEn && expHi.trim().toLowerCase() !== expEn.trim().toLowerCase() ? `${expHi} (${expEn})` : expHi || expEn || q.explanation;
   }
 
   return {

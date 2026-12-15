@@ -67,7 +67,7 @@ export function HomePage() {
   return (
     <div className="space-y-8">
       <SeoHead
-        title="Free RRB NTPC Mock Test & MCQ Practice"
+        title="Free RRB NTPC Mock Test 2026"
         description="Free bilingual (Hindi + English) RRB NTPC, Group D, ALP, and SSC CBT mock tests with -1/3 negative marking, analytics, and instant solutions."
         canonicalPath="/"
         structuredData={structuredData}
@@ -92,17 +92,17 @@ export function HomePage() {
       )}
 
       {/* Hero Section */}
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0F2744] via-[#1E3A8A] to-[#4C1D95] px-4 py-7 text-white shadow-lg sm:px-10 sm:py-12">
-        <div className="grid gap-8 lg:grid-cols-12 lg:items-center">
-          <div className="lg:col-span-7 space-y-5 min-w-0">
+      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0F2744] via-[#1E3A8A] to-[#4C1D95] px-4 py-5 text-white shadow-lg sm:px-10 sm:py-10">
+        <div className="grid gap-5 lg:grid-cols-12 lg:items-center">
+          <div className="lg:col-span-7 space-y-3 min-w-0">
             <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3.5 py-1 text-xs font-semibold text-blue-100 backdrop-blur">
               <Sparkles className="h-3.5 w-3.5 text-emerald-300" />
               100% Free &bull; Login zaroori nahi &bull; Hindi + English
             </span>
-            <h1 className="text-2xl font-extrabold tracking-tight text-white sm:text-4xl lg:text-5xl">
+            <h1 className="text-[22px] leading-snug font-extrabold tracking-tight text-white sm:text-4xl lg:text-5xl">
               RRB NTPC ka Free Mock Test — bilkul asli exam jaisa
             </h1>
-            <p className="max-w-2xl text-sm text-blue-100 sm:text-lg">
+            <p className="max-w-2xl text-[13px] leading-snug text-blue-100 sm:text-lg">
               100 sawal, 90 minute, -1/3 negative marking. Bina login, bina paisa — abhi test shuru karo
               aur turant result + har sawal ka solution dekho. Group D, ALP aur SSC ke liye bhi practice hai.
             </p>

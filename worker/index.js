@@ -508,7 +508,7 @@ const ROUTE_SEO_META = {
   "/": {
     status: 200,
     noIndex: false,
-    title: "Free RRB NTPC Mock Test & MCQ Practice | Exam Practice",
+    title: "Free RRB NTPC Mock Test 2026 | Exam Practice",
     description: "Free bilingual (Hindi + English) RRB NTPC, Group D, ALP, and SSC CBT mock tests with -1/3 negative marking, analytics, and instant solutions.",
     canonicalPath: "/"
   },
