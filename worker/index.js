@@ -543,8 +543,8 @@ const ROUTE_SEO_META = {
   "/daily-quiz": {
     status: 200,
     noIndex: false,
-    title: "Daily RRB Practice Quiz (10 MCQs) | Exam Practice",
-    description: "Attempt today's 10-question RRB & Govt Exam Daily Quiz to build your study streak and sharpen speed.",
+    title: "RRB NTPC Daily Quiz — Roz 10 MCQs Free (Hindi + English) | Exam Practice",
+    description: "Roz ka free RRB NTPC Daily Quiz: 10 MCQs, 10 minute, Hindi + English, solution ke saath. Streak banao aur exam tak roz practice karo.",
     canonicalPath: "/daily-quiz"
   },
   "/study-planner": {
@@ -578,7 +578,7 @@ const ROUTE_SEO_META = {
   "/rrb-ntpc-mock-test": {
     status: 200,
     noIndex: false,
-    title: "Free RRB NTPC Mock Test & CBT-1 Practice | Exam Practice",
+    title: "Free RRB NTPC Mock Test 2026 — CBT-1 Practice | Exam Practice",
     description: "Attempt free RRB NTPC CBT-1 & CBT-2 online mock tests in Hindi and English with 90-minute timer, -1/3 negative marking, solutions, and analytics.",
     canonicalPath: "/rrb-ntpc-mock-test"
   },
@@ -606,7 +606,7 @@ const ROUTE_SEO_META = {
   "/rrb-ntpc-previous-year-questions": {
     status: 200,
     noIndex: false,
-    title: "RRB NTPC Previous Year Question Papers with Answers | Exam Practice",
+    title: "RRB NTPC Previous Year Questions with Answers 2026 | Exam Practice",
     description: "Solve real RRB NTPC previous year questions from 2016, 2021 and 2025 CBT-1 papers with answers and explanations in Hindi + English. 100% free.",
     canonicalPath: "/rrb-ntpc-previous-year-questions"
   },

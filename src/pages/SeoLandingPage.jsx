@@ -45,6 +45,16 @@ export function SeoLandingPage({ pageKey }) {
             { "@type": "ListItem", position: 2, name: config.h1, item: `${siteUrl}${config.path}` }
           ]
         },
+        ...(config.faqs && config.faqs.length
+          ? [{
+              "@type": "FAQPage",
+              mainEntity: config.faqs.map((f) => ({
+                "@type": "Question",
+                name: f.q,
+                acceptedAnswer: { "@type": "Answer", text: f.a }
+              }))
+            }]
+          : []),
         {
           "@type": "LearningResource",
           name: config.h1,
@@ -262,6 +272,27 @@ export function SeoLandingPage({ pageKey }) {
                 </div>
               </article>
             ))}
+          </div>
+        </section>
+      )}
+
+      {/* FAQ (visible, matches FAQPage schema) */}
+      {config.faqs && config.faqs.length > 0 && (
+        <section className="saas-card p-5 sm:p-6" aria-label="Aksar poochhe jaane wale sawaal">
+          <h2 className="text-lg sm:text-xl font-extrabold">Aksar Poochhe Jaane Wale Sawaal (FAQ)</h2>
+          <div className="mt-3 space-y-3 text-sm text-slate-700 dark:text-slate-300">
+            {config.faqs.map((f) => (
+              <div key={f.q}>
+                <h3 className="font-semibold">{f.q}</h3>
+                <p>{f.a}</p>
+              </div>
+            ))}
+          </div>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Link to="/rrb-ntpc-mock-test" className="btn-secondary !py-1.5 !px-3 !text-xs">RRB NTPC Mock Test</Link>
+            <Link to="/rrb-ntpc-previous-year-questions" className="btn-secondary !py-1.5 !px-3 !text-xs">Previous Year Questions</Link>
+            <Link to="/rrb-ntpc-syllabus" className="btn-secondary !py-1.5 !px-3 !text-xs">RRB NTPC Syllabus</Link>
+            <Link to="/daily-quiz" className="btn-secondary !py-1.5 !px-3 !text-xs">Daily Quiz</Link>
           </div>
         </section>
       )}

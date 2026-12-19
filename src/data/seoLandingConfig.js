@@ -8,7 +8,7 @@ export const SEO_LANDING_PAGES = {
     path: "/rrb-ntpc-mock-test",
     badge: "Railway CBT-1 & CBT-2",
     h1: "Free RRB NTPC Mock Test & Bilingual Practice Sets",
-    seoTitle: "Free RRB NTPC Mock Test & CBT-1 Practice",
+    seoTitle: "Free RRB NTPC Mock Test 2026 — CBT-1 Practice",
     seoDescription:
       "Attempt free RRB NTPC CBT-1 & CBT-2 online mock tests in Hindi and English with 90-minute timer, -1/3 negative marking, solutions, and analytics.",
     intro:
@@ -23,7 +23,54 @@ export const SEO_LANDING_PAGES = {
       { label: "CBT-1 Duration", value: "90 Mins" },
       { label: "Marking Rule", value: "+1 / -0.33" },
       { label: "Sections", value: "GA 40 • Math 30 • Reas 30" }
-    ]
+    ],
+    infoSections: [
+      {
+            "heading": "RRB NTPC Mock Test kyun zaroori hai? (Why mock tests matter)",
+            "paragraphs": [
+                  "RRB NTPC CBT-1 me 100 sawaal sirf 90 minute me karne hote hain, matlab har sawaal ke liye ek minute se bhi kam samay. Sirf padhai se ye speed nahi aati — mock test hi woh practice hai jo aapko asli exam hall jaisa mahaul deti hai: timer chalta rehta hai, negative marking ka dar rehta hai, aur aapko decide karna padta hai ki kaunsa sawaal chhodna hai aur kaunsa attempt karna hai. Jo students hafte me kam se kam ek full mock dete hain, unki speed aur accuracy dono dheere-dheere behtar hoti jaati hai.",
+                  "Exam Practice par mock test bilkul free hai aur login ke bina bhi shuru ho jata hai. Har sawaal Hindi + English dono bhashaon me milta hai, bilkul asli RRB paper ki tarah, taaki bhasha ki wajah se koi sawaal galat na ho. Test khatm hote hi score, sahi-galat jawab aur har sawaal ka detailed solution mil jata hai — isiliye ek mock dena sirf test nahi, ek poori revision class jaisa kaam karta hai."
+            ]
+      },
+      {
+            "heading": "Exam pattern: 100 sawaal, 90 minute, -1/3 negative marking",
+            "paragraphs": [
+                  "CBT-1 pattern fix hai: General Awareness ke 40 sawaal, Mathematics ke 30 sawaal aur General Intelligence & Reasoning ke 30 sawaal. Har sahi jawab par +1 mark milta hai aur har galat jawab par 1/3 mark kat jata hai. Iska matlab hai ki andha guess karna nuksan de sakta hai — agar do options pakke taur par galat lag rahe hain to guess chal sakta hai, lekin chaaron options me confusion ho to sawaal chhodna hi samajhdari hai.",
+                  "Samay ka sahi batwara bhi mock se hi seekha jata hai. Aam taur par General Awareness jaldi ho jata hai kyunki ya to jawab pata hota hai ya nahi; Reasoning beech me rakhein aur Maths ke liye sabse zyada samay bachayein. Apne mock results me dekhein ki kis section me samay zyada lag raha hai, phir agle mock me wahi sudhaarein. Yahi analysis asli exam me 5-10 marks ka farak la sakta hai."
+            ],
+            "bullets": [
+                  "General Awareness: 40 sawaal — History, Polity, Geography, Science, Current Affairs",
+                  "Mathematics: 30 sawaal — Percentage, Profit-Loss, Time & Work, SI-CI, Number System",
+                  "Reasoning: 30 sawaal — Coding-Decoding, Series, Blood Relations, Syllogism",
+                  "Marking: +1 sahi par, -1/3 galat par; kul samay 90 minute"
+            ]
+      },
+      {
+            "heading": "Mock test ka sahi istemal kaise karein? (7-day plan)",
+            "paragraphs": [
+                  "Pehle din ek full mock bina ruke dein aur score note karein — ye aapka starting level hai. Agle do din sirf un topics ki practice karein jahan galti hui, phir chauthe din dobara mock dein. Hafte ke aakhir me previous year questions solve karein taaki asli paper ka level samajh aaye, aur roz ka Daily Quiz kabhi miss na karein — 10 sawaal roz karne se ek mahine me 300 sawaal ki practice apne aap ho jati hai.",
+                  "Ek galti jo bahut students karte hain: mock dekar score dekh liya aur band kar diya. Asli fayda solution padhne me hai. Har galat sawaal ka solution padhein, shortcut note karein, aur wahi topic topic-wise practice me dobara karein. Exam Practice par Mistake Notebook aapki galtiyan yaad rakhta hai, taaki wahi galti dobara na ho. Syllabus page par jaakar pehle poora syllabus dekhein, phir mock shuru karein — bina syllabus jaane mock dena andhere me teer chalane jaisa hai."
+            ]
+      }
+],
+    faqs: [
+      {
+            "q": "Kya RRB NTPC mock test bilkul free hai?",
+            "a": "Haan, Exam Practice par full mock test, practice sets aur daily quiz sab bilkul free hain. Login ke bina guest mode me bhi test shuru kar sakte hain."
+      },
+      {
+            "q": "Mock test me kitne sawaal aur kitna samay milta hai?",
+            "a": "Full mock asli CBT-1 pattern par hai: 100 sawaal, 90 minute, General Awareness 40, Maths 30, Reasoning 30, aur -1/3 negative marking."
+      },
+      {
+            "q": "Kya sawaal Hindi aur English dono me milte hain?",
+            "a": "Haan, har sawaal bilingual Hindi + English mode me milta hai aur test ke baad har sawaal ka solution bhi dono bhashaon me diya jata hai."
+      },
+      {
+            "q": "Hafte me kitne mock test dene chahiye?",
+            "a": "Kam se kam ek full mock hafte me dein, beech ke dinon me topic-wise practice aur roz ka Daily Quiz karein. Exam ke aakhri mahine me hafte me 2-3 mock dein."
+      }
+]
   },
   "maths-mcq-practice": {
     path: "/maths-mcq-practice",
@@ -92,7 +139,7 @@ export const SEO_LANDING_PAGES = {
     path: "/rrb-ntpc-previous-year-questions",
     badge: "Previous Year Papers \u2022 2016\u20132025",
     h1: "RRB NTPC Previous Year Questions with Answers",
-    seoTitle: "RRB NTPC Previous Year Question Papers with Answers",
+    seoTitle: "RRB NTPC Previous Year Questions with Answers 2026",
     seoDescription:
       "Solve real RRB NTPC previous year questions from 2016, 2021 and 2025 CBT-1 papers with answers and explanations in Hindi + English. 100% free.",
     intro:
@@ -107,7 +154,54 @@ export const SEO_LANDING_PAGES = {
       { label: "Real PYQs Added", value: "60 Questions" },
       { label: "Languages", value: "Hindi + English" },
       { label: "Cost", value: "100% Free" }
-    ]
+    ],
+    infoSections: [
+      {
+            "heading": "Previous Year Questions (PYQ) kyun sabse achhi practice hai?",
+            "paragraphs": [
+                  "RRB NTPC ke paper me sawaal har saal bilkul naye nahi hote. Topics wahi rehte hain, templates wahi rehte hain, bas numbers aur naam badal jate hain. Percentage ka fraction wala sawaal, Profit-Loss ka barabar gain-loss wala sawaal, Polity ke Article 21 aur 51A wale sawaal — ye sab asli papers me baar-baar aaye hain. Isiliye previous year questions solve karna exam ki sabse seedhi taiyaari hai: aap wahi padh rahe hain jo examiner pehle poochh chuka hai aur dobara poochh sakta hai.",
+                  "Exam Practice par 2016, 2021 aur 2025 ke CBT-1 papers se liye gaye asli sawaal Practice Set 4 aur Set 5 me diye gaye hain. Har sawaal ke saath sahi jawab aur Hindi + English me samjhaya gaya solution hai, taaki aap sirf jawab na rattein, balki ye bhi samjhein ki sawaal kis trick se banta hai. Jab aap 60 asli sawaal solve kar lete hain, to aapko paper ka asal level, bhasha aur mushkil samajh aa jati hai — phir koi bhi mock test ajnabi nahi lagta."
+            ]
+      },
+      {
+            "heading": "PYQ se kya-kya pata chalta hai?",
+            "paragraphs": [
+                  "Pehli baat, topic ka weightage. PYQ dekhne se saaf hota hai ki Maths me Percentage, Time & Work aur Number System se har shift me sawaal aate hain, Reasoning me Coding-Decoding aur Number Series pakke hain, aur General Awareness me History aur Polity sabse zyada marks dete hain. Dusri baat, sawaal ki bhasha. RRB ke sawaal seedhe hote hain lekin options paas-paas hote hain, isliye chhoti calculation galti poora mark le jati hai.",
+                  "Teesri aur sabse kaam ki baat: apna level. Agar PYQ set me aap 60 me se 45 se zyada sahi kar rahe hain, to aap sahi raaste par hain. Agar score kam hai, to ghabrayein nahi — solution padhkar wahi topic syllabus page se topic-wise practice karein, phir set dobara dein. Yahi cycle — PYQ, galti, topic practice, dobara PYQ — sabse tez sudhaar laati hai."
+            ],
+            "bullets": [
+                  "Maths ke repeat topics: Percentage, Profit & Loss, Time & Work, SI-CI, HCF-LCM",
+                  "Reasoning ke repeat topics: Coding-Decoding, Number Series, Blood Relations, Direction",
+                  "GA ke repeat topics: Indian History, Polity Articles, Geography, General Science",
+                  "Har sawaal par +1 aur galat par -1/3 — bilkul asli marking"
+            ]
+      },
+      {
+            "heading": "PYQ practice ka sahi tareeka",
+            "paragraphs": [
+                  "PYQ set ko hamesha timer laga kar dein, jaise asli exam ho. Bina timer ke solve karne se speed ka andaza nahi lagta. Set khatm hone ke baad har galat sawaal ka solution dhyaan se padhein aur note karein ki galti knowledge ki thi, calculation ki thi ya jaldbazi ki. Teeno ka ilaaj alag hai: knowledge ke liye topic padhein, calculation ke liye shortcut seekhein, aur jaldbazi ke liye mock test me samay ka batwara sudhaarein.",
+                  "PYQ ke baad full mock test dena na bhoolein, kyunki asli exam 100 sawaal ka hota hai aur stamina bhi practice maangta hai. Roz ka Daily Quiz aapki roz ki practice banaye rakhta hai. Aur haan, hamesha latest official RRB notification se pattern aur syllabus confirm karein — PYQ purane pattern par bane hote hain, lekin topics lagbhag wahi rehte hain."
+            ]
+      }
+],
+    faqs: [
+      {
+            "q": "RRB NTPC previous year questions kahan milenge?",
+            "a": "Exam Practice par Practice Set 4 aur Set 5 me 2016, 2021 aur 2025 ke asli CBT-1 sawaal jawab aur solution ke saath free milte hain."
+      },
+      {
+            "q": "Kya PYQ solve karne se sach me fayda hota hai?",
+            "a": "Haan, kyunki RRB me topics aur templates repeat hote hain. PYQ se weightage, paper ka level aur apni kamzori — teeno pata chalte hain."
+      },
+      {
+            "q": "PYQ Hindi me milte hain kya?",
+            "a": "Haan, har sawaal aur solution Hindi + English bilingual mode me milta hai."
+      },
+      {
+            "q": "PYQ ke baad kya karna chahiye?",
+            "a": "Galat sawaalon ke topics ki topic-wise practice karein, phir full mock test dein aur roz Daily Quiz karein."
+      }
+]
   },
   "rrb-ntpc-syllabus": {
     path: "/rrb-ntpc-syllabus",
@@ -128,7 +222,55 @@ export const SEO_LANDING_PAGES = {
       { label: "Duration", value: "90 Mins" },
       { label: "Marking Rule", value: "+1 / -0.33" },
       { label: "Sections", value: "GA 40 \u2022 Math 30 \u2022 Reas 30" }
-    ]
+    ],
+    infoSections: [
+      {
+            "heading": "RRB NTPC Syllabus 2026 — CBT-1 me kya-kya aata hai?",
+            "paragraphs": [
+                  "RRB NTPC CBT-1 ek screening test hai jisme 100 sawaal 90 minute me karne hote hain. Teen section hote hain: General Awareness (40 sawaal), Mathematics (30 sawaal) aur General Intelligence & Reasoning (30 sawaal). Har sahi jawab par 1 mark aur galat par 1/3 mark kat-ta hai. Graduate aur Under Graduate dono posts ke liye CBT-1 ka pattern yahi rehta hai, isliye syllabus samajhna taiyaari ka pehla kadam hai — bina syllabus ke padhai matlab bina map ke safar.",
+                  "Syllabus bada lagta hai lekin asal me har section ke kuch hi topics baar-baar aate hain. Agar aap pehle high-weightage topics khatm kar lein — Maths me Percentage aur Time & Work, Reasoning me Coding-Decoding aur Series, GA me History aur Polity — to aadha paper wahi se cover ho jata hai. Neeche section-wise poori topic list di gayi hai, aur har topic ki free practice Exam Practice par topic-wise milti hai."
+            ]
+      },
+      {
+            "heading": "Section-wise syllabus (topic list)",
+            "paragraphs": [
+                  "Mathematics (30 sawaal): Number System, HCF-LCM, Percentage, Profit & Loss, Simple & Compound Interest, Time & Work, Time Speed & Distance, Ratio-Proportion, Average, Algebra, Geometry, Mensuration, Trigonometry aur Data Interpretation. Inme se Percentage, Profit-Loss, SI-CI aur Time & Work har paper me pakke aate hain, isliye pehle yahi chaar mazboot karein.",
+                  "Reasoning (30 sawaal): Coding-Decoding, Number Series, Analogy, Classification, Blood Relations, Direction Sense, Ranking Order, Syllogism, Statement-Conclusion, Venn Diagram aur Mathematical Operations. Reasoning sabse zyada scoring section hai kyunki isme ratta nahi, sirf practice chahiye — roz 15-20 sawaal karne se ek mahine me speed dugni ho jati hai.",
+                  "General Awareness (40 sawaal): Indian History, Geography, Indian Polity, Economy, General Science (Physics, Chemistry, Biology), Current Affairs, Awards, Books, Sports aur Railway se jude tathya. GA me History aur Polity se sabse zyada sawaal aate hain; Current Affairs ke liye pichhle 6 mahine ki badi khabrein kaafi hain."
+            ],
+            "bullets": [
+                  "Maths 30: Percentage, Profit-Loss, SI-CI, Time & Work sabse pehle",
+                  "Reasoning 30: Coding-Decoding, Series, Blood Relations roz practice",
+                  "GA 40: History + Polity + Science = sabse zyada marks",
+                  "Pattern: 100 sawaal, 90 minute, +1 / -1/3 marking"
+            ]
+      },
+      {
+            "heading": "Syllabus khatm karne ka aasan plan",
+            "paragraphs": [
+                  "Roz 90 minute ka simple plan rakhein: 30 minute Maths, 30 minute Reasoning, 30 minute General Awareness. Har topic padhne ke turant baad usi topic ke 15 sawaal solve karein — sirf padhne se yaad nahi rehta, solve karne se rehta hai. Hafte me ek din full mock test ke liye rakhein aur ek din sirf galtiyon ki revision ke liye. Previous year questions hafte me ek set zaroor karein, isse pata chalta rahega ki syllabus ka kaunsa hissa paper me sach me aata hai.",
+                  "Roz ka Daily Quiz aapki streak aur roz ki practice dono banaye rakhta hai — sirf 10 minute lagte hain. Aur ek zaroori baat: syllabus aur pattern hamesha latest official RRB notification (CEN) se confirm karein, kyunki RRB kabhi-kabhi chhote badlav karta hai. Exam Practice par syllabus ke har topic ki practice free hai, Hindi + English dono me, solution ke saath."
+            ]
+      }
+],
+    faqs: [
+      {
+            "q": "RRB NTPC CBT-1 me kitne sawaal hote hain?",
+            "a": "100 sawaal, 90 minute me: General Awareness 40, Mathematics 30 aur Reasoning 30. Sahi par +1, galat par -1/3 mark."
+      },
+      {
+            "q": "Syllabus me sabse zyada marks kis section se aate hain?",
+            "a": "General Awareness se 40 marks aate hain, isliye History, Polity aur Science mazboot karna sabse faydemand hai."
+      },
+      {
+            "q": "Maths ke kaunse topics pehle padhein?",
+            "a": "Percentage, Profit & Loss, Simple-Compound Interest aur Time & Work — ye har paper me aate hain aur inhi par baaki topics tikke hain."
+      },
+      {
+            "q": "Kya syllabus ki topic-wise practice free hai?",
+            "a": "Haan, Exam Practice par har topic ki practice Hindi + English me bilkul free hai, solution ke saath."
+      }
+]
   },
   "profit-and-loss-mcq": {
     path: "/profit-and-loss-mcq",

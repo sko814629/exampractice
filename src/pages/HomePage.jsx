@@ -518,7 +518,13 @@ export function HomePage() {
           <div><h3 className="font-semibold">Mock test me kitne sawaal aur kitna samay milta hai?</h3>
           <p>Asli CBT-1 pattern par 100 sawaal, 90 minute aur -1/3 negative marking. <Link className="text-blue-700 underline dark:text-blue-400" to="/rrb-ntpc-syllabus">Syllabus aur pattern</Link> yahan dekhein.</p></div>
           <div><h3 className="font-semibold">Kya sawaal Hindi aur English dono me milte hain?</h3>
-          <p>Haan, bilingual mode me dono bhashaon me sawaal aur har sawaal ka solution milta hai. <Link className="text-blue-700 underline dark:text-blue-400" to="/pyq">Previous year papers</Link> bhi practice kar sakte hain.</p></div>
+          <p>Haan, bilingual mode me dono bhashaon me sawaal aur har sawaal ka solution milta hai. <Link className="text-blue-700 underline dark:text-blue-400" to="/rrb-ntpc-previous-year-questions">Previous year questions</Link> bhi practice kar sakte hain.</p></div>
+        </div>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <Link to="/rrb-ntpc-mock-test" className="btn-secondary !py-1.5 !px-3 !text-xs">RRB NTPC Mock Test</Link>
+          <Link to="/rrb-ntpc-previous-year-questions" className="btn-secondary !py-1.5 !px-3 !text-xs">Previous Year Questions</Link>
+          <Link to="/rrb-ntpc-syllabus" className="btn-secondary !py-1.5 !px-3 !text-xs">RRB NTPC Syllabus</Link>
+          <Link to="/daily-quiz" className="btn-secondary !py-1.5 !px-3 !text-xs">Daily Quiz</Link>
         </div>
       </section>
     </div>
