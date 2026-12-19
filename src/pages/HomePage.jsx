@@ -525,6 +525,11 @@ export function HomePage() {
           <Link to="/rrb-ntpc-previous-year-questions" className="btn-secondary !py-1.5 !px-3 !text-xs">Previous Year Questions</Link>
           <Link to="/rrb-ntpc-syllabus" className="btn-secondary !py-1.5 !px-3 !text-xs">RRB NTPC Syllabus</Link>
           <Link to="/daily-quiz" className="btn-secondary !py-1.5 !px-3 !text-xs">Daily Quiz</Link>
+          <Link to="/rrb-ntpc-cut-off" className="btn-secondary !py-1.5 !px-3 !text-xs">RRB NTPC Cut Off</Link>
+          <Link to="/rrb-group-d-mock-test" className="btn-secondary !py-1.5 !px-3 !text-xs">Group D Mock Test</Link>
+          <Link to="/rrb-alp-mock-test" className="btn-secondary !py-1.5 !px-3 !text-xs">ALP Mock Test</Link>
+          <Link to="/maths-tricks-for-rrb" className="btn-secondary !py-1.5 !px-3 !text-xs">Maths Tricks</Link>
+          <Link to="/ssc-cgl-mock-test" className="btn-secondary !py-1.5 !px-3 !text-xs">SSC CGL Mock Test</Link>
         </div>
       </section>
     </div>

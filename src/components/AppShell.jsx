@@ -416,6 +416,13 @@ export function AppShell({ children }) {
                 <li><Link to="/reasoning-mcq-practice" className="inline-block py-0.5 hover:text-white">Reasoning MCQ Practice</Link></li>
                 <li><Link to="/gk-mcq-practice" className="inline-block py-0.5 hover:text-white">GK &amp; Science Practice</Link></li>
                 <li><Link to="/pyq" className="inline-block py-0.5 hover:text-white">Previous Year Papers</Link></li>
+                <li><Link to="/rrb-ntpc-syllabus" className="inline-block py-0.5 hover:text-white">RRB NTPC Syllabus</Link></li>
+                <li><Link to="/rrb-ntpc-cut-off" className="inline-block py-0.5 hover:text-white">RRB NTPC Cut Off</Link></li>
+                <li><Link to="/rrb-group-d-mock-test" className="inline-block py-0.5 hover:text-white">RRB Group D Mock Test</Link></li>
+                <li><Link to="/rrb-alp-mock-test" className="inline-block py-0.5 hover:text-white">RRB ALP Mock Test</Link></li>
+                <li><Link to="/maths-tricks-for-rrb" className="inline-block py-0.5 hover:text-white">Maths Tricks for RRB</Link></li>
+                <li><Link to="/ssc-cgl-mock-test" className="inline-block py-0.5 hover:text-white">SSC CGL Mock Test</Link></li>
+                <li><Link to="/rrb-technician-mock-test" className="inline-block py-0.5 hover:text-white">RRB Technician Mock Test</Link></li>
               </ul>
             </div>
             <div>

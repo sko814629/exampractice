@@ -611,6 +611,53 @@ export const SEO_LANDING_PAGES = {
         ]
       }
     ]
+  },
+  "maths-tricks-for-rrb": {
+    path: "/maths-tricks-for-rrb", badge: "Maths Tricks • Fast Calculation",
+    h1: "Maths Tricks for RRB NTPC — Fast Shortcut Methods",
+    seoTitle: "Maths Tricks for RRB NTPC — Fast Shortcuts | Exam Practice",
+    seoDescription: "Learn fast Maths tricks for RRB NTPC: percentage fractions, LCM time-work, 5/18 speed rule and SI formula, with free Hindi + English MCQ practice.",
+    intro: "RRB NTPC Maths me 30 sawaal aur samay kam hota hai. Ye page sabse kaam ki shortcut tricks ek jagah deta hai — percentage fraction table, Time & Work LCM method, speed ka 5/18 rule aur interest formula — phir turant free practice se trick pakki karo.",
+    examSlug: "rrb-ntpc-cbt-1", subjectSlugs: ["mathematics"], shortcutGroupId: "mathematics",
+    primaryCta: { label: "Practice Maths MCQs", to: "/practice/session?subject=mathematics" },
+    secondaryCta: { label: "Start Timed Maths Test", to: "/test?mode=random&subject=mathematics&count=15&minutes=15&shuffle=1&neg=1" },
+    patternStats: [{label:"NTPC Maths",value:"30 Questions"},{label:"Languages",value:"Hindi + English"},{label:"Method",value:"Shortcut Tricks"},{label:"Cost",value:"100% Free"}],
+    infoSections: [
+      {heading:"Sabse kaam ki 4 Maths tricks", paragraphs:["Percentage me fraction table yaad rakho: 1/8 = 12.5%, 1/6 = 16.66%, 1/7 = 14.28%, 3/8 = 37.5%. Isse Profit-Loss aur Discount ke sawaal bina lambi calculation ke bante hain. Time & Work me dono ke samay ka LCM total work maano, phir har ek ki ek din ki efficiency nikaalo — jod-ghata karke jawab seconds me milta hai.","Speed ke sawaalon me km/hr ko m/s me badalne ke liye 5/18 se guna karo aur ulta karne ke liye 18/5 se. Train-platform wale sawaal me doori hamesha train ki lambai + platform ki lambai hoti hai. Simple Interest ka ek hi formula hai SI = PRT/100; rate mahine me diya ho to pehle saal me badlo, yahi sabse aam trap hai."],
+       bullets:["Percentage: fraction table (1/8=12.5%, 3/8=37.5%)","Time & Work: LCM = total work method","Speed: km/hr × 5/18 = m/s","Interest: SI = PRT/100, rate hamesha saal me"]},
+      {heading:"Trick seekhne ke baad practice kyun zaroori hai?", paragraphs:["Trick padhne se yaad nahi hoti, 15-20 sawaal usi trick se lagane se hoti hai. Pehle topic-wise practice karo, phir timed test me dekho ki samay bacha ya nahi. Galti ho to solution padho aur wahi topic dobara karo. Roz ka Daily Quiz aur hafte ka ek full mock speed ko exam level tak le jata hai."]}
+    ],
+    faqs: [{q:"RRB NTPC Maths me kitne sawaal aate hain?",a:"CBT-1 me Maths ke 30 sawaal hote hain, kul 100 sawaal 90 minute me."},{q:"Sabse pehle kaunsi trick seekhein?",a:"Percentage fraction table aur Time & Work LCM method — ye dono sabse zyada repeat hote hain."},{q:"Kya practice free hai?",a:"Haan, topic-wise practice, timed test aur daily quiz bilkul free hain, Hindi + English me."}]
+  },
+  "ssc-cgl-mock-test": {
+    path: "/ssc-cgl-mock-test", badge: "SSC CGL • Tier-1 Practice",
+    h1: "SSC CGL Free Mock Test — Tier-1 Practice",
+    seoTitle: "SSC CGL Mock Test Free — Tier-1 Practice | Exam Practice",
+    seoDescription: "Free SSC CGL Tier-1 mock test practice with Maths, Reasoning, English and GK MCQs, solutions and analytics in Hindi + English.",
+    intro: "SSC CGL Tier-1 ki taiyaari ke liye Maths, Reasoning, English aur General Awareness ki practice ek jagah. Timer ke saath mock do, solution padho aur apni kamzori sudhaaro — bilkul free. Pattern hamesha latest official SSC notification se confirm karein.",
+    examSlug: "ssc-cgl", subjectSlugs: ["mathematics","reasoning","general-awareness","english"], shortcutGroupId: "mathematics",
+    primaryCta: { label: "Start SSC CGL Practice", to: "/mock-tests?exam=ssc-cgl" },
+    secondaryCta: { label: "Roz ka Daily Quiz", to: "/daily-quiz" },
+    patternStats: [{label:"Sections",value:"Maths • Reasoning • English • GK"},{label:"Languages",value:"Hindi + English"},{label:"Method",value:"Mock + Solutions"},{label:"Cost",value:"100% Free"}],
+    infoSections: [
+      {heading:"SSC CGL ki taiyaari kaise karein?", paragraphs:["SSC CGL me Maths aur Reasoning speed ka khel hai, English me grammar aur vocabulary roz ki practice maangti hai, aur GK me History, Polity aur Science ke repeat topics marks dete hain. Roz chaaron section ko thoda-thoda samay do, hafte me ek full mock timer laga kar do, aur galtiyon ka solution zaroor padho — bina analysis ke mock ka fayda aadha reh jata hai.","Exam Practice par wahi topics milte hain jo RRB aur SSC dono me repeat hote hain — Percentage, Profit-Loss, Coding-Decoding, Number Series, Polity aur History. Isliye ek taiyaari do exam me kaam aati hai."]}
+    ],
+    faqs: [{q:"Kya SSC CGL mock test free hai?",a:"Haan, practice aur mock bilkul free hain, login ke bina bhi shuru kar sakte hain."},{q:"Kaunse subject ki practice milegi?",a:"Maths, Reasoning, English aur General Awareness — Hindi + English solutions ke saath."}]
+  },
+  "rrb-technician-mock-test": {
+    path: "/rrb-technician-mock-test", badge: "RRB Technician • CBT Practice",
+    h1: "RRB Technician Free Mock Test — CBT Practice",
+    seoTitle: "RRB Technician Mock Test Free — CBT Practice | Exam Practice",
+    seoDescription: "Free RRB Technician CBT mock test practice: Maths, Reasoning, General Science and GK MCQs with solutions in Hindi + English.",
+    intro: "RRB Technician CBT ki taiyaari ke liye Maths, Reasoning, General Science aur General Awareness ki practice timer ke saath. Solution padhkar galti sudhaaro aur roz Daily Quiz se streak banao — bilkul free. Pattern latest official RRB notification se confirm karein.",
+    examSlug: "rrb-technician", subjectSlugs: ["mathematics","reasoning","general-science","general-awareness"], shortcutGroupId: "reasoning",
+    primaryCta: { label: "Start Technician Practice", to: "/mock-tests?exam=rrb-technician" },
+    secondaryCta: { label: "Topic-Wise Practice", to: "/practice/topics" },
+    patternStats: [{label:"Sections",value:"Maths • Reasoning • Science • GK"},{label:"Languages",value:"Hindi + English"},{label:"Method",value:"Mock + Solutions"},{label:"Cost",value:"100% Free"}],
+    infoSections: [
+      {heading:"RRB Technician me kya padhein?", paragraphs:["Technician CBT me Maths ke Percentage, Time & Work aur Number System, Reasoning ke Coding-Decoding aur Series, aur General Science ke Physics-Chemistry-Biology ke basic sawaal sabse zyada kaam aate hain. Pehle topic-wise practice se basics pakke karo, phir timer wala mock do taaki speed aur accuracy dono banein.","Roz 10 sawaal ka Daily Quiz aur hafte me ek full mock — ye chhota sa routine exam tak hazaaron sawaal ki practice karwa deta hai, bina bojh lage."]}
+    ],
+    faqs: [{q:"Kya RRB Technician mock free hai?",a:"Haan, bilkul free hai, Hindi + English me solution ke saath."},{q:"Sabse zyada marks kis se aayenge?",a:"Maths aur Reasoning ki speed plus General Science ke basics — teeno roz thoda-thoda karo."}]
   }
 
 };

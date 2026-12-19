@@ -729,6 +729,9 @@ const ROUTE_SEO_META = {
     description: "RRB NTPC Cut Off 2026: expected CBT-1 cut off marks (UG & Graduate), previous trends and deciding factors — phir free Full Mock Test dekar score check karo.",
     canonicalPath: "/rrb-ntpc-cut-off"
   },
+  "/maths-tricks-for-rrb": { status: 200, noIndex: false, title: "Maths Tricks for RRB NTPC — Fast Shortcuts | Exam Practice", description: "Learn fast Maths tricks for RRB NTPC: percentage fractions, LCM time-work, 5/18 speed rule and SI formula, with free Hindi + English MCQ practice.", canonicalPath: "/maths-tricks-for-rrb" },
+  "/ssc-cgl-mock-test": { status: 200, noIndex: false, title: "SSC CGL Mock Test Free — Tier-1 Practice | Exam Practice", description: "Free SSC CGL Tier-1 mock test practice with Maths, Reasoning, English and GK MCQs, solutions and analytics in Hindi + English.", canonicalPath: "/ssc-cgl-mock-test" },
+  "/rrb-technician-mock-test": { status: 200, noIndex: false, title: "RRB Technician Mock Test Free — CBT Practice | Exam Practice", description: "Free RRB Technician CBT mock test practice: Maths, Reasoning, General Science and GK MCQs with solutions in Hindi + English.", canonicalPath: "/rrb-technician-mock-test" },
   "/contact": {
     status: 200,
     noIndex: false,
