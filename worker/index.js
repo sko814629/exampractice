@@ -729,6 +729,20 @@ const ROUTE_SEO_META = {
     description: "RRB NTPC Cut Off 2026: expected CBT-1 cut off marks (UG & Graduate), previous trends and deciding factors — phir free Full Mock Test dekar score check karo.",
     canonicalPath: "/rrb-ntpc-cut-off"
   },
+  "/rrb-ntpc-undergraduate-mock-test": {
+    status: 200,
+    noIndex: false,
+    title: "RRB NTPC Undergraduate Mock Test Free — CBT-1 Practice | Exam Practice",
+    description: "Free RRB NTPC Undergraduate (12th pass, CEN 07/2026) CBT-1 mock test: 100 questions, 90 minutes, GA 40, Maths 30, Reasoning 30, -1/3 marking, Hindi + English solutions.",
+    canonicalPath: "/rrb-ntpc-undergraduate-mock-test"
+  },
+  "/rrb-ntpc-exam-pattern": {
+    status: 200,
+    noIndex: false,
+    title: "RRB NTPC Exam Pattern 2026 — CBT-1 & CBT-2 Marks, Time | Exam Practice",
+    description: "RRB NTPC exam pattern 2026: CBT-1 me 100 questions, 90 minutes, GA 40, Maths 30, Reasoning 30, +1/-1/3 marking; CBT-2 pattern aur free mock test practice.",
+    canonicalPath: "/rrb-ntpc-exam-pattern"
+  },
   "/maths-tricks-for-rrb": { status: 200, noIndex: false, title: "Maths Tricks for RRB NTPC — Fast Shortcuts | Exam Practice", description: "Learn fast Maths tricks for RRB NTPC: percentage fractions, LCM time-work, 5/18 speed rule and SI formula, with free Hindi + English MCQ practice.", canonicalPath: "/maths-tricks-for-rrb" },
   "/ssc-cgl-mock-test": { status: 200, noIndex: false, title: "SSC CGL Mock Test Free — Tier-1 Practice | Exam Practice", description: "Free SSC CGL Tier-1 mock test practice with Maths, Reasoning, English and GK MCQs, solutions and analytics in Hindi + English.", canonicalPath: "/ssc-cgl-mock-test" },
   "/rrb-technician-mock-test": { status: 200, noIndex: false, title: "RRB Technician Mock Test Free — CBT Practice | Exam Practice", description: "Free RRB Technician CBT mock test practice: Maths, Reasoning, General Science and GK MCQs with solutions in Hindi + English.", canonicalPath: "/rrb-technician-mock-test" },
@@ -816,6 +830,226 @@ const ROUTE_SEO_META = {
     canonicalPath: "/admin"
   }
 };
+
+// Server-rendered unique content for main SEO pages. The SPA shell alone gave
+// crawlers only an H1 + one line + the same link list on every route, so pages
+// looked thin/duplicate. This injects the real pattern table, syllabus topics
+// and FAQs (same content the React landing page shows) into the HTML itself.
+const NTPC_CBT1_TABLE = {
+  caption: "RRB NTPC CBT-1 Exam Pattern",
+  head: ["Section", "Questions", "Marks"],
+  rows: [
+    ["General Awareness", "40", "40"],
+    ["Mathematics", "30", "30"],
+    ["General Intelligence & Reasoning", "30", "30"],
+    ["Total (90 minutes, +1 sahi / -1/3 galat)", "100", "100"]
+  ]
+};
+const NTPC_TOPICS = [
+  "Maths: Number System, Percentage, Profit & Loss, Time & Work, Time-Speed-Distance, Simple & Compound Interest, Average, Ratio, HCF-LCM, Algebra, Geometry, Mensuration, Data Interpretation",
+  "Reasoning: Coding-Decoding, Number Series, Blood Relations, Direction Sense, Syllogism, Analogy, Classification, Ranking, Venn Diagram, Statement & Conclusion",
+  "General Awareness: Indian History, Geography, Polity (Constitution, Articles), Economy, General Science (Physics, Chemistry, Biology), Current Affairs, Sports, Awards, Books & Authors"
+];
+const ROUTE_SEO_CONTENT = {
+  "/rrb-ntpc-mock-test": {
+    intro: [
+      "RRB NTPC CBT-1 me 100 sawaal sirf 90 minute me karne hote hain, matlab har sawaal ke liye ek minute se bhi kam samay. Mock test hi woh practice hai jo asli exam hall jaisa mahaul deti hai: timer chalta rehta hai, -1/3 negative marking ka pressure rehta hai, aur decide karna padta hai kaunsa sawaal chhodna hai aur kaunsa attempt karna hai.",
+      "Exam Practice par full mock test bilkul free hai aur login ke bina bhi shuru ho jata hai. Har sawaal Hindi + English dono bhashaon me milta hai, bilkul asli RRB paper ki tarah. Test khatm hote hi score, sahi-galat jawab aur har sawaal ka detailed solution mil jata hai."
+    ],
+    table: NTPC_CBT1_TABLE,
+    topicsHeading: "CBT-1 syllabus topics jo mock me aate hain",
+    topics: NTPC_TOPICS,
+    faqs: [
+      { q: "Kya RRB NTPC mock test bilkul free hai?", a: "Haan, full mock test, practice sets aur daily quiz sab bilkul free hain. Login ke bina guest mode me bhi test shuru kar sakte hain." },
+      { q: "Mock test me kitne sawaal aur kitna samay milta hai?", a: "Full mock asli CBT-1 pattern par hai: 100 sawaal, 90 minute, General Awareness 40, Maths 30, Reasoning 30, aur -1/3 negative marking." },
+      { q: "Kya sawaal Hindi aur English dono me milte hain?", a: "Haan, har sawaal bilingual Hindi + English mode me milta hai aur solution bhi dono bhashaon me diya jata hai." },
+      { q: "Hafte me kitne mock test dene chahiye?", a: "Kam se kam ek full mock hafte me dein, beech ke dinon me topic-wise practice aur roz ka Daily Quiz karein." }
+    ]
+  },
+  "/rrb-ntpc-syllabus": {
+    intro: [
+      "RRB NTPC CBT-1 syllabus teen sections me banta hai: General Awareness (40 sawaal), Mathematics (30 sawaal) aur General Intelligence & Reasoning (30 sawaal). Kul 100 sawaal, 90 minute, har sahi jawab par +1 aur har galat jawab par -1/3 mark.",
+      "Syllabus ko topic-wise todkar padhna sabse aasan tareeka hai. Pehle woh topics khatm karein jo har shift me repeat hote hain — Maths me Percentage aur Time & Work, Reasoning me Coding-Decoding aur Number Series, GA me History aur Polity. Har topic ki free practice isi site par Hindi + English me milti hai."
+    ],
+    table: NTPC_CBT1_TABLE,
+    topicsHeading: "Section-wise syllabus (topic list)",
+    topics: NTPC_TOPICS,
+    faqs: [
+      { q: "RRB NTPC CBT-1 me kitne sawaal hote hain?", a: "CBT-1 me kul 100 sawaal hote hain: General Awareness 40, Mathematics 30 aur Reasoning 30. Samay 90 minute milta hai." },
+      { q: "Syllabus me sabse zyada marks kis section se aate hain?", a: "General Awareness se 40 marks aate hain, isliye History, Polity, Geography aur Science ki roz ki revision sabse zyada fayda deti hai." },
+      { q: "Maths ke kaunse topics pehle padhein?", a: "Percentage, Profit & Loss, Time & Work, Number System aur Simple Interest pehle karein — ye har shift me repeat hote hain." },
+      { q: "Kya syllabus ki topic-wise practice free hai?", a: "Haan, har topic ki practice Hindi + English me bilkul free hai, solution ke saath." }
+    ]
+  },
+  "/rrb-ntpc-previous-year-questions": {
+    intro: [
+      "RRB NTPC ke paper me topics aur templates har saal repeat hote hain, bas numbers aur naam badal jate hain. Isiliye previous year questions (PYQ) solve karna exam ki sabse seedhi taiyaari hai — aap wahi padh rahe hain jo examiner pehle poochh chuka hai.",
+      "Exam Practice par 2016, 2021 aur 2025 ke CBT-1 papers se liye gaye asli sawaal Practice Set 4 aur Set 5 me diye gaye hain, har sawaal ke saath sahi jawab aur Hindi + English solution ke saath. PYQ set ko hamesha timer laga kar dein, jaise asli exam ho."
+    ],
+    table: NTPC_CBT1_TABLE,
+    topicsHeading: "PYQ me sabse zyada repeat hone wale topics",
+    topics: [
+      "Maths ke repeat topics: Percentage, Profit & Loss, Time & Work, SI-CI, HCF-LCM, Number System",
+      "Reasoning ke repeat topics: Coding-Decoding, Number Series, Blood Relations, Direction Sense",
+      "GA ke repeat topics: Indian History, Polity Articles, Geography, General Science, Current Affairs"
+    ],
+    faqs: [
+      { q: "RRB NTPC previous year questions kahan milenge?", a: "Exam Practice par Practice Set 4 aur Set 5 me 2016, 2021 aur 2025 ke asli CBT-1 sawaal jawab aur solution ke saath free milte hain." },
+      { q: "Kya PYQ solve karne se sach me fayda hota hai?", a: "Haan, kyunki RRB me topics aur templates repeat hote hain. PYQ se weightage, paper ka level aur apni kamzori — teeno pata chalte hain." },
+      { q: "PYQ Hindi me milte hain kya?", a: "Haan, har sawaal aur solution Hindi + English bilingual mode me milta hai." },
+      { q: "PYQ ke baad kya karna chahiye?", a: "Galat sawaalon ke topics ki topic-wise practice karein, phir full mock test dein aur roz Daily Quiz karein." }
+    ]
+  },
+  "/rrb-ntpc-cut-off": {
+    intro: [
+      "Cut off woh sabse kam marks hote hain jinke upar wale candidates ko next stage ke liye shortlist kiya jata hai. RRB NTPC CBT-1 ek screening test hai — iske normalized marks par CBT-2 ke liye merit banti hai.",
+      "Cut off sabke liye ek jaisi nahi hoti: ye har RRB zone, har post aur har category (UR, OBC, EWS, SC, ST) ke liye alag jaari hoti hai. Pichhle cycles me zyadatar zones me UR category ki CBT-1 cut off lagbhag 60-80 marks (100 me se) ke beech rahi hai — ye sirf pichhle trends par based andaaz hai, official data nahi. Official cut off sirf result ke saath RRB ki website par milti hai."
+    ],
+    table: NTPC_CBT1_TABLE,
+    topicsHeading: "Cut off decide karne wale factors",
+    topics: [
+      "Vacancies aur applicants ki sankhya — seats kam, candidates zyada to cut off upar",
+      "Paper ka difficulty level — aasan paper wale saal cut off zyada rehti hai",
+      "Normalization — cut off raw marks par nahi, normalized marks par banti hai",
+      "Category aur zone — UR aam taur par sabse upar, har zone ka competition alag"
+    ],
+    faqs: [
+      { q: "RRB NTPC CBT-1 cut off kitni jaati hai?", a: "Pichhle cycles me zyadatar zones me UR cut off lagbhag 60-80 marks ke beech rahi hai. Ye andaaz hai, official cut off result ke saath RRB jaari karta hai." },
+      { q: "Cut off zone-wise alag kyun hoti hai?", a: "Har zone ki vacancies, applicants aur competition alag hota hai, isliye cut off zone, post aur category ke hisaab se alag banti hai." },
+      { q: "Normalization kya hai?", a: "Exam kai shifts me hota hai; sabko barabar mauka dene ke liye RRB marks ko ek scale par le aata hai. Cut off inhi normalized marks par banti hai." },
+      { q: "Kitna score target rakhein?", a: "Practice tests me 75+ marks ka target safe hai, saath me accuracy par dhyaan dein kyunki galat jawab par -1/3 mark kat-ta hai." }
+    ]
+  },
+  "/rrb-group-d-mock-test": {
+    intro: [
+      "RRB Group D (Level-1) CBT me 100 sawaal 90 minute me hote hain: General Science 25, Mathematics 25, General Intelligence & Reasoning 30 aur General Awareness & Current Affairs 20. Har sahi jawab par +1 aur galat par -1/3 mark.",
+      "Group D me Reasoning aur Science milakar 55 sawaal hote hain, isliye in dono ki roz ki practice sabse zyada marks deti hai. Yahan timer ke saath asli pattern par mock dein, solution padhein aur galtiyon ko topic-wise practice se sudhaarein — bilkul free, Hindi + English me."
+    ],
+    table: {
+      caption: "RRB Group D (Level-1) CBT Exam Pattern",
+      head: ["Section", "Questions", "Marks"],
+      rows: [
+        ["General Science", "25", "25"],
+        ["Mathematics", "25", "25"],
+        ["General Intelligence & Reasoning", "30", "30"],
+        ["General Awareness & Current Affairs", "20", "20"],
+        ["Total (90 minutes, +1 sahi / -1/3 galat)", "100", "100"]
+      ]
+    },
+    topicsHeading: "Group D syllabus topics",
+    topics: [
+      "General Science: Physics, Chemistry aur Life Science ke basic concepts (Class 10 level)",
+      "Maths: Number System, Percentage, Profit & Loss, Time & Work, SI-CI, Average, Ratio, Mensuration",
+      "Reasoning: Coding-Decoding, Number Series, Blood Relations, Direction, Analogy, Venn Diagram",
+      "GA & Current Affairs: History, Geography, Polity, Sports, Awards, roz ki current affairs"
+    ],
+    faqs: [
+      { q: "RRB Group D CBT me kitne sawaal hote hain?", a: "100 sawaal, 90 minute: General Science 25, Maths 25, Reasoning 30 aur GA & Current Affairs 20." },
+      { q: "Kya Group D mock test free hai?", a: "Haan, mock test aur topic-wise practice bilkul free hain, Hindi + English me solution ke saath." },
+      { q: "Negative marking kitni hai?", a: "Har galat jawab par 1/3 mark kat-ta hai, isliye andha guess na karein." }
+    ]
+  },
+  "/rrb-alp-mock-test": {
+    intro: [
+      "RRB ALP CBT-1 me 75 sawaal sirf 60 minute me hote hain: Mathematics 20, Mental Ability (Reasoning) 25, General Science 20 aur General Awareness 10. Har sahi jawab par +1 aur galat par -1/3 mark.",
+      "ALP me samay sabse kam milta hai, isliye speed hi sab kuch hai. Mental Ability ke 25 sawaal sabse zyada weightage rakhte hain. Timer ke saath mock dekar pehle speed banayein, phir solution padhkar accuracy sudhaarein — bilkul free, Hindi + English me."
+    ],
+    table: {
+      caption: "RRB ALP CBT-1 Exam Pattern",
+      head: ["Section", "Questions", "Marks"],
+      rows: [
+        ["Mathematics", "20", "20"],
+        ["Mental Ability (Reasoning)", "25", "25"],
+        ["General Science", "20", "20"],
+        ["General Awareness", "10", "10"],
+        ["Total (60 minutes, +1 sahi / -1/3 galat)", "75", "75"]
+      ]
+    },
+    topicsHeading: "ALP CBT-1 syllabus topics",
+    topics: [
+      "Maths: Number System, Percentage, Time & Work, Speed-Distance, SI-CI, Average, Geometry basics",
+      "Mental Ability: Coding-Decoding, Series, Blood Relations, Direction, Syllogism, Analogy",
+      "General Science: Physics, Chemistry, Biology ke basic concepts",
+      "General Awareness: Current Affairs, History, Geography, Polity ke aasan sawaal"
+    ],
+    faqs: [
+      { q: "RRB ALP CBT-1 me kitne sawaal hote hain?", a: "75 sawaal, 60 minute: Maths 20, Mental Ability 25, General Science 20 aur GA 10." },
+      { q: "Kya ALP mock test free hai?", a: "Haan, mock aur practice bilkul free hain, Hindi + English me solution ke saath." },
+      { q: "ALP me sabse zyada marks kis section se aate hain?", a: "Mental Ability (Reasoning) ke 25 sawaal sabse zyada hain, isliye iski roz practice karein." }
+    ]
+  },
+  "/rrb-ntpc-undergraduate-mock-test": {
+    intro: [
+      "RRB NTPC Undergraduate (12th pass) posts ke liye CBT-1 pattern Graduate posts jaisa hi hai: 100 sawaal, 90 minute — General Awareness 40, Mathematics 30 aur Reasoning 30, har sahi jawab par +1 aur galat par -1/3 mark.",
+      "Undergraduate candidates ke liye sabse bada fayda ye hai ki syllabus Class 12 level ka rehta hai aur topics wahi repeat hote hain jo pichhle papers me aaye hain. Yahan timer ke saath full mock dein, PYQ solve karein aur roz Daily Quiz se streak banayein — bilkul free, Hindi + English me."
+    ],
+    table: NTPC_CBT1_TABLE,
+    topicsHeading: "Undergraduate CBT-1 syllabus topics",
+    topics: NTPC_TOPICS,
+    faqs: [
+      { q: "RRB NTPC Undergraduate CBT-1 pattern kya hai?", a: "100 sawaal, 90 minute: General Awareness 40, Maths 30, Reasoning 30, +1 sahi par aur -1/3 galat par." },
+      { q: "Kya Undergraduate mock test free hai?", a: "Haan, full mock, practice sets aur daily quiz bilkul free hain, login ke bina bhi." },
+      { q: "Undergraduate aur Graduate pattern me kya farak hai?", a: "CBT-1 pattern dono ka ek jaisa hai; farak posts, eligibility aur cut off ka hota hai." }
+    ]
+  },
+  "/rrb-ntpc-exam-pattern": {
+    intro: [
+      "RRB NTPC exam do CBT stages me hota hai. CBT-1 screening test hai: 100 sawaal, 90 minute — General Awareness 40, Mathematics 30, Reasoning 30. Har sahi jawab par +1 mark aur har galat jawab par -1/3 mark kat-ta hai.",
+      "CBT-2 me 120 sawaal 90 minute me hote hain: General Awareness 50, Mathematics 35 aur Reasoning 35. CBT-1 ke normalized marks par CBT-2 ki merit banti hai, isliye pehle stage me accuracy aur speed dono zaroori hain. Pattern hamesha latest official RRB notification se confirm karein."
+    ],
+    table: {
+      caption: "RRB NTPC CBT-1 aur CBT-2 Exam Pattern",
+      head: ["Stage / Section", "Questions", "Time"],
+      rows: [
+        ["CBT-1: General Awareness", "40", "90 minutes (kul)"],
+        ["CBT-1: Mathematics", "30", ""],
+        ["CBT-1: Reasoning", "30", ""],
+        ["CBT-2: General Awareness", "50", "90 minutes (kul)"],
+        ["CBT-2: Mathematics", "35", ""],
+        ["CBT-2: Reasoning", "35", ""],
+        ["Marking (dono stages): +1 sahi / -1/3 galat", "100 / 120", ""]
+      ]
+    },
+    topicsHeading: "Pattern ke hisaab se taiyaari",
+    topics: NTPC_TOPICS,
+    faqs: [
+      { q: "RRB NTPC CBT-1 me kitne sawaal aur kitna samay hai?", a: "100 sawaal, 90 minute: GA 40, Maths 30, Reasoning 30." },
+      { q: "RRB NTPC CBT-2 pattern kya hai?", a: "120 sawaal, 90 minute: GA 50, Maths 35, Reasoning 35." },
+      { q: "Negative marking kitni hai?", a: "Dono stages me har galat jawab par 1/3 mark kat-ta hai." },
+      { q: "Pattern kahan se confirm karein?", a: "Hamesha latest official RRB notification se pattern aur syllabus confirm karein." }
+    ]
+  }
+};
+
+function escapeHtmlText(value) {
+  return String(value || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+function renderSeoContentSection(content) {
+  const parts = ['<section aria-label="Exam pattern, syllabus and FAQs">'];
+  (content.intro || []).forEach((para) => parts.push(`<p>${escapeHtmlText(para)}</p>`));
+  if (content.table) {
+    parts.push(`<h2>${escapeHtmlText(content.table.caption)}</h2>`);
+    parts.push("<table><thead><tr>" + content.table.head.map((h) => `<th>${escapeHtmlText(h)}</th>`).join("") + "</tr></thead><tbody>");
+    content.table.rows.forEach((row) => {
+      parts.push("<tr>" + row.map((cell) => `<td>${escapeHtmlText(cell)}</td>`).join("") + "</tr>");
+    });
+    parts.push("</tbody></table>");
+  }
+  if (content.topics && content.topics.length) {
+    parts.push(`<h2>${escapeHtmlText(content.topicsHeading || "Syllabus topics")}</h2><ul>`);
+    content.topics.forEach((topic) => parts.push(`<li>${escapeHtmlText(topic)}</li>`));
+    parts.push("</ul>");
+  }
+  if (content.faqs && content.faqs.length) {
+    parts.push("<h2>Aksar poochhe jaane wale sawaal (FAQs)</h2>");
+    content.faqs.forEach((faq) => {
+      parts.push(`<h3>${escapeHtmlText(faq.q)}</h3><p>${escapeHtmlText(faq.a)}</p>`);
+    });
+  }
+  parts.push("</section>");
+  return parts.join("\n");
+}
 
 function escapeHtmlAttr(value) {
   return String(value || "")
@@ -905,6 +1139,12 @@ function applyRouteSeoToHtml(html, seo, origin) {
     `$1${escDesc}$2`
   );
 
+  // Unique server-rendered content (pattern table, topics, FAQs) per route.
+  const seoContent = ROUTE_SEO_CONTENT[seo.canonicalPath];
+  if (seoContent && !seo.noIndex && seo.status === 200) {
+    out = out.replace(/<\/main>/i, `${renderSeoContentSection(seoContent)}\n      </main>`);
+  }
+
   // Server-side structured data so crawlers see schema without rendering JS.
   if (!seo.noIndex && seo.status === 200) {
     const graph = [];
@@ -930,6 +1170,17 @@ function applyRouteSeoToHtml(html, seo, origin) {
           { "@type": "ListItem", position: 1, name: "Home", item: `${safeOrigin}/` },
           { "@type": "ListItem", position: 2, name: h1Text, item: canonicalUrl }
         ]
+      });
+    }
+    const faqContent = ROUTE_SEO_CONTENT[seo.canonicalPath];
+    if (faqContent && faqContent.faqs && faqContent.faqs.length) {
+      graph.push({
+        "@type": "FAQPage",
+        mainEntity: faqContent.faqs.map((faq) => ({
+          "@type": "Question",
+          name: faq.q,
+          acceptedAnswer: { "@type": "Answer", text: faq.a }
+        }))
       });
     }
     const jsonLd = JSON.stringify({ "@context": "https://schema.org", "@graph": graph }).replace(/</g, "\\u003c");
@@ -1080,4 +1331,4 @@ export default {
   }
 };
 
-export const __test = { toPublicQuestionRows, cleanText, isAllowedOrigin, resolveRouteSeo, applyRouteSeoToHtml };
+export const __test = { toPublicQuestionRows, cleanText, isAllowedOrigin, resolveRouteSeo, applyRouteSeoToHtml, ROUTE_SEO_CONTENT };

@@ -659,5 +659,36 @@ export const SEO_LANDING_PAGES = {
     ],
     faqs: [{q:"Kya RRB Technician mock free hai?",a:"Haan, bilkul free hai, Hindi + English me solution ke saath."},{q:"Sabse zyada marks kis se aayenge?",a:"Maths aur Reasoning ki speed plus General Science ke basics — teeno roz thoda-thoda karo."}]
   }
+,
+  "rrb-ntpc-undergraduate-mock-test": {
+    path: "/rrb-ntpc-undergraduate-mock-test", badge: "NTPC Undergraduate • 12th Pass • CEN 07/2026",
+    h1: "RRB NTPC Undergraduate Free Mock Test — CBT-1 Practice",
+    seoTitle: "RRB NTPC Undergraduate Mock Test Free — CBT-1 Practice | Exam Practice",
+    seoDescription: "Free RRB NTPC Undergraduate (12th pass) CBT-1 mock test: 100 questions, 90 minutes, GA 40, Maths 30, Reasoning 30, -1/3 marking, Hindi + English solutions.",
+    intro: "RRB NTPC Undergraduate (12th pass) CBT-1 pattern: 100 sawaal, 90 minute — General Awareness 40, Mathematics 30, Reasoning 30, +1 sahi par aur -1/3 galat par. Timer ke saath full mock do, PYQ solve karo aur roz Daily Quiz se streak banao — bilkul free, Hindi + English me.",
+    examSlug: "rrb-ntpc-cbt-1", subjectSlugs: ["general-awareness","mathematics","reasoning"], shortcutGroupId: "mathematics",
+    primaryCta: { label: "Start Undergraduate Mock Test", to: "/mock-tests" },
+    secondaryCta: { label: "Roz ka Daily Quiz", to: "/daily-quiz" },
+    patternStats: [{label:"Total Questions",value:"100 MCQs"},{label:"Duration",value:"90 Mins"},{label:"Sections",value:"GA 40 • Math 30 • Reas 30"},{label:"Cost",value:"100% Free"}],
+    infoSections: [
+      {heading:"Undergraduate CBT-1 pattern aur taiyaari", paragraphs:["Undergraduate posts ke liye CBT-1 pattern Graduate jaisa hi hai, syllabus Class 12 level ka rehta hai aur topics wahi repeat hote hain jo pichhle papers me aaye hain. GA ke 40 sawaal sabse zyada marks dete hain, isliye History, Polity, Geography aur Science ki roz revision rakho.","Hafte me ek full mock timer laga kar do, galat sawaalon ka solution padho, phir wahi topic topic-wise practice me dobara karo. Yahi cycle score sabse tez badhati hai."], bullets:["General Awareness: 40 sawaal","Mathematics: 30 sawaal","Reasoning: 30 sawaal","Marking: +1 / -1/3, kul 90 minute"]}
+    ],
+    faqs: [{q:"RRB NTPC Undergraduate CBT-1 pattern kya hai?",a:"100 sawaal, 90 minute: GA 40, Maths 30, Reasoning 30, +1 sahi par aur -1/3 galat par."},{q:"Kya Undergraduate mock test free hai?",a:"Haan, full mock, practice sets aur daily quiz bilkul free hain, login ke bina bhi."},{q:"Undergraduate aur Graduate pattern me kya farak hai?",a:"CBT-1 pattern dono ka ek jaisa hai; farak posts, eligibility aur cut off ka hota hai."}]
+  },
+  "rrb-ntpc-exam-pattern": {
+    path: "/rrb-ntpc-exam-pattern", badge: "CBT-1 & CBT-2 • Pattern • Marking",
+    h1: "RRB NTPC Exam Pattern 2026 — CBT-1 & CBT-2",
+    seoTitle: "RRB NTPC Exam Pattern 2026 — CBT-1 & CBT-2 Marks, Time | Exam Practice",
+    seoDescription: "RRB NTPC exam pattern 2026: CBT-1 me 100 questions, 90 minutes, GA 40, Maths 30, Reasoning 30, +1/-1/3 marking; CBT-2 pattern aur free mock test practice.",
+    intro: "RRB NTPC do CBT stages me hota hai. CBT-1: 100 sawaal, 90 minute (GA 40, Maths 30, Reasoning 30). CBT-2: 120 sawaal, 90 minute (GA 50, Maths 35, Reasoning 35). Dono me +1 sahi par, -1/3 galat par. Pattern hamesha latest official RRB notification se confirm karein.",
+    examSlug: "rrb-ntpc-cbt-1", subjectSlugs: ["general-awareness","mathematics","reasoning"], shortcutGroupId: "reasoning",
+    primaryCta: { label: "Free Full Mock Test Do", to: "/mock-tests" },
+    secondaryCta: { label: "Syllabus Topics Dekho", to: "/rrb-ntpc-syllabus" },
+    patternStats: [{label:"CBT-1",value:"100 Q • 90 Min"},{label:"CBT-2",value:"120 Q • 90 Min"},{label:"Marking",value:"+1 / -0.33"},{label:"Cost",value:"100% Free"}],
+    infoSections: [
+      {heading:"CBT-1 aur CBT-2 pattern samjho", paragraphs:["CBT-1 screening test hai — iske normalized marks par CBT-2 ki merit banti hai. Isliye pehle stage me speed ke saath accuracy bhi zaroori hai: andha guess -1/3 marking me score gira deta hai.","CBT-2 me GA ka weightage aur badh jata hai (50 sawaal), isliye current affairs aur static GK ki roz ki revision dono stages me kaam aati hai."], bullets:["CBT-1: GA 40, Maths 30, Reasoning 30 — 100 sawaal, 90 minute","CBT-2: GA 50, Maths 35, Reasoning 35 — 120 sawaal, 90 minute","Dono stages me negative marking -1/3"]}
+    ],
+    faqs: [{q:"RRB NTPC CBT-1 me kitne sawaal aur kitna samay hai?",a:"100 sawaal, 90 minute: GA 40, Maths 30, Reasoning 30."},{q:"RRB NTPC CBT-2 pattern kya hai?",a:"120 sawaal, 90 minute: GA 50, Maths 35, Reasoning 35."},{q:"Negative marking kitni hai?",a:"Dono stages me har galat jawab par 1/3 mark kat-ta hai."}]
+  }
 
 };

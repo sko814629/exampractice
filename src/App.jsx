@@ -92,6 +92,8 @@ export function App() {
                   <Route path="/rrb-group-d-mock-test" element={<SeoLandingPage pageKey="rrb-group-d-mock-test" />} />
                   <Route path="/rrb-alp-mock-test" element={<SeoLandingPage pageKey="rrb-alp-mock-test" />} />
                   <Route path="/rrb-ntpc-cut-off" element={<SeoLandingPage pageKey="rrb-ntpc-cut-off" />} />
+                  <Route path="/rrb-ntpc-undergraduate-mock-test" element={<SeoLandingPage pageKey="rrb-ntpc-undergraduate-mock-test" />} />
+                  <Route path="/rrb-ntpc-exam-pattern" element={<SeoLandingPage pageKey="rrb-ntpc-exam-pattern" />} />
                   <Route path="/maths-tricks-for-rrb" element={<SeoLandingPage pageKey="maths-tricks-for-rrb" />} />
                   <Route path="/ssc-cgl-mock-test" element={<SeoLandingPage pageKey="ssc-cgl-mock-test" />} />
                   <Route path="/rrb-technician-mock-test" element={<SeoLandingPage pageKey="rrb-technician-mock-test" />} />
